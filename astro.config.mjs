@@ -14,8 +14,6 @@ import deepSeaLight from './src/styles/deep-sea-light.theme.json' with { type: '
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
 const legacyDirs = {
   crates: ['legacy', 'Legacy'],
-  dialogues: ['legacy', 'Legacy'],
-  eventsmania: ['legacy', 'Legacy'],
   npcs: ['legacy-sentinel', 'Legacy (Sentinel)'],
 };
 const groupLabels = { animations: 'Animations', crate: 'Crate', opening: 'Opening', reward: 'Reward', actions: 'Actions' };
@@ -102,6 +100,7 @@ export default defineConfig({
         SiteTitle: './src/components/SiteTitle.astro',
         PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
+        EditLink: './src/components/EditLink.astro',
       },
       expressiveCode: {
         themes: [deepSea, deepSeaLight].map((theme) => ExpressiveCodeTheme.fromJSONString(JSON.stringify(theme))),
@@ -132,6 +131,8 @@ export default defineConfig({
           },
         },
       },
+      // From the git history of each page: the CI checkout must be complete (fetch-depth: 0).
+      lastUpdated: true,
       disable404Route: true,
       editLink: { baseUrl: 'https://github.com/Aquatic-gg/Docs/edit/main/' },
       social: [
@@ -149,7 +150,7 @@ export default defineConfig({
         },
         { label: 'Waves', badge: '200 m', items: [{ autogenerate: { directory: 'waves' } }] },
         { label: 'Developer API', badge: '200 m', items: [{ autogenerate: { directory: 'developer-api' } }] },
-        { label: 'Contributing', slug: 'contributing' },
+        { label: 'Contributing', items: [{ autogenerate: { directory: 'contributing' } }] },
       ],
     }),
   ],

@@ -1,0 +1,31 @@
+---
+import Default from '@astrojs/starlight/components/EditLink.astro';
+import { Icon } from '@astrojs/starlight/components';
+import { feedbackUrl } from '../data/links.mjs';
+
+const { id } = Astro.locals.starlightRoute;
+// The prefilled issue names the page by its address on the live site, wherever the build is served from.
+const page = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+---
+
+<Default />
+{id !== '404' && (
+  <a class="aq-feedback sl-flex print:hidden" href={feedbackUrl(page)}>
+    <Icon name="comment" size="1.2em" />
+    Report a problem with this page
+  </a>
+)}
+
+<style>
+  @layer starlight.core {
+    .aq-feedback {
+      gap: 0.5rem;
+      align-items: center;
+      text-decoration: none;
+      color: var(--sl-color-gray-3);
+    }
+    .aq-feedback:hover {
+      color: var(--sl-color-white);
+    }
+  }
+</style>

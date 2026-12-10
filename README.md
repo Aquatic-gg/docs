@@ -30,7 +30,8 @@ src/content/docs/
   waves/              the Waves framework guide
   plugins/<name>/     one folder per plugin
   developer-api/      developer entry point
-  contributing.md
+  contributing/       the contribution guide and the plugin page template
+templates/plugin/     the six pages of a plugin's documentation, to copy
 astro.config.mjs      title, sidebar, legacy folders
 src/data/plugins.mjs  the plugin list and its categories (switcher, landing grid)
 src/route-data.ts     narrows the sidebar to the current plugin
@@ -73,13 +74,17 @@ The vocabulary and its texts live in `src/data/status.mjs`. Change the `status` 
 
 ## Landing hero
 
-The hero's picture is a still of six plugin icons (`heroPlugins` in `src/data/hero.mjs`). To play a video there instead, set `heroVideo` (`src`, `poster`, `label`) in the same file; it autoplays muted only while visible, respects `prefers-reduced-motion` and has a pause button.
+The hero's picture is a still of five plugin icons (`heroPlugins` in `src/data/hero.mjs`). To play a video there instead, set `heroVideo` (`src`, `poster`, `label`) in the same file; it autoplays muted only while visible, respects `prefers-reduced-motion` and has a pause button.
 
 ## Legacy pages and redirects
 
-The pages of the former Docusaurus site that still describe a kept plugin live in a `legacy/` folder of that plugin (Crates, Dialogues, EventsMania) or in `plugins/npcs/legacy-sentinel/` (Sentinel, the earlier NPC plugin). Each carries a banner saying it documents the previous release, not the recode.
+The pages of the former Docusaurus site that still describe a kept plugin live in a `legacy/` folder of that plugin (Crates) or in `plugins/npcs/legacy-sentinel/` (Sentinel, the earlier NPC plugin). Each carries a banner saying it documents the previous release, not the recode.
 
 `public/_redirects` sends every old docs.aquatic.gg URL to its migrated page, or to the nearest section for dropped pages. `scripts/legacy-urls.txt` lists the old public URLs; `npm run build` ends with `scripts/check-redirects.mjs`, which fails when a listed URL has no redirect (with and without trailing slash) or a redirect target is not in `dist/`.
+
+## Plugins that are not public
+
+Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is not announced stays out of this public repository entirely: no page, icon, data row, comment or test names it. `scripts/check-hidden.mjs` ends `npm run build` and fails when a file of the repository, a file path, or a file of `dist/` (including the search index) holds a name from its deny-list, also inside a longer word, and prints the file and line. The list is stored as SHA-256 hashes so the checker does not leak what it guards; a plain English word on it (a name that is also a common word) is fixed by rewording the page; `node scripts/check-hidden.mjs --hash <name>` prints the line to add. Old URLs of a removed plugin get no redirect (a redirect rule would name it); they show the generic not-found page. Restoring a plugin means re-adding its row and pages and removing its hash.
 
 ## Checks
 
@@ -90,6 +95,7 @@ The pages of the former Docusaurus site that still describe a kept plugin live i
 | `scripts/check-content.mjs` (before the build) | a page under `src/content/docs/` has no `title`, or no `description` (pages in a `legacy/` folder need only a title); a raster image in `public/` or `src/` is over 250 KB, an SVG over 100 KB. |
 | starlight-links-validator | an internal link in Markdown is broken. |
 | `scripts/check-redirects.mjs` | an old public URL has no redirect, or a redirect target is not built. |
+| `scripts/check-hidden.mjs` | the repository or `dist/` names a plugin that is not public (see "Plugins that are not public"). |
 | `scripts/check-links.mjs` | a link in a component (the whole landing page and the chrome of every page: header, switcher, sidebar, footer, 404) points to no page, file, redirect source or `#id`. The error names the file and the URL. |
 | `scripts/check-markup.mjs` | the plugin switcher is in a page more than once, a page has not exactly one `h1` or skips a heading level, a `<nav>` has no name or shares it with another, or an `id` repeats. |
 | `scripts/check-seo.mjs` | titles, descriptions, canonical URLs, sitemap, robots or headers are off. |

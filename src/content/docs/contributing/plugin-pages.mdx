@@ -1,0 +1,127 @@
+---
+title: Plugin page template
+description: How a plugin's documentation is laid out, with live examples of the commands table, permissions table and code blocks.
+commands:
+  - command: /example give
+    aliases: ["/ex give"]
+    arguments: "<player> [amount]"
+    permission: example.give
+    description: Gives an example item to a player. The amount defaults to 1.
+  - command: /example reload
+    permission: example.reload
+    description: Reads the configuration files again.
+  - command: /example help
+    description: Lists the commands the sender may use.
+permissions:
+  - node: example.give
+    default: op
+    description: Use /example give.
+  - node: example.reload
+    default: op
+    description: Use /example reload.
+  - node: example.use
+    default: everyone
+    description: Open the example menu.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import CommandTable from '~/components/CommandTable.astro';
+import PermissionTable from '~/components/PermissionTable.astro';
+
+Every plugin is documented with the same six pages, so a reader who knows one plugin finds the same things in the same
+place in the next. The examples below use a made-up plugin called Example.
+
+## Start from the template
+
+Copy the folder `templates/plugin/` of the [Docs repository](https://github.com/Aquatic-gg/Docs/tree/main/templates/plugin)
+to `src/content/docs/plugins/<slug>/` and replace the UPPERCASE placeholders. The plugin must already be listed in
+`src/data/plugins.mjs`; the README describes the steps to add a plugin.
+
+| Page | File | What it holds |
+| --- | --- | --- |
+| Overview | `index.mdx` | What the plugin does, requirements, links to the other pages. Carries the `status`. |
+| Installation | `installation.mdx` | What differs from the [general steps](/getting-started/installation/). |
+| Configuration | `configuration.mdx` | One section per file, with every option. |
+| Commands | `commands.mdx` | The commands table. |
+| Permissions | `permissions.mdx` | The permissions table. |
+| API | `api.mdx` | Dependency and first use. Leave it out when the plugin has no `api` module. |
+
+## Commands and permissions
+
+Write the rows in the frontmatter and put one component on the page. No HTML table is written by hand.
+
+```mdx title="commands.mdx" {2-6,9}
+---
+commands:
+  - command: /example give
+    arguments: "<player> [amount]"
+    permission: example.give
+    description: Gives an example item to a player.
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+<CommandTable />
+```
+
+`command` and `description` are required. `aliases` (a list), `arguments` and `permission` are optional; the Arguments
+column appears only when a row has arguments. The build fails when a page uses the component without rows.
+
+<CommandTable />
+
+Permissions work the same way, with `node`, `default` (`everyone`, `op` or `nobody`; `op` when left out) and `description`.
+
+<PermissionTable />
+
+## Code blocks
+
+Give a block a file name with `title`, mark lines with `{2,4-5}`, and mark added or removed lines with `ins=` and `del=`.
+
+```yaml title="plugins/Example/config.yml" {1} ins={3} del={4}
+language: en
+# the line above is highlighted, the next one was added
+use-menu: true
+legacy-menu: false
+```
+
+Where the reader's setup changes the code, use tabs. Give related tabs the same `syncKey`: the reader's choice is
+remembered and switches every such group on every page. Use the key `build` for Gradle and Maven, and `platform` for
+Spigot and Paper.
+
+<Tabs syncKey="build">
+  <TabItem label="Gradle">
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        compileOnly("gg.aquatic.example:example-api:1.0.0")
+    }
+    ```
+  </TabItem>
+  <TabItem label="Maven">
+    ```xml title="pom.xml"
+    <dependency>
+      <groupId>gg.aquatic.example</groupId>
+      <artifactId>example-api</artifactId>
+      <version>1.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+    ```
+  </TabItem>
+</Tabs>
+
+<Tabs syncKey="platform">
+  <TabItem label="Spigot">
+    ```bash title="start.sh"
+    java -Xms2G -Xmx2G -jar spigot.jar nogui
+    ```
+  </TabItem>
+  <TabItem label="Paper">
+    ```bash title="start.sh"
+    java -Xms2G -Xmx2G -jar paper.jar nogui
+    ```
+  </TabItem>
+</Tabs>
+
+## Last updated and feedback
+
+Every page ends with the date of its last commit and a link that opens a GitHub issue with the page address filled in.
+Nothing is written for either; they come from the page's git history and its URL.

@@ -12,16 +12,19 @@ import Waterline from './Waterline.astro';
 // plugin comes from the frontmatter of its index page.
 const statuses = await pluginStatuses();
 const badges = ['Spigot', 'Paper', 'Minecraft 26.1+', 'Java 25'];
+// The hero colour is the one source for the band and for the waterline cells above the crest, so no dark strip shows
+// through where the wave dips below the hero's lower edge.
+const heroBg = '#eaf6fd';
 ---
 
 <div class="aq-landing not-content">
-  <section class="hero">
+  <section class="hero" style={`--hero-bg:${heroBg}`}>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="tag blue">docs.aquatic.gg</p>
         <h1 id="_top">Minecraft plugins<br />from scratch.</h1>
         <p class="lead">
-          One framework and the plugins on top of it: crates, holograms, menus, weather, cinematics and more. Every
+          One framework and the plugins on top of it: crates, currencies, holograms, menus and NPCs. Every
           option is a documented YAML key, and developers extend it through the Waves API.
         </p>
         <ul class="badges" aria-label="Supported platforms">
@@ -35,7 +38,7 @@ const badges = ['Spigot', 'Paper', 'Minecraft 26.1+', 'Java 25'];
       </div>
       <div class="hero-visual"><HeroVisual /></div>
     </div>
-    <Waterline below="#12467a" animated bubbles rows={16} base={4} />
+    <Waterline above={heroBg} foam="#7fdffe" below="#12467a" animated bubbles rows={16} base={4} />
   </section>
 
   <nav class="depths" aria-label="Depth">
@@ -116,7 +119,7 @@ const badges = ['Spigot', 'Paper', 'Minecraft 26.1+', 'Java 25'];
         <div class="waves-text">
           <div class="hf waves-name">Waves</div>
           <div class="waves-blurb">
-            The framework under every plugin: menus, holograms, cinematics, currencies, commands, registries,
+            The framework under every plugin: menus, holograms, currencies, commands, registries,
             messages, packets and storage. Install it once.
           </div>
         </div>
@@ -301,7 +304,7 @@ const badges = ['Spigot', 'Paper', 'Minecraft 26.1+', 'Java 25'];
   /* Hero: always the light band, closed by the depth strip */
   .aq-landing .hero {
     position: relative;
-    background: #eaf6fd;
+    background: var(--hero-bg);
     color: #0b2238;
   }
   .aq-landing .hero-grid {

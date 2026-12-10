@@ -1,0 +1,23 @@
+---
+title: Permissions
+description: Every permission node of PLUGIN NAME and who has it by default.
+permissions:
+  - node: PLUGIN.use
+    default: everyone
+    description: Use /PLUGIN.
+  - node: PLUGIN.give
+    default: op
+    description: Use /PLUGIN give.
+  - node: PLUGIN.reload
+    default: op
+    description: Use /PLUGIN reload.
+---
+
+import PermissionTable from '~/components/PermissionTable.astro';
+
+{/* `default` is everyone, op or nobody (op when left out). */}
+
+Give or take away a permission with your permissions plugin, for example LuckPerms. "Default" says who has the permission
+before anyone grants it.
+
+<PermissionTable />

@@ -67,6 +67,13 @@ function toSvg({ px, cw, ch }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cw} ${ch}" width="${cw}" height="${ch}" shape-rendering="crispEdges">${body}</svg>\n`;
 }
 
+// Every plugin points at the icon generated from its slug, so the grid, the switcher and the page title never miss one.
+for (const plugin of plugins) {
+  if (plugin.icon !== `/icons/${plugin.slug}.svg`) {
+    throw new Error(`src/data/plugins.mjs: ${plugin.name} needs icon: '/icons/${plugin.slug}.svg' (found ${plugin.icon})`);
+  }
+}
+
 const outputs = new Map();
 for (const plugin of plugins) outputs.set(`icons/${plugin.slug}.svg`, toSvg(paint(readGrid(plugin.slug))));
 outputs.set('icons/review.html', reviewPage(plugins));
@@ -81,6 +88,11 @@ for (const [file, content] of outputs) {
   if (check) { console.error(`stale: public/${file}`); stale++; continue; }
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, content);
+}
+// An SVG left behind by a removed or renamed plugin would ship unused.
+for (const file of fs.existsSync(outDir) ? fs.readdirSync(outDir) : []) {
+  if (outputs.has(`icons/${file}`)) continue;
+  if (check) { console.error(`orphan: public/icons/${file}`); stale++; } else { fs.rmSync(path.join(outDir, file)); }
 }
 if (stale) { console.error('Run `npm run icons` and commit the result.'); process.exit(1); }
 console.log(check ? `icons up to date (${plugins.length})` : `icons written (${plugins.length})`);

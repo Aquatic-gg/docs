@@ -38,6 +38,12 @@ for (const url of legacy) {
 
 for (const [from, to] of rules) {
   if (/^https?:\/\//.test(to)) continue;
+  if (from !== '/') {
+    const src = path.join(dist, strip(from));
+    if ([path.join(src, 'index.html'), `${src}.html`].some((c) => fs.existsSync(c) && fs.statSync(c).isFile())) {
+      errors.push(`redirect ${from} hides an existing page`);
+    }
+  }
   if (strip(to) === strip(from)) errors.push(`redirect loop: ${from}`);
   const [target] = to.split('#');
   const page = path.join(dist, target, target.endsWith('/') ? 'index.html' : '');

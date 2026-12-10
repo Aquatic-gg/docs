@@ -4,23 +4,9 @@ import starlightLinksValidator from 'starlight-links-validator';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const plugins = [
-  'Crates',
-  'Currencies',
-  'EventsMania',
-  'Cinematics',
-  'Weather',
-  'Holograms',
-  'Menus',
-  'PlayerHolograms',
-  'Dialogues',
-  'NPCs',
-  'ParticleEmitter',
-  'Nametags',
-  'Hoverboards',
-  'Gliders',
-];
+import { ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
+import { plugins } from './src/data/plugins.mjs';
+import deepSea from './src/styles/deep-sea.theme.json' with { type: 'json' };
 
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
 const legacyDirs = {
@@ -76,21 +62,55 @@ export default defineConfig({
   site: 'https://aquatic-docs.pages.dev',
   integrations: [
     starlight({
-      title: 'Aquatic',
-      logo: { src: './src/assets/logo.png', alt: 'Aquatic' },
-      favicon: '/favicon.ico',
+      title: 'Aquatic Docs',
+      favicon: '/favicon.svg',
+      customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
+      components: {
+        Header: './src/components/Header.astro',
+        SiteTitle: './src/components/SiteTitle.astro',
+        PageTitle: './src/components/PageTitle.astro',
+        Footer: './src/components/Footer.astro',
+      },
+      expressiveCode: {
+        themes: [ExpressiveCodeTheme.fromJSONString(JSON.stringify(deepSea))],
+        useStarlightUiThemeColors: false,
+        styleOverrides: {
+          borderRadius: '8px',
+          borderColor: '#27435f',
+          codeFontFamily: "'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace",
+          codeFontSize: '14px',
+          codeLineHeight: '1.75',
+          frames: {
+            frameBoxShadowCssValue: 'none',
+            editorTabBarBackground: '#040d17',
+            editorTabBarBorderBottomColor: '#27435f',
+            editorActiveTabBackground: '#040d17',
+            editorActiveTabForeground: '#b5c7d9',
+            editorActiveTabBorderColor: 'transparent',
+            editorActiveTabIndicatorTopColor: 'transparent',
+            editorActiveTabIndicatorBottomColor: '#7fdffe',
+            terminalTitlebarBackground: '#040d17',
+            terminalTitlebarForeground: '#b5c7d9',
+            terminalTitlebarBorderBottomColor: '#27435f',
+            terminalBackground: '#040d17',
+            inlineButtonForeground: '#e8f1f8',
+            inlineButtonBackground: '#47698c',
+          },
+        },
+      },
       disable404Route: true,
       editLink: { baseUrl: 'https://github.com/Aquatic-gg/Docs/edit/main/' },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Aquatic-gg' }],
       plugins: [starlightLinksValidator()],
       sidebar: [
-        { label: 'Getting started', items: [{ autogenerate: { directory: 'getting-started' } }] },
-        { label: 'Waves', items: [{ autogenerate: { directory: 'waves' } }] },
+        { label: 'Getting started', badge: '0 m', items: [{ autogenerate: { directory: 'getting-started' } }] },
         {
           label: 'Plugins',
+          badge: '20 m',
           items: plugins.map(pluginGroup),
         },
-        { label: 'Developer API', items: [{ autogenerate: { directory: 'developer-api' } }] },
+        { label: 'Waves', badge: '200 m', items: [{ autogenerate: { directory: 'waves' } }] },
+        { label: 'Developer API', badge: '200 m', items: [{ autogenerate: { directory: 'developer-api' } }] },
         { label: 'Contributing', slug: 'contributing' },
       ],
     }),

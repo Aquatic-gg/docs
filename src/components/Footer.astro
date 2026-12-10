@@ -1,0 +1,18 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+
+const isLanding = Astro.url.pathname === '/';
+---
+
+{
+  !isLanding && (
+    <>
+      <Default {...Astro.props}><slot /></Default>
+      <div class="aq-strip">
+        <span>Aquatic</span>
+        <a href="https://github.com/Aquatic-gg">GitHub</a>
+        <span>Not affiliated with Mojang or Microsoft.</span>
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,16 @@
+{
+  "name": "aquatic-deep-sea",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#040d17",
+    "editor.foreground": "#e8f1f8"
+  },
+  "tokenColors": [
+    { "scope": ["keyword", "storage", "entity.name.tag", "support.type.property-name", "meta.object-literal.key", "entity.name.tag.yaml"], "settings": { "foreground": "#7fdffe" } },
+    { "scope": ["string", "string.quoted", "string.unquoted"], "settings": { "foreground": "#b9f5c9" } },
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#8fa6bc" } },
+    { "scope": ["constant", "constant.numeric", "entity.name.function", "support.function", "variable.parameter"], "settings": { "foreground": "#ffc98a" } },
+    { "scope": ["entity.name.type", "support.class", "support.type"], "settings": { "foreground": "#ffc98a" } },
+    { "scope": ["punctuation", "meta.brace"], "settings": { "foreground": "#b5c7d9" } }
+  ]
+}

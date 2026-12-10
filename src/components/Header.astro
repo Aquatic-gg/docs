@@ -1,0 +1,83 @@
+---
+import Default from '@astrojs/starlight/components/Header.astro';
+import SiteTitle from './SiteTitle.astro';
+
+const isLanding = Astro.url.pathname === '/';
+---
+
+{
+  isLanding ? (
+    <div class="aq-landing-header">
+      <SiteTitle />
+      <nav aria-label="Main" class="links">
+        <a href="/getting-started/" class="hide-narrow">Server owners</a>
+        <a href="/plugins/crates/">Plugins</a>
+        <a href="/developer-api/" class="hide-narrow">Developers</a>
+        <a href="https://github.com/Aquatic-gg">GitHub</a>
+      </nav>
+    </div>
+  ) : (
+    <Default {...Astro.props}><slot /></Default>
+  )
+}
+
+<style is:global>
+  html:has(.aq-landing) {
+    --sl-nav-height: 4.5rem;
+  }
+  html:has(.aq-landing) header.header {
+    background: #eaf6fd;
+    border-bottom: 0;
+    color: #0b2238;
+  }
+  .aq-landing-header {
+    display: flex;
+    align-items: center;
+    gap: 8px 28px;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 40px;
+    box-sizing: border-box;
+  }
+  .aq-landing-header .site-title {
+    color: #0b2238;
+    font-size: 20px;
+    filter: drop-shadow(0 0 1px rgba(16, 48, 63, 0.45));
+  }
+  .aq-landing-header .links {
+    display: flex;
+    gap: 28px;
+    margin-inline-start: auto;
+  }
+  .aq-landing-header .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+    color: #0b2238;
+    text-decoration: none;
+  }
+  .aq-landing-header .links a:hover {
+    text-decoration: underline;
+  }
+  html:has(.aq-landing) header.header :focus-visible {
+    outline-color: #1d4fc4;
+  }
+  @media (max-width: 40rem) {
+    .aq-landing-header {
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .aq-landing-header .site-title {
+      font-size: 17px;
+      gap: 8px;
+    }
+    .aq-landing-header .links {
+      gap: 12px;
+    }
+    .aq-landing-header .links .hide-narrow {
+      display: none;
+    }
+  }
+</style>

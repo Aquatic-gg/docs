@@ -1,0 +1,679 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+
+type Plugin = { name: string; slug: string; blurb: string; chip: 'legacy' | 'soon' };
+
+const columns: { title: string; plugins: Plugin[] }[] = [
+  {
+    title: 'Economy and rewards',
+    plugins: [
+      { name: 'Crates', slug: 'crates', blurb: 'Virtual and physical keys, cinematic openings', chip: 'legacy' },
+      { name: 'Currencies', slug: 'currencies', blurb: 'Virtual and physical money', chip: 'soon' },
+      { name: 'EventsMania', slug: 'eventsmania', blurb: 'Server events with rewards', chip: 'legacy' },
+    ],
+  },
+  {
+    title: 'World and visuals',
+    plugins: [
+      { name: 'Weather', slug: 'weather', blurb: 'Acid rain, meteors, tornadoes, fog', chip: 'soon' },
+      { name: 'Holograms', slug: 'holograms', blurb: 'Packet holograms with animations', chip: 'soon' },
+      { name: 'Cinematics', slug: 'cinematics', blurb: 'In-game camera editor and timeline', chip: 'soon' },
+      { name: 'ParticleEmitter', slug: 'particleemitter', blurb: 'Config-defined particle emitters', chip: 'soon' },
+      { name: 'Nametags', slug: 'nametags', blurb: 'Packet-based player nametags', chip: 'soon' },
+    ],
+  },
+  {
+    title: 'Players and movement',
+    plugins: [
+      { name: 'Menus', slug: 'menus', blurb: 'Packet menus players build themselves', chip: 'soon' },
+      { name: 'PlayerHolograms', slug: 'playerholograms', blurb: 'Unlockable lines and text animations', chip: 'soon' },
+      { name: 'Dialogues', slug: 'dialogues', blurb: 'Conversations with players', chip: 'legacy' },
+      { name: 'NPCs', slug: 'npcs', blurb: 'Packet NPCs with click actions', chip: 'legacy' },
+      { name: 'Hoverboards', slug: 'hoverboards', blurb: 'Rideable boards steered by input', chip: 'soon' },
+      { name: 'Gliders', slug: 'gliders', blurb: 'Flight physics, upgrades, skins', chip: 'soon' },
+    ],
+  },
+];
+---
+
+<div class="aq-landing not-content">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="tag blue">docs.aquatic.gg</p>
+        <h1 id="_top">Start at the surface.<br />Go as deep as you need.</h1>
+        <p class="lead">
+          Config guides for server owners sit on top. The Waves API for plugin developers sits at the bottom. Every
+          Aquatic plugin lives in between.
+        </p>
+        <div class="search"><Search /></div>
+      </div>
+      <div class="hero-icon">
+        <img src="/waves.svg" alt="" width="240" height="210" />
+      </div>
+    </div>
+  </section>
+
+  <nav class="depths" aria-label="Depth">
+    <div class="wrap depths-row">
+      <a href="#surface" class="here"><span class="mono">0 m</span><span class="hf">Surface: run a server</span></a>
+      <a href="#plugins"><span class="mono">20 m</span><span class="hf">Midwater: the plugins</span></a>
+      <a href="#deep"><span class="mono">200 m</span><span class="hf">Deep: build on Waves</span></a>
+    </div>
+  </nav>
+
+  <section id="surface" class="band surface">
+    <div class="wrap split">
+      <div class="col">
+        <p class="tag aqua">0 m / server owners</p>
+        <h2>A plugin running in three steps</h2>
+        <p class="sub">No code. Every option is a key in a YAML file, and every key is documented with its default.</p>
+        <ol class="steps">
+          <li>
+            <span class="mono">01</span>
+            <div>
+              <div class="hf step-title">Drop the jars into plugins/</div>
+              <div class="step-text">Waves first, then the plugin. Spigot and Paper, Minecraft 26.1 and newer.</div>
+            </div>
+          </li>
+          <li>
+            <span class="mono">02</span>
+            <div>
+              <div class="hf step-title">Start the server once</div>
+              <div class="step-text">The default config and example files are written for you.</div>
+            </div>
+          </li>
+          <li>
+            <span class="mono">03</span>
+            <div>
+              <div class="hf step-title">Edit, then reload</div>
+              <div class="step-text">Change a key, run the reload command, see it in game.</div>
+            </div>
+          </li>
+        </ol>
+        <a href="/getting-started/installation/" class="btn aqua-btn">
+          Installation guide
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+        </a>
+      </div>
+      <div class="code col">
+        <div class="bar"><span>plugins/Crates/crates/vote.yml</span><button type="button" data-copy>Copy</button></div>
+        <pre class="body"><code><span class="k">display-name</span>: <span class="s">"&lt;aqua&gt;Vote Crate"</span>
+<span class="k">key</span>:
+  <span class="k">type</span>: <span class="s">virtual</span> <span class="c"># or physical</span>
+<span class="k">animation</span>: <span class="s">cinematic:vote-open</span>
+<span class="k">rewards</span>:
+  - <span class="k">item</span>: <span class="s">diamond</span>
+    <span class="k">amount</span>: <span class="n">3</span>
+    <span class="k">chance</span>: <span class="n">12.5</span>
+  - <span class="k">currency</span>: <span class="s">gems</span>
+    <span class="k">amount</span>: <span class="n">250</span>
+    <span class="k">chance</span>: <span class="n">40</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="plugins" class="band plugins">
+    <div class="wrap">
+      <p class="tag">20 m / the plugins</p>
+      <h2>One framework, and everything built on it</h2>
+      <a href="/waves/" class="waves-card">
+        <img src="/waves.svg" alt="" width="96" height="84" />
+        <div class="waves-text">
+          <div class="hf waves-name">Waves</div>
+          <div class="waves-blurb">
+            The framework under every plugin: menus, holograms, cinematics, currencies, commands, registries,
+            messages, packets and storage. Install it once.
+          </div>
+        </div>
+        <span class="btn ghost-btn">Waves docs</span>
+      </a>
+      <div class="columns">
+        {
+          columns.map((column) => (
+            <div class="column">
+              <div class="mono col-title">{column.title.toUpperCase()}</div>
+              {column.plugins.map((plugin) => (
+                <a class="row" href={`/plugins/${plugin.slug}/`}>
+                  <b class="hf">{plugin.name}</b>
+                  <span>{plugin.blurb}</span>
+                  <i class="chip">{plugin.chip}</i>
+                </a>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="deep" class="band deep">
+    <div class="wrap split">
+      <div class="code col wide">
+        <div class="bar"><span>CratePreview.kt</span><span class="lang">Kotlin</span></div>
+        <pre class="body"><code><span class="k">val</span> preview = <span class="n">menu</span>(<span class="s">"crate-preview"</span>) &#123;
+  title = <span class="n">text</span>(<span class="s">"&lt;aqua&gt;Vote Crate"</span>)
+  rows = <span class="n">6</span>
+  <span class="n">button</span>(slot = <span class="n">22</span>) &#123;
+    item = crate.<span class="n">icon</span>()
+    <span class="n">onClick</span> &#123; player -&gt; crate.<span class="n">open</span>(player) &#125;
+  &#125;
+&#125;
+
+<span class="c">// illustrative, not the final API</span></code></pre>
+      </div>
+      <div class="col">
+        <p class="tag">200 m / plugin developers</p>
+        <h2>Build on Waves</h2>
+        <p class="sub dim">
+          Kotlin first. Folia-safe scheduling, packet-level menus and a text model that runs the same on Spigot and
+          Paper.
+        </p>
+        <a class="row" href="/developer-api/"><b class="hf">Getting started</b><span>Gradle setup, the runtime loader</span></a>
+        <a class="row" href="/waves/"><b class="hf">Modules</b><span>Menus, text, packets, storage, registries</span></a>
+        <a class="row last" href="/developer-api/"><b class="hf">API reference</b><span>Every public class, generated from source</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <span class="foot-brand"><img src="/waves.svg" alt="" width="24" height="21" />Aquatic</span>
+      <a href="https://github.com/Aquatic-gg">GitHub</a>
+      <span>Not affiliated with Mojang or Microsoft.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.aq-landing [data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const code = button.closest('.code')?.querySelector('code');
+      if (!code) return;
+      await navigator.clipboard.writeText(code.textContent ?? '');
+      button.textContent = 'Copied';
+      setTimeout(() => (button.textContent = 'Copy'), 1500);
+    });
+  });
+</script>
+
+<style is:global>
+  /* Landing: full-bleed flat bands inside the splash page */
+  .aq-landing {
+    --wl: #7fdffe;
+    margin-inline: calc(50% - 50vw + var(--aq-sbw, 0px) / 2);
+    font-family: var(--aq-bf);
+    line-height: 1.6;
+    color: #fff;
+  }
+  html:has(.aq-landing) :is(.content-panel, .sl-container) {
+    padding: 0;
+    max-width: none;
+  }
+  html:has(.aq-landing) .main-frame {
+    padding-inline-start: 0;
+  }
+  html:has(.aq-landing) .sl-markdown-content {
+    margin: 0;
+  }
+  html:has(.aq-landing) body {
+    overflow-x: clip;
+    background: #03090f;
+  }
+  .aq-landing a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .aq-landing a:hover {
+    text-decoration: underline;
+  }
+  .aq-landing .wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 40px;
+    box-sizing: border-box;
+  }
+  .aq-landing .mono,
+  .aq-landing .tag {
+    font-family: var(--aq-mf);
+  }
+  .aq-landing .hf {
+    font-family: var(--aq-hf);
+  }
+  .aq-landing .tag {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #7fdffe;
+  }
+  .aq-landing .tag.aqua {
+    color: #b2fcfe;
+  }
+  .aq-landing .tag.blue {
+    color: #1d4fc4;
+  }
+  .aq-landing h1,
+  .aq-landing h2 {
+    font-family: var(--aq-hf);
+    letter-spacing: -0.01em;
+    color: inherit;
+  }
+  .aq-landing h2 {
+    margin: 10px 0 14px;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  .aq-landing .band {
+    padding: 72px 0;
+  }
+  .aq-landing .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .aq-landing .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 64px;
+    align-items: flex-start;
+  }
+  .aq-landing .col {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .aq-landing .col.wide {
+    flex-basis: 460px;
+  }
+
+  /* Hero: always the light band, closed by the depth strip */
+  .aq-landing .hero {
+    background: #eaf6fd;
+    color: #0b2238;
+  }
+  .aq-landing .hero-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 24px 48px;
+    padding-top: 40px;
+  }
+  .aq-landing .hero-copy {
+    flex: 999 1 520px;
+    min-width: 0;
+    padding-bottom: 56px;
+  }
+  .aq-landing .hero h1 {
+    margin: 12px 0 18px;
+    font-weight: 700;
+    font-size: clamp(40px, 8vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #0b2238;
+  }
+  .aq-landing .hero .lead {
+    margin: 0 0 28px;
+    max-width: 560px;
+    font-size: 19px;
+    line-height: 1.55;
+    color: #33506b;
+  }
+  .aq-landing .search {
+    max-width: 560px;
+  }
+  .aq-landing .search site-search {
+    display: block;
+  }
+  .aq-landing .search button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 56px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    background: #fff;
+    border: 2px solid #0b2238;
+    border-radius: 8px;
+    color: #33506b;
+    font-size: 16px;
+    cursor: text;
+  }
+  .aq-landing .search button > span {
+    display: block !important;
+    flex: 1;
+    text-align: start;
+  }
+  .aq-landing .search kbd {
+    margin-inline-start: auto;
+    font-family: var(--aq-mf);
+    font-size: 12px;
+    border: 1px solid #9db6cb;
+    border-radius: 4px;
+    padding: 2px 8px;
+    color: #33506b;
+    background: transparent;
+  }
+  .aq-landing .hero-icon {
+    flex: 1 1 240px;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    margin-bottom: -63px;
+  }
+  .aq-landing .hero-icon img {
+    flex: none;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 1px rgba(16, 48, 63, 0.45));
+  }
+  .aq-landing .hero :focus-visible {
+    outline-color: #1d4fc4;
+  }
+
+  /* Depth strip */
+  .aq-landing .depths {
+    background: #12467a;
+    border-top: 3px solid var(--wl);
+  }
+  .aq-landing .depths-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .aq-landing .depths a {
+    flex: 1 1 240px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-height: 64px;
+    padding: 18px 20px 14px 0;
+    box-sizing: border-box;
+  }
+  .aq-landing .depths a.here {
+    border-bottom: 3px solid #b2fcfe;
+  }
+  .aq-landing .depths .mono {
+    font-size: 13px;
+    color: #b2fcfe;
+  }
+  .aq-landing .depths .hf {
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .aq-landing .depths-row::after {
+    content: '';
+    flex: 0 1 300px;
+  }
+
+  /* Surface band */
+  .aq-landing .surface {
+    background: #12467a;
+  }
+  .aq-landing .sub {
+    margin: 0 0 20px;
+    color: #d6e4f0;
+    font-size: 17px;
+  }
+  .aq-landing .sub.dim {
+    color: #b5c7d9;
+  }
+  .aq-landing .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid #47769f;
+  }
+  .aq-landing .steps li {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid #47769f;
+  }
+  .aq-landing .steps .mono {
+    flex: 0 0 28px;
+    color: #b2fcfe;
+  }
+  .aq-landing .step-title {
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .aq-landing .step-text {
+    color: #d6e4f0;
+    font-size: 15px;
+  }
+  .aq-landing .aqua-btn {
+    margin-top: 24px;
+    background: #b2fcfe;
+    color: #06121f;
+  }
+  .aq-landing .ghost-btn {
+    border: 1px solid #b2fcfe;
+    color: #b2fcfe;
+  }
+
+  /* Code panels: dark in both themes */
+  .aq-landing .code {
+    background: #040d17;
+    border: 1px solid #2a4a6b;
+    border-radius: 8px;
+    font-family: var(--aq-mf);
+    font-size: 14px;
+    line-height: 1.75;
+    color: #e8f1f8;
+    overflow: hidden;
+  }
+  .aq-landing .code .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 6px 0 16px;
+    border-bottom: 1px solid #2a4a6b;
+    color: #b5c7d9;
+    font-size: 13px;
+  }
+  .aq-landing .code .bar > span:first-child {
+    flex: 1;
+  }
+  .aq-landing .code .bar button {
+    min-height: 36px;
+    padding: 0 12px;
+    background: transparent;
+    color: #e8f1f8;
+    border: 1px solid #47698c;
+    border-radius: 6px;
+    font: 500 13px var(--aq-bf);
+    cursor: pointer;
+  }
+  .aq-landing .code .body {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    background: transparent;
+    border: 0;
+    white-space: pre;
+    font: inherit;
+    color: inherit;
+  }
+  .aq-landing .code code {
+    padding: 0;
+    background: transparent;
+    font: inherit;
+  }
+  .aq-landing .k {
+    color: #7fdffe;
+  }
+  .aq-landing .s {
+    color: #b9f5c9;
+  }
+  .aq-landing .c {
+    color: #8fa6bc;
+  }
+  .aq-landing .n {
+    color: #ffc98a;
+  }
+
+  /* Plugins band */
+  .aq-landing .plugins {
+    background: #0a2440;
+  }
+  .aq-landing .waves-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 28px;
+    margin: 24px 0 36px;
+    padding: 24px 28px;
+    background: #12467a;
+    border: 1px solid #7fdffe;
+    border-radius: 8px;
+  }
+  .aq-landing .waves-card img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+  .aq-landing .waves-card:hover {
+    text-decoration: none;
+  }
+  .aq-landing .waves-text {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+  .aq-landing .waves-name {
+    font-weight: 700;
+    font-size: 26px;
+  }
+  .aq-landing .waves-blurb {
+    max-width: 620px;
+    color: #d6e4f0;
+    font-size: 16px;
+  }
+  .aq-landing .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 48px;
+  }
+  .aq-landing .column {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+  .aq-landing .col-title {
+    padding-bottom: 10px;
+    font-size: 13px;
+    color: #b5c7d9;
+  }
+  .aq-landing .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 0;
+    border-top: 1px solid #2a4a6b;
+  }
+  .aq-landing .row.last,
+  .aq-landing .column .row:last-child {
+    border-bottom: 1px solid #2a4a6b;
+  }
+  .aq-landing .column .row {
+    flex-wrap: wrap;
+    gap: 0 12px;
+    padding: 10px 0;
+  }
+  .aq-landing .column .row b {
+    flex: 1 1 0;
+  }
+  .aq-landing .column .row span {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .aq-landing .row b {
+    flex: 0 0 150px;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .aq-landing .row span {
+    flex: 1 1 0;
+    color: #b5c7d9;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .aq-landing .chip {
+    flex: none;
+    border: 1px solid #47698c;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-family: var(--aq-mf);
+    font-size: 12px;
+    font-style: normal;
+    color: #d6e4f0;
+  }
+
+  /* Deep band and footer */
+  .aq-landing .deep {
+    background: #06121f;
+  }
+  .aq-landing .foot {
+    background: #03090f;
+    border-top: 1px solid #2a4a6b;
+    color: #b5c7d9;
+    font-size: 14px;
+  }
+  .aq-landing .foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 28px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .aq-landing .foot-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-inline-end: auto;
+  }
+  .aq-landing .foot-brand img {
+    image-rendering: pixelated;
+  }
+  .aq-landing .foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  @media (max-width: 40rem) {
+    .aq-landing .wrap {
+      padding: 0 16px;
+    }
+    .aq-landing .band {
+      padding: 48px 0;
+    }
+    .aq-landing .row:not(.column .row) b {
+      flex-basis: 120px;
+    }
+    .aq-landing .depths a {
+      padding-right: 0;
+    }
+    .aq-landing .hero-icon {
+      margin-bottom: 0;
+      justify-content: flex-start;
+      order: -1;
+    }
+    .aq-landing .hero-icon img {
+      width: 96px;
+      height: 84px;
+    }
+    .aq-landing .hero-grid {
+      padding-top: 24px;
+    }
+    .aq-landing .hero-copy {
+      padding-bottom: 40px;
+    }
+  }
+</style>

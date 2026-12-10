@@ -1,0 +1,50 @@
+---
+import { pluginName } from '../data/plugins.mjs';
+
+const { siteTitleHref, id } = Astro.locals.starlightRoute;
+const [section, folder] = id.split('/');
+const plugin = section === 'plugins' && folder ? pluginName(folder) : null;
+---
+
+<div class="wrap">
+  <a href={siteTitleHref} class="site-title">
+    <img src="/waves.svg" alt="" width="48" height="42" />
+    <span translate="no">Aquatic Docs</span>
+  </a>
+  {plugin && <span class="crumb">/ {plugin}</span>}
+</div>
+
+<style>
+  .wrap {
+    display: flex;
+    align-items: center;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: #fff;
+    font-family: var(--aq-hf);
+    font-size: 19px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+  .crumb {
+    margin-inline-start: 24px;
+    font-family: var(--aq-mf);
+    font-size: 13px;
+    color: #b2fcfe;
+    white-space: nowrap;
+  }
+  @media (max-width: 40rem) {
+    .crumb {
+      display: none;
+    }
+  }
+</style>

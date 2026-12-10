@@ -1,25 +1,10 @@
 ---
-title: Aquatic documentation
+title: Documentation
 description: Documentation for the Aquatic plugins and the Waves framework for Minecraft servers.
 template: splash
-hero:
-  tagline: Guides for server owners and developers working with the Aquatic plugins.
-  actions:
-    - text: Getting started
-      link: /getting-started/
-      icon: right-arrow
-    - text: Waves framework
-      link: /waves/
-      variant: minimal
+editUrl: false
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import Landing from '../../components/Landing.astro';
 
-<CardGrid>
-  <Card title="Server owners" icon="open-book">
-    Install the plugins, configure them and find the answers to common questions. Start with [Getting started](/getting-started/).
-  </Card>
-  <Card title="Developers" icon="puzzle">
-    Build on Waves and the Aquatic plugins. See the [Developer API](/developer-api/) section.
-  </Card>
-</CardGrid>
+<Landing />

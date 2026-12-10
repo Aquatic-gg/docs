@@ -1,5 +1,6 @@
 ---
 title: "Actions"
+description: "Animation types (instant, regular, cinematic) and the actions an AquaticCrates animation can run."
 sidebar:
   order: 4
 banner:

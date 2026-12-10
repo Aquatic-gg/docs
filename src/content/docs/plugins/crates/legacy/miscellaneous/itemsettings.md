@@ -1,5 +1,6 @@
 ---
 title: "Item Settings"
+description: "Item settings reference for crate items: material, display name, lore and the other item options."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

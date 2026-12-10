@@ -1,5 +1,6 @@
 ---
 title: "Interactions"
+description: "Configure what happens when a player clicks a crate, per click type, including the default open-crate action."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

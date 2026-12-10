@@ -1,5 +1,6 @@
 ---
 title: "Actions"
+description: "Pre-event, during-event and end actions in EventsMania, with a timed example using Waves action types."
 banner:
   content: "Legacy documentation: this page describes the previous EventsMania release, not the upcoming EventsMania recode. Options and behaviour may differ."
 ---

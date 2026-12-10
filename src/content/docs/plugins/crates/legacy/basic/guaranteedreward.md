@@ -1,5 +1,6 @@
 ---
 title: "Guaranteed Reward"
+description: "Replace the random reward with a guaranteed one at a chosen opening count, such as every 10th crate opening."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

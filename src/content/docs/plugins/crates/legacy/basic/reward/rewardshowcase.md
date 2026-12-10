@@ -1,5 +1,6 @@
 ---
 title: "Reward Showcase"
+description: "The reward showcase system controls how each reward is displayed in animations, with a config example."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

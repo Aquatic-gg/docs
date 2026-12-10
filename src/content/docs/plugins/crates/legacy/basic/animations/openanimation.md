@@ -1,5 +1,6 @@
 ---
 title: "Open Animations"
+description: "Open animations run when a player opens a crate, with the entity, passenger and other actions available."
 sidebar:
   order: 1
 tableOfContents:

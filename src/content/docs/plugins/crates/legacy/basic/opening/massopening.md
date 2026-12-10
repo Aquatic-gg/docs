@@ -1,5 +1,6 @@
 ---
 title: "Mass Opening"
+description: "Mass opening lets players open many keys at once without the animation, with per-reward and final tasks."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

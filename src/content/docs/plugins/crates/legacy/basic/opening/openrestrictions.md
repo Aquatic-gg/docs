@@ -1,5 +1,6 @@
 ---
 title: "Open Restrictions"
+description: "Open restrictions are the conditions for opening a crate, with negate, fail actions and the empty-crate message."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

@@ -3,7 +3,7 @@
     python scripts/brand-assets.py            # needs: pip install pillow fonttools brotli
 
 Writes og.png (1200x630 social preview), favicon.svg (runs merged into one path per colour), favicon-32.png,
-apple-touch-icon.png and the manifest icons. Everything is drawn without anti-aliasing on whole-pixel scales, in the
+apple-touch-icon.png and the manifest icons (plain and maskable: the maskable one keeps the picture inside the 80 % safe circle). Everything is drawn without anti-aliasing on whole-pixel scales, in the
 A2 "Deep sea" palette (flat bands, one waterline). The outputs are committed; run this only when the icon or palette changes.
 """
 import io
@@ -80,3 +80,5 @@ on_square(32, 1, None).save(PUBLIC / 'favicon-32.png', optimize=True)
 on_square(180, 7, BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
 on_square(192, 8, BG).save(PUBLIC / 'icon-192.png', optimize=True)
 on_square(512, 21, BG).save(PUBLIC / 'icon-512.png', optimize=True)
+# 24 x 21 at 14x is 336 x 294 px, inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
+on_square(512, 14, BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)

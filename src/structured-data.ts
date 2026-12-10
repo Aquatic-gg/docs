@@ -1,11 +1,13 @@
 import { getCollection } from 'astro:content';
 import type { StarlightRouteData } from '@astrojs/starlight/route-data';
 import { pluginName } from './data/plugins.mjs';
+import { discord, githubDocs } from './data/links.mjs';
 
 type HeadEntry = StarlightRouteData['head'][number];
 
 const SITE_NAME = 'Aquatic Docs';
 const ogImagePath = '/og.png';
+const githubOrg = new URL('/Aquatic-gg', githubDocs).href;
 
 let pageIds: Promise<Set<string>> | undefined;
 const knownPages = () => (pageIds ??= getCollection('docs').then((docs) => new Set(docs.map((doc) => doc.id))));
@@ -23,14 +25,43 @@ const jsonLd = (data: object): HeadEntry => ({
   content: JSON.stringify(data).replace(/</g, '\\u003c'),
 });
 
-/** WebSite on the home page; BreadcrumbList and TechArticle on every other page. */
+/** Organization and WebSite (with the search action) on the home page; BreadcrumbList and TechArticle on every other page. */
 export async function structuredData(route: StarlightRouteData, site: URL, pathname: string): Promise<HeadEntry[]> {
   const url = new URL(pathname, site).href;
-  const website = { '@type': 'WebSite', name: SITE_NAME, url: new URL('/', site).href };
+  const home = new URL('/', site).href;
+  const website = { '@type': 'WebSite', name: SITE_NAME, url: home };
   const { title, description } = route.entry.data;
 
   if (pathname === '/') {
-    return [jsonLd({ '@context': 'https://schema.org', ...website, description })];
+    const organization = {
+      '@type': 'Organization',
+      '@id': `${home}#organization`,
+      name: 'Aquatic',
+      url: home,
+      logo: new URL('/icon-512.png', site).href,
+      sameAs: [discord, githubOrg],
+    };
+    return [
+      jsonLd({
+        '@context': 'https://schema.org',
+        '@graph': [
+          organization,
+          {
+            ...website,
+            '@id': `${home}#website`,
+            description,
+            inLanguage: 'en',
+            publisher: { '@id': organization['@id'] },
+            // The home page opens the search with the term already typed in (SearchQuery.astro).
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: { '@type': 'EntryPoint', urlTemplate: `${home}?q={search_term_string}` },
+              'query-input': 'required name=search_term_string',
+            },
+          },
+        ],
+      }),
+    ];
   }
 
   const parts = route.id.split('/').filter((part) => part !== 'index');

@@ -1,0 +1,26 @@
+---
+// The target of the SearchAction in the home page's structured data: /?q=<term> opens the search with the term typed in.
+---
+
+<script>
+  const term = new URLSearchParams(location.search).get('q')?.trim().slice(0, 200);
+  const trigger = document.querySelector<HTMLButtonElement>('site-search button[data-open-modal], button[data-open-modal]');
+
+  if (term && trigger) {
+    // The search UI mounts on idle after the page loaded: wait for its input, give up after 5 s.
+    const fill = () => {
+      const input = document.querySelector<HTMLInputElement>('#starlight__search .pagefind-ui__search-input');
+      if (!input) return false;
+      input.value = term;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+      return true;
+    };
+    trigger.click();
+    if (!fill()) {
+      const observer = new MutationObserver(() => fill() && observer.disconnect());
+      observer.observe(document.body, { childList: true, subtree: true });
+      setTimeout(() => observer.disconnect(), 5000);
+    }
+  }
+</script>

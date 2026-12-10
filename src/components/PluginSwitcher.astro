@@ -439,6 +439,10 @@ const sections = [
   .option b {
     font: 600 16px var(--aq-hf);
   }
+  /* Plugin names (the options with an icon slot) use the display face; the guides in the rail keep the heading face. */
+  .slot + .text b {
+    font: 400 var(--aq-d3) var(--aq-df);
+  }
   .option .tagline {
     overflow: hidden;
     font-size: 13px;

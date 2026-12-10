@@ -4,8 +4,8 @@ Documentation for the Aquatic plugins and the Waves framework, built with [Astro
 
 ## Branches
 
-- `starlight` is the branch of this site. Pushes deploy it, pull requests into it get a preview.
-- The previous Docusaurus site (docs.aquatic.gg) lives on branch `main` and is not part of this branch.
+- `main` is the branch of this site. Pushes deploy it, pull requests into it get a preview.
+- The previous Docusaurus site (the old docs.aquatic.gg, with its Dockerfile) is preserved on branch `legacy-docusaurus`.
 
 ## Run locally
 
@@ -41,7 +41,7 @@ astro.config.mjs      title, sidebar, plugins
 
 ## Deployment
 
-`.github/workflows/docs.yml` builds on every push to `starlight` and on pull requests into it, then deploys the `dist` folder to the Cloudflare Pages project `aquatic-docs`. A push publishes the production deployment, a pull request from this repository gets a preview URL posted as a comment. Pull requests from forks only build.
+`.github/workflows/docs.yml` builds on every push to `main` and on pull requests into it, then deploys the `dist` folder to the Cloudflare Pages project `aquatic-docs`. A push publishes the production deployment, a pull request from this repository gets a preview URL posted as a comment. Pull requests from forks only build.
 
 Repository secrets used by the deploy job: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. While they are missing the deploy job logs a notice and skips.
 

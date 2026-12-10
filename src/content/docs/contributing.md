@@ -3,14 +3,14 @@ title: Contributing
 description: How to propose changes to this documentation.
 ---
 
-The documentation lives in the [Aquatic-gg/Docs](https://github.com/Aquatic-gg/Docs) repository on the `starlight` branch.
+The documentation lives in the [Aquatic-gg/Docs](https://github.com/Aquatic-gg/Docs) repository on the `main` branch.
 
 ## Make a change
 
-1. Fork the repository and create a branch from `starlight`.
+1. Fork the repository and create a branch from `main`.
 2. Edit or add Markdown files under `src/content/docs/`.
 3. Run `npm ci` and `npm run build` locally. The build fails on broken internal links.
-4. Open a pull request into `starlight`. Pull requests from this repository get a preview site.
+4. Open a pull request into `main`. Pull requests from this repository get a preview site.
 
 ## Writing guidelines
 

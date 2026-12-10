@@ -20,6 +20,7 @@
   --sl-content-width: 46.25rem;
   --sl-sidebar-width: 16rem;
   --aq-toc-width: 15rem;
+  --aq-frame: 90rem;
   --sl-nav-height: 4rem;
   --sl-nav-pad-y: 0.625rem;
 
@@ -284,6 +285,16 @@ header.header kbd {
 .aq-crumbs li:last-child {
   color: var(--aq-tx);
 }
+.aq-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--aq-ac);
+  text-decoration: none;
+}
+.aq-crumbs a:hover {
+  text-decoration: underline;
+}
 .aq-crumbs li + li::before {
   content: '/';
   margin-inline-end: 8px;
@@ -329,6 +340,43 @@ header.header kbd {
 }
 .aq-meta div {
   display: inline;
+}
+
+/* Status of a plugin on its index page: planned, soon or available */
+.aq-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  background: var(--aq-note);
+  border: 1px solid var(--aq-ln);
+  border-inline-start: 3px solid var(--aq-ac);
+  border-radius: 0 8px 8px 0;
+  font-size: 15px;
+}
+.aq-status-label {
+  font-family: var(--aq-mf);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--aq-ac);
+}
+.aq-status a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  font-weight: 600;
+  color: var(--aq-ac);
+}
+.aq-status-planned {
+  border-inline-start-color: var(--aq-wlt);
+}
+.aq-status-planned .aq-status-label {
+  color: var(--aq-wlt);
 }
 
 /* Inline code, tables, asides */
@@ -445,7 +493,6 @@ header.header kbd {
   }
   [data-has-sidebar][data-has-toc] .right-sidebar {
     width: var(--aq-toc-width);
-    inset-inline-end: 0;
   }
   [data-has-sidebar][data-has-toc] .right-sidebar .sl-container {
     width: auto;
@@ -455,6 +502,24 @@ header.header kbd {
     --sl-content-margin-inline: 0 auto;
     --sl-content-pad-x: 3rem;
     width: calc(100% - var(--aq-toc-width));
+  }
+}
+
+/* Above 90rem the page is one centred frame: header, sidebar, content and "On this page" sit together instead of
+   leaving an empty band between the content and the TOC. The reading column uses the extra room. */
+@media (min-width: 90rem) {
+  :root {
+    --sl-content-width: 52rem;
+    --aq-gutter: calc((100vw - var(--aq-frame)) / 2);
+  }
+  header.header {
+    padding-inline: calc(var(--sl-nav-pad-x) + var(--aq-gutter));
+  }
+  .sidebar-pane {
+    inset-inline-start: var(--aq-gutter);
+  }
+  .main-frame {
+    padding-inline: calc(var(--sl-content-inline-start) + var(--aq-gutter)) var(--aq-gutter);
   }
 }
 

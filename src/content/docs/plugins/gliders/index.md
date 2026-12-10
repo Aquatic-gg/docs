@@ -1,6 +1,12 @@
 ---
 title: Gliders
-description: Documentation for the Aquatic Gliders plugin.
+description: "Flight physics, upgrades and skins."
+status: planned
 ---
 
-The documentation for Gliders has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- A recode with flight physics, upgrades and skins
+- Shares its mount controller with Hoverboards in Waves
+
+The pages of this section appear here when the plugin is released.

@@ -105,7 +105,10 @@ export default defineConfig({
       },
       disable404Route: true,
       editLink: { baseUrl: 'https://github.com/Aquatic-gg/Docs/edit/main/' },
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Aquatic-gg' }],
+      social: [
+        { icon: 'discord', label: 'Discord', href: 'https://discord.aquatic.gg' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/Aquatic-gg/Docs' },
+      ],
       routeMiddleware: './src/route-data.ts',
       plugins: [starlightLinksValidator()],
       sidebar: [

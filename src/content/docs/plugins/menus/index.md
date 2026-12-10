@@ -1,6 +1,12 @@
 ---
 title: Menus
-description: Documentation for the Aquatic Menus plugin.
+description: "Packet menus that players build themselves."
+status: soon
 ---
 
-The documentation for Menus has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- Packet-based menus that players build themselves
+- The menu core lives in Waves
+
+The pages of this section appear here when the plugin is released.

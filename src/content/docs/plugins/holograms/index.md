@@ -1,6 +1,12 @@
 ---
 title: Holograms
-description: Documentation for the Aquatic Holograms plugin.
+description: "Packet holograms with animations."
+status: soon
 ---
 
-The documentation for Holograms has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- Packet-based holograms with animations
+- The hologram core lives in Waves
+
+The pages of this section appear here when the plugin is released.

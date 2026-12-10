@@ -1,6 +1,7 @@
 ---
 import Search from '@astrojs/starlight/components/Search.astro';
 import { categories } from '../data/plugins.mjs';
+import { discord, githubDocs } from '../data/links.mjs';
 
 // The plugin list lives in src/data/plugins.mjs; the header switcher is built from the same list.
 ---
@@ -148,7 +149,8 @@ import { categories } from '../data/plugins.mjs';
   <footer class="foot">
     <div class="wrap foot-row">
       <span class="foot-brand"><img src="/waves.svg" alt="" width="24" height="21" />Aquatic</span>
-      <a href="https://github.com/Aquatic-gg">GitHub</a>
+      <a href={discord}>Discord</a>
+      <a href={githubDocs}>GitHub</a>
       <span>Not affiliated with Mojang or Microsoft.</span>
     </div>
   </footer>

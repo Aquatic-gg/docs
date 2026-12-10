@@ -22,3 +22,7 @@ The documentation lives in the [Aquatic-gg/Docs](https://github.com/Aquatic-gg/D
 ## Add a plugin section
 
 See the README of the repository for the exact steps.
+
+## Write a plugin page
+
+Every plugin uses the same six pages: overview, installation, configuration, commands, permissions and API. Copy `templates/plugin/` to the plugin's folder and fill it in; commands and permissions are tables built from frontmatter, code blocks carry their file name and use tabs for Gradle and Maven or Spigot and Paper. The page [Plugin page template](/contributing/plugin-pages/) shows each of them working.

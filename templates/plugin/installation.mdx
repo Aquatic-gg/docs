@@ -1,0 +1,27 @@
+---
+title: Installation
+description: Install PLUGIN NAME on a Spigot or Paper server.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+The general steps are in [Installation](/getting-started/installation/). This page lists what is specific to PLUGIN NAME.
+
+1. Install [Waves](/waves/), if the plugin depends on it.
+2. Put `PLUGIN-NAME.jar` in the `plugins` folder.
+3. Start the server once, so the plugin creates its files.
+
+<Tabs syncKey="platform">
+  <TabItem label="Spigot">
+    ```bash title="start.sh"
+    java -Xms2G -Xmx2G -jar spigot.jar nogui
+    ```
+  </TabItem>
+  <TabItem label="Paper">
+    ```bash title="start.sh"
+    java -Xms2G -Xmx2G -jar paper.jar nogui
+    ```
+  </TabItem>
+</Tabs>
+
+After the first start, `plugins/PLUGIN-NAME/` holds the files described in [Configuration](/plugins/SLUG/configuration/).

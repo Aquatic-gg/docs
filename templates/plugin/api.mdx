@@ -1,0 +1,56 @@
+---
+title: API
+description: Use the PLUGIN NAME API from your own plugin.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Skip this page when the plugin has no `api` module. Describe only what is released.
+
+## Add the dependency
+
+<Tabs syncKey="build">
+  <TabItem label="Gradle">
+    ```kotlin title="build.gradle.kts"
+    repositories {
+        maven("https://REPOSITORY-URL")
+    }
+
+    dependencies {
+        compileOnly("gg.aquatic.SLUG:SLUG-api:VERSION")
+    }
+    ```
+  </TabItem>
+  <TabItem label="Maven">
+    ```xml title="pom.xml"
+    <repositories>
+      <repository>
+        <id>aquatic</id>
+        <url>https://REPOSITORY-URL</url>
+      </repository>
+    </repositories>
+
+    <dependencies>
+      <dependency>
+        <groupId>gg.aquatic.SLUG</groupId>
+        <artifactId>SLUG-api</artifactId>
+        <version>VERSION</version>
+        <scope>provided</scope>
+      </dependency>
+    </dependencies>
+    ```
+  </TabItem>
+</Tabs>
+
+## Use it
+
+```kotlin title="src/main/kotlin/ExamplePlugin.kt" {3-4}
+class ExamplePlugin : JavaPlugin() {
+    override fun onEnable() {
+        val api = PluginApi.get()
+        api.doSomething()
+    }
+}
+```
+
+Say what runs on which thread, and what the caller must not do.

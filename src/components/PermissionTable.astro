@@ -1,0 +1,34 @@
+---
+import type { z } from 'astro/zod';
+import { permissionDefaults, type permissionSchema } from '../data/pageTables.mjs';
+
+type Permission = z.infer<typeof permissionSchema>;
+interface Props {
+  /** Rows to show; without them the page's `permissions` frontmatter is used. */
+  permissions?: Permission[];
+}
+
+const { id, entry } = Astro.locals.starlightRoute;
+const rows = Astro.props.permissions ?? entry.data.permissions;
+if (!rows?.length) throw new Error(`${id}: <PermissionTable /> needs \`permissions\` in the frontmatter or as a prop`);
+---
+
+<table>
+  <caption class="sr-only">Permissions</caption>
+  <thead>
+    <tr>
+      <th scope="col">Permission</th>
+      <th scope="col">Default</th>
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map((row) => (
+      <tr>
+        <td><code>{row.node}</code></td>
+        <td>{permissionDefaults[row.default]}</td>
+        <td>{row.description}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

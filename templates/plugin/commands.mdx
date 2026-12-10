@@ -1,0 +1,26 @@
+---
+title: Commands
+description: Every command of PLUGIN NAME with its arguments and permission.
+commands:
+  - command: /PLUGIN
+    aliases: [/ALIAS]
+    permission: PLUGIN.use
+    description: Opens the main menu.
+  - command: /PLUGIN give
+    arguments: "<player> [amount]"
+    permission: PLUGIN.give
+    description: Gives ITEM to a player. The amount defaults to 1.
+  - command: /PLUGIN reload
+    permission: PLUGIN.reload
+    description: Reads the configuration files again.
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+{/* The table is built from `commands` above; every row needs `command` and `description`, the rest is optional.
+    Arguments: <required>, [optional]. Never write the table by hand. */}
+
+Arguments in `<angle brackets>` are required, arguments in `[square brackets]` are optional. Each command needs the
+permission in its row; the permissions themselves are on [Permissions](/plugins/SLUG/permissions/).
+
+<CommandTable />

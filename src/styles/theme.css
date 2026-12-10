@@ -438,13 +438,13 @@ header.header kbd {
   color: var(--aq-mu);
 }
 /* Tables: on a phone Starlight scrolls the table sideways (display: block), so a short table would end before the
-   frame; from 40rem the table is a real table that fills the column and its rows reach the right edge. */
+   frame; from 48rem the table is a real table that fills the column and its rows reach the right edge. */
 .sl-markdown-content table {
   margin-block: 1.5rem;
   border: 0;
   border-bottom: 1px solid var(--aq-ln);
 }
-@media (min-width: 40rem) {
+@media (min-width: 48rem) {
   .sl-markdown-content table {
     display: table;
     width: 100%;
@@ -462,12 +462,16 @@ header.header kbd {
   }
 }
 .sl-markdown-content :is(th, td) {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   padding: 10px 14px;
   border: 0;
   border-top: 1px solid var(--aq-ln);
   font-size: 15px;
   vertical-align: top;
+}
+/* Words and code stay whole in a cell; a phone scrolls the table sideways instead. */
+.sl-markdown-content :is(th, td) code {
+  white-space: nowrap;
 }
 .sl-markdown-content :is(th, td):first-child {
   padding-inline-start: 14px;

@@ -62,7 +62,7 @@ const sections = [
                         href={item.href}
                         aria-selected="false"
                         aria-current={item.key === current.key ? 'page' : undefined}
-                        data-search={`${item.name} ${item.tagline ?? item.blurb} ${group.title}`.toLowerCase()}
+                        data-search={`${item.name} ${item.blurb} ${item.tagline ?? ''} ${group.title}`.toLowerCase()}
                       >
                         {section.slot && (
                           <span class="slot" aria-hidden="true">

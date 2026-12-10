@@ -48,6 +48,12 @@ Two levels: the header holds a plugin switcher (one wide panel: a rail of guides
 3. Add more pages in the same folder; they appear in the sidebar automatically. For plugins with a legacy folder (see `legacyDirs` in `astro.config.mjs`) new pages show before the collapsed Legacy group.
 4. Draw its icon (next section), run `npm run build` and fix any broken link before opening a pull request.
 
+## Brand files, structured data and fonts
+
+- `python scripts/brand-assets.py` (needs `pip install pillow fonttools brotli`) regenerates the brand files in `public/` from `public/waves.svg`: `og.png`, `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and the manifest icons including the maskable one. The outputs are committed; run it only when the icon or palette changes.
+- Structured data lives in `src/structured-data.ts`: the home page carries Organization and WebSite with a SearchAction (`/?q=<term>` opens the search with the term, `src/components/SearchQuery.astro`), every other page BreadcrumbList and TechArticle, each once. `node scripts/check-seo.mjs` (after a build) parses and counts them.
+- `src/route-data.ts` preloads the two web fonts used above the fold (Inter and Space Grotesk, latin subset). Monocraft is inlined into the CSS by Vite and the mono face is only needed in code blocks, so neither is preloaded; every face uses `font-display: swap` with a metric-matched fallback (`src/styles/fonts.css`).
+
 ## Plugin icons
 
 Every plugin has a pixel icon, shown in the switcher, the landing grid and above the plugin page title. Draw only the picture; the outline is generated, so all icons follow one rule.

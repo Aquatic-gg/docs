@@ -1,13 +1,17 @@
 {
   "name": "Aquatic Docs",
+  "id": "/",
+  "lang": "en",
   "short_name": "Aquatic Docs",
   "description": "Documentation for the Aquatic Minecraft plugins and the Waves framework.",
   "start_url": "/",
+  "scope": "/",
   "display": "browser",
   "background_color": "#08192b",
   "theme_color": "#0a2440",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

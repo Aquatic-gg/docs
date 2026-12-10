@@ -1,0 +1,254 @@
+---
+title: Items and vouchers
+description: Turn a balance into real items with a physical currency and /withdraw, or into a tradable voucher item with /voucher, and turn it back again.
+sidebar:
+  order: 9
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+A balance is a number in the database. Currencies offers two ways to put it into a player's hands: a **physical currency**, where the balance is mirrored by counted items such as coins, and **vouchers**, where one item carries a one-time claim on an amount. Both are optional and set up per currency, in the [currency file](/plugins/currencies/currency-files/).
+
+| Aspect | Physical currency | Voucher |
+| --- | --- | --- |
+| Config block | `physical:` | `vouchers:` |
+| What the item is | Many identical items, each worth a fixed value | One item, worth the amount it was created with |
+| Commands | `/withdraw`, `/deposit` | `/voucher create`, `/voucher give`, `/voucher info` |
+| Getting value back | `/deposit` takes the items and credits the balance | Right click the item |
+| Item lost or destroyed | The value is gone with the items | A voucher a player paid for is paid back to its creator once it expires (needs `expiry-days` above 0); a minted one is simply gone |
+| Duplicated item | A real duplicate is worth real value, as with any item | Only one copy can ever be redeemed |
+| Expiry | None | Optional, in days |
+| Needs the transaction log | No | Yes (`currency.log: true`) |
+
+## Physical currency
+
+A currency file may carry a `physical:` block. It defines the items and a second currency, made of those items, that is linked to the currency of the file. A player's balance in the physical currency is the sum of the matching items they hold; `/withdraw` and `/deposit` move value one to one between the two.
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+physical:
+  items:
+    coin: { material: gold_nugget, name: "<gold>Coin" }
+    stack: { material: gold_ingot, name: "<gold>Coin stack" }
+  currency:
+    display-name: Coin items
+    denominations:
+      - { item: "coins:coin", value: 1 }
+      - { item: "coins:stack", value: 10 }
+    sources: [inventory, ender-chest]
+    change: give-change
+    overflow: drop
+    max: 100000
+```
+
+The file name is the currency key, so this file is `coins.yml` and its items are written `coins:<name>`. The shipped `coins.yml` and `gems.yml` have no `physical:` block; add one to try it.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | map of name to item | none | The items of this currency, up to 32. The name may use `a-z`, `0-9`, `_`, `.`, `-` and `/`. The item is addressed as `<file key>:<name>`. |
+| `currency` | block | required | The physical currency made of those items (below). |
+
+### The currency block
+
+A misspelt key is an error that names the file and line. The whole block is checked when the file loads.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `denominations` | list | required | One to 16 entries `item` and `value`. Each item is listed once. A denomination that names an item not defined in `items` refuses the file. |
+| `display-name` | text | empty | The name shown to players. Empty uses the registered key. |
+| `scale` | number | `0` | Decimals of the physical currency, 0 to 8. Every denomination, `min` and `max` must fit it. |
+| `rounding` | text | `half-even` | How an amount with more decimals than `scale` is rounded: `half-even`, `half-up`, `half-down`, `down`, `up`, `floor` or `ceiling`. |
+| `sources` | list | `[inventory]` | Where items are counted and taken from: `inventory`, `ender-chest`, `bundles`. `bundles` looks inside bundles found in the other sources, so it cannot be used alone. |
+| `change` | text | `deny` | What happens when the items held cannot make the amount exactly. `deny` refuses. `give-change` takes a larger item and gives the difference back in smaller denominations. It is still refused if the difference cannot be made exactly. |
+| `overflow` | text | `deny` | What happens to items that do not fit the inventory. `deny` refuses the whole operation before anything changes. `drop` drops what does not fit at the player's feet. |
+| `min` | number | `0` | The least value of items a player must keep: taking items (`/deposit`) may not bring their item balance below it. |
+| `max` | number | unset | The most value of items a player may hold: giving items (`/withdraw`) may not bring their item balance above it. Unset means the largest the scale allows. |
+
+Each denomination is `{ item: "<file key>:<name>", value: <number> }`. The value must be above zero at the chosen `scale` and may not be above `max`. Items are matched by their item identity, not by material, so a plain gold nugget is not a coin.
+
+### Item keys
+
+Items use the same item definition as the rest of Aquatic. Only `material` is required.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `material` | text | required | A vanilla material, or an item of a supported item plugin written as `provider:id`. |
+| `amount` | number | `1` | Stack size, 1 to 99. |
+| `name` | text | unset | Display name in MiniMessage syntax. |
+| `lore` | list of text | empty | Lore lines in MiniMessage syntax. |
+| `item-model` | key | unset | Item model, for example `myserver:coin`. |
+| `tooltip-style` | key | unset | Tooltip style key. |
+| `custom-model-data` | block | unset | Custom model data, for example `{ floats: [1.0] }`. |
+| `enchantments` | map | empty | Enchantment to level, 1 to 255. |
+| `flags` | list | empty | Item flags such as `HIDE_ENCHANTS`. |
+| `glint` | true or false | unset | Forces the enchantment glint on or off. |
+| `unbreakable` | true or false | `false` | Makes the item unbreakable. |
+| `hide-tooltip` | true or false | `false` | Hides the tooltip. |
+| `max-stack-size` | number | unset | Stack limit of the item, 1 to 99. |
+| `rarity` | text | unset | Item rarity, for example `EPIC`. |
+| `tags` | map | empty | Persistent data on the item, a key to a text value. |
+
+### Registration
+
+The physical currency is registered as `<key>-items`, so the coins above become `coins-items`. A currency key is at most 32 characters, which leaves **26 characters for the file name**; a longer file name makes the physical block fail with a message asking for a shorter name.
+
+A file whose `physical:` block is wrong is reported as "not registered" in the console and the other currencies still load. Changing the block and running `/currency reload` registers both currencies again; balances stay. If the new version is invalid, the previous one keeps working.
+
+### Full inventory
+
+When items are given (`/withdraw`), the inventory is checked first:
+
+- With `overflow: deny` the command is refused and nothing is taken from the balance.
+- With `overflow: drop` the items that do not fit are dropped at the player's feet. A single withdrawal that would drop more than 36 stacks is refused.
+
+## Withdrawing and depositing
+
+<CommandTable
+  commands={[
+    {
+      command: '/withdraw',
+      arguments: '<amount> [currency]',
+      permission: 'aquatic.currencies.withdraw',
+      description: 'Takes the amount from your balance and gives the same worth in the items of the currency. Players only. Also needs aquatic.currencies.withdraw.<currency>.',
+    },
+    {
+      command: '/deposit',
+      arguments: '[amount|all] [currency]',
+      permission: 'aquatic.currencies.deposit',
+      description: 'Takes the items and credits the balance. Without an amount, or with all, every item of the currency you carry is deposited. Also needs aquatic.currencies.deposit.<currency>.',
+    },
+  ]}
+/>
+
+Both nodes are held by everyone by default. Without `[currency]` the `default-currency` of `config.yml` is used, and a currency without a `physical:` block answers that it has no physical form.
+
+`/withdraw` and `/deposit` can also be given a per-currency label with the `commands:` block of a currency file, see [Commands](/plugins/currencies/commands/) and [Permissions](/plugins/currencies/permissions/).
+
+### Amounts
+
+- Amounts accept the compact suffixes `k`, `m`, `b`, `t` and `q` (`1.5k`) and are limited to 32 characters.
+- An amount with more decimals than the currency holds is refused, never rounded. The physical currency has its own `scale` (default `0`), so with a virtual currency of two decimals a withdrawal of `1.5` is refused until the physical `scale` is raised too.
+- An amount that the denominations cannot make is refused. The amount must at least be a multiple of the greatest common divisor of the denomination values: with denominations worth 5 and 10, `7` is refused and `15` is accepted.
+- `min` and `max` of the physical block apply to the value of the items held: `/withdraw` may not push it above `max`, and `/deposit` may not take it below `min`.
+
+### When a step fails
+
+The exchange is two steps, and neither value nor items are created or lost when the second one fails:
+
+- **Withdraw:** room for the items is checked first, then the balance is debited, then the items are given. If giving the items fails (for example the player left), the debit is credited back.
+- **Deposit:** the items are taken first, then the balance is credited. If the credit is refused (a maximum balance, a freeze, a lockdown), the items are given back. In the rare case that they cannot be given back either, the balance is credited past the maximum and a warning is logged, so the value is not lost.
+- If even the compensation fails, an error naming the player and the amount is written to the console so an admin can fix it by hand.
+
+Exchanges between two virtual currencies are covered on [Exchange](/plugins/currencies/exchange/).
+
+## Vouchers
+
+A voucher is an item that stands for an amount of a currency. A player creates it from their balance; whoever right clicks it receives the amount. Vouchers can be traded, dropped or stored like any other item.
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+currency:
+  log: true
+
+vouchers:
+  enabled: true
+  min: "10"
+  max: "100000"
+  expiry-days: 30
+  max-active-per-player: 50
+  item:
+    material: PAPER
+    name: "<gold>Voucher"
+    lore:
+      - "<gray>Value: <white><arg:amount> <arg:currency>"
+      - "<gray>Issued by: <white><arg:creator>"
+      - "<gray>Expires: <white><arg:expires>"
+      - "<yellow>Right click to redeem"
+```
+
+Merge these blocks into the existing `currency:` section and top level of the file; a currency file has one of each. The shipped `gems.yml` carries this block as a commented sample.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | true or false | `false` | Whether vouchers of this currency can be created, given and redeemed. |
+| `min` | text | `"1"` | Smallest amount of one voucher. A plain decimal above 0. |
+| `max` | text | `"1000000"` | Largest amount of one voucher. A plain decimal, at least `min`. |
+| `expiry-days` | number | `0` | Days a voucher can be redeemed, 0 to 3650. `0` means never. |
+| `max-active-per-player` | number | `50` | How many open vouchers one player may hold, 1 to 1000. |
+| `item` | item | a named paper item | The item a voucher is, with the [item keys](#item-keys) above. The default is a paper item with the name and lore shown in the example. |
+
+`min` and `max` are quoted plain decimals (digits and an optional decimal point); notation such as `1e6` is refused. In the item name and lore, `<arg:amount>`, `<arg:currency>`, `<arg:creator>` and `<arg:expires>` are replaced. `expires` is a UTC date, or `-` for a voucher that never expires.
+
+:::caution
+A currency with `vouchers.enabled: true` needs `log: true` under `currency:`. A voucher that was paid for is settled from the transaction log, and a file with vouchers on and the log off is refused when it loads. See [History and safety](/plugins/currencies/history-and-safety/).
+:::
+
+### Commands
+
+<CommandTable
+  commands={[
+    {
+      command: '/voucher create',
+      arguments: '<amount> [currency]',
+      permission: 'aquatic.currencies.voucher',
+      description: 'Takes the amount from your balance and gives you a voucher item. Players only. Also needs aquatic.currencies.voucher.<currency>, a free inventory slot, an amount between min and max, and fewer than max-active-per-player open vouchers.',
+    },
+    {
+      command: '/voucher give',
+      arguments: '<player> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.voucher',
+      description: 'Mints a voucher nobody paid for. It goes into the inventory of an online player with room, otherwise into their deliveries.',
+    },
+    {
+      command: '/voucher info',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.admin.voucher',
+      description: 'Shows one voucher: its amount, currency, creator and state.',
+    },
+  ]}
+/>
+
+Creating is allowed for everyone by default, `give` and `info` are for operators. Redeeming needs `aquatic.currencies.voucher-claim`, also held by everyone by default.
+
+### Creating a voucher
+
+The voucher is written to the database first, in a state where nobody can redeem it. Then the amount is withdrawn from the balance, then the voucher becomes redeemable and the item is given. If the withdrawal is refused, the record is removed. `/voucher give`, the `currencies:give-voucher` action and the Currencies API create a **minted** voucher instead: nobody paid for it, so it is worth its amount without taking anything from a balance.
+
+### Redeeming
+
+Right click with the voucher in hand. The amount is read from the database record, never from the item text, and the item is removed. Redeeming is refused when:
+
+- the item carries a voucher mark that has no matching record (a forged or copied item),
+- the voucher was already redeemed,
+- it has expired,
+- its currency no longer offers vouchers,
+- the player has no `aquatic.currencies.voucher-claim`,
+- the deposit is refused (a maximum balance, a freeze). The voucher stays redeemable in that case.
+
+A lockdown of a currency holds creating and redeeming its vouchers like a payment between players, and a frozen player cannot do either. See [Guard and alerts](/plugins/currencies/guard-and-alerts/).
+
+### Several servers and anti-duplication
+
+Vouchers live in the shared database, so every server on the same database redeems the same vouchers. A voucher created on one server can be redeemed on another.
+
+Redeeming is a single conditional update on the voucher's record: when several clicks or several servers race for the same voucher, exactly one wins and is paid, and the others are told it was already redeemed. Copying the item, or an item with a forged mark, therefore gains nothing. Only a voucher created through the commands or the API has a record.
+
+### Expiry and settlement
+
+A voucher with `expiry-days` above 0 cannot be redeemed after its date. A voucher a player paid for is then paid back to its creator once; a minted voucher only expires.
+
+One server of the network runs a job every minute that settles vouchers that stopped half way, for example after a crash. It decides from the transaction log, never by guessing:
+
+- A voucher still being created for more than 30 minutes is paid back to its creator when the log shows the debit, and removed when it does not.
+- A redeem that stopped half way for more than 30 minutes is finished when the log shows the payout, otherwise the voucher becomes redeemable again.
+- A payback that is refused (a freeze or lockdown) is retried after a pause that starts at 5 minutes and doubles up to 6 hours.
+
+`/voucher info <id>` shows the state of a voucher: `pending`, `active`, `claiming`, `refunding`, `claimed` or `expired`.
+
+### Vouchers for other plugins
+
+Other Aquatic plugins hand out vouchers through the `currencies:give-voucher` action (`currency`, `amount`, `then`, `fail`) or the Currencies `Vouchers` service. A fixed item stack, such as a static reward item, carries no database record and is rejected as forged, so such an item cannot stand in for a voucher.
+
+## Related pages
+
+- [Currency files](/plugins/currencies/currency-files/) for the rest of a currency file
+- [Commands](/plugins/currencies/commands/) and [Permissions](/plugins/currencies/permissions/)
+- [Exchange](/plugins/currencies/exchange/) for converting between two virtual currencies

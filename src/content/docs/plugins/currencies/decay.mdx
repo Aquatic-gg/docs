@@ -1,0 +1,109 @@
+---
+title: Inactivity decay
+description: Take a share of the balances of players who have been away for a while. Configure the rate, floor and schedule, preview a run and run it by hand.
+sidebar:
+  order: 13
+---
+import CommandTable from '~/components/CommandTable.astro';
+
+Decay takes a small share of the balance of every player who has been away for a set number of days, once per period. It is off by default and set per currency, so you can use it on one currency and leave the others alone. It helps a long-running economy shed money that left players no longer spend.
+
+A decay run is an [economy job](/plugins/currencies/economy-jobs/): it runs on one server of the network, once per period, and survives restarts and reloads without charging anyone twice.
+
+## Configuring a currency
+
+The `decay:` block sits at the top level of a currency file. Without it, or with `enabled: false`, nothing is charged.
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+decay:
+  enabled: true
+  after-days: 30
+  rate: "0.01"
+  floor: "100"
+  schedule: {period-hours: 24, hour: 3, zone: UTC, max-catch-up: 1}
+  exempt: aquatic.currencies.decay.exempt
+  destination: treasury
+  treasury: decay
+```
+
+This charges 1% of everything above 100 gems, every day at 03:00 UTC, to players who have not been on for 30 days or more, and moves it to the treasury account `decay`.
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | boolean | `false` | Turns decay on for this currency. |
+| `after-days` | integer | `30` | Days since the player's last login or logout before they are charged. 7 to 3650. |
+| `rate` | quoted decimal | `"0.01"` | The share taken from the part of the balance above the floor, as a fraction (`"0.01"` is 1%). Above 0 and at most 1 while decay is enabled; up to 18 decimals. |
+| `floor` | quoted decimal | `"0"` | A balance never goes below this. 0 or more. |
+| `schedule` | section | see below | When a period ends and how many missed periods are caught up. |
+| `exempt` | permission node | `aquatic.currencies.decay.exempt` | Players holding this permission are never charged. An empty value (`""`) exempts nobody. Letters `a-z`, digits, `.`, `_` and `-`, up to 255 characters. |
+| `destination` | `treasury` or `burn` | `treasury` | Where the taken money goes. |
+| `treasury` | text | `decay` | The treasury account that receives the money when `destination` is `treasury`. 1 to 32 characters of `a-z`, `0-9`, `_` and `-`. |
+
+Write `rate` and `floor` in quotes so YAML keeps them as written. A value outside its range is reported under the currency file's name. A schedule that cannot be read is logged as an error and the previous schedule stays in use.
+
+### Schedule
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `period-hours` | integer | `24` | Length of one period, 1 to 8760 hours. A run is paid once a period has ended. |
+| `hour` | integer | `3` | Hour of the day, in `zone`, at which periods are aligned. 0 to 23. |
+| `zone` | time zone id | `UTC` | The time zone `hour` is read in (`Europe/Prague`). Up to 64 characters. |
+| `max-catch-up` | integer | `1` | The most missed periods one check pays, for example after the whole network was down. The newest are kept, older ones are skipped. 1 to 1000. |
+
+Periods have a fixed length counted from `hour` of 1 January 1970 in `zone`, so a daylight-saving change does not move or lengthen one. A reload that changes the block lets a period that was already under way finish under the new settings.
+
+### Destination
+
+- `treasury` credits what was taken to the treasury account `<treasury>`, so the money is kept instead of destroyed. Treasury accounts are managed with `/currency treasury`.
+- `burn` removes the money from the economy.
+
+## Who is charged
+
+The amount for one player is `(balance - floor) * rate`, rounded down to the currency's scale. A player at or below the floor pays nothing.
+
+A player is charged when all of these hold:
+
+- Their last login or logout is at least `after-days` days old. A player with no recorded login is never charged.
+- They are not online now, on this server or any other server sharing the database.
+- Their balance is above the floor.
+- They do not hold the `exempt` permission. When the permission cannot be answered (the player's permissions cannot be read), they are not charged either.
+- Their wallet is not frozen by [guard](/plugins/currencies/guard-and-alerts/) rules.
+
+The charge is worked out inside the run from the balance at that moment, so a player who spent money after the preview never ends up below the floor. The server reads players and balances in pages, off the server thread.
+
+One run handles up to 1,000,000 players. Beyond that the most recently seen wait for the next period and the console warns.
+
+## Previewing and running
+
+<CommandTable commands={[
+  { command: '/currency decay simulate', arguments: '[currency]', permission: 'aquatic.currencies.admin.decay', description: 'Shows what the current period would charge, without changing any balance.' },
+  { command: '/currency decay run', arguments: '<currency> confirm', permission: 'aquatic.currencies.admin.decay', description: 'Runs the period under way now instead of waiting for it to end. Without confirm it only prints a reminder to simulate first.' },
+]} />
+
+A currency is named by its key or alias. Without a currency, `simulate` uses the only currency that has decay enabled, and asks you to name one when several do.
+
+`simulate` lists the ten largest charges (rank, player, amount, balance), then the totals: players charged, amount taken, destination, and how many of the holders were at or below the floor, seen recently or never, exempt, without a permission answer, or left for the next period. Only one simulation per currency runs at a time.
+
+`decay run ... confirm` answers with the players charged, the amount and how many were skipped. The period is then marked paid, so the run at its end does not repeat it. It does not run while an earlier period is still waiting (that one goes first), and it says when the current period already ran and when the next is due. If a run is interrupted by a lockdown or a failure it continues by itself under the same run id.
+
+## Summaries
+
+When a run finishes, the console gets one line: players charged, amount taken and where it went, how many were exempt, without a permission answer, or skipped. The same summary is posted as an "Inactivity decay" card to the staff Discord webhook when Discord alerts are configured; see [Guard and alerts](/plugins/currencies/guard-and-alerts/). A summary is sent once per run. If the period was finished on another server or after a restart, the card shows the totals without the breakdown. A failed delivery is logged as a warning and does not affect the run.
+
+## Permissions
+
+| Permission | Default | Description |
+|---|---|---|
+| `aquatic.currencies.admin.decay` | operators | Use `/currency decay simulate` and `/currency decay run`. |
+| `aquatic.currencies.decay.exempt` | nobody | The default value of `exempt`. Holders are never charged. Grant it to a group in your permission plugin. |
+
+If you change `exempt` to another node, that node is checked instead.
+
+## Server requirements
+
+Decay needs these parts of [Waves](/waves/) to be working. Without one, nobody is charged rather than anyone being charged wrongly.
+
+- **A Waves database.** Decay reads each player's last login and logout from the player profiles Waves keeps. Without a database nobody counts as away.
+- **Player presence across the network**, so players online on another server are skipped. On a SQLite database only this server's players are known.
+- **A permission provider** (LuckPerms, or a Vault permissions service) while `exempt` is set. Without one the exempt check has no answer and nobody is charged. To charge without an exempt permission, set `exempt: ""`.
+- **The cluster job runner**, which makes one server run each period. All servers sharing a database see the same schedule.

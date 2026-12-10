@@ -1,0 +1,50 @@
+---
+title: Concepts
+description: What a currency, a balance, a treasury and a transaction are in Currencies, how the files map to currencies, and which jobs belong to Waves.
+sidebar:
+  order: 2
+---
+
+Read this page once before you edit a file. It names the few things every other page assumes.
+
+## Currency
+
+A currency is one YAML file in `plugins/Currencies/currencies/`. The file name is its **key**: `coins.yml` is the currency `coins`. The key is 1 to 32 characters of `a-z`, `0-9` and `-`, and it is what commands, permissions, placeholders and other plugins use. A file can also declare a short `symbol` and a list of `aliases`, other names a command accepts for the currency.
+
+Adding a file and running `/currency reload` adds a currency. Deleting the file removes it from the server but keeps the stored balances, so putting the file back brings them back. See [Currency files](/plugins/currencies/currency-files/).
+
+Everything that is not global is a block inside the currency file: `pay`, `limits`, `requests`, `boards`, `commands`, `toasts`, `alerts`, `guard`, `insights`, `decay`, `boosters`, `vouchers` and `physical`. A block a file leaves out is off, or takes the server-wide default from `config.yml`.
+
+The **default currency** is the one a command uses when the player names none. Set it with `default-currency` in [config.yml](/plugins/currencies/configuration/#configyml).
+
+## Virtual and physical
+
+- A **virtual** currency is a number per player, kept in the database. This is what `/balance` and `/pay` work on, and every currency starts as one.
+- A **physical** currency is the same money held as items in the inventory. A currency file can carry a `physical:` block that defines the items and their denominations, and the plugin registers the item form next to the virtual one. `/withdraw` turns balance into items and `/deposit` turns items back, one to one. See [Items and vouchers](/plugins/currencies/items-and-vouchers/).
+- A **voucher** is a single item that holds an amount and can be traded. It needs the transaction log. See [Items and vouchers](/plugins/currencies/items-and-vouchers/#vouchers).
+
+## Balance, scale and limits
+
+A balance is stored in the smallest unit of the currency. `scale` is how many decimal places the currency keeps, from `0` (whole gems) to `8`. `min` and `max` bound a balance, `starting` is what a player who never had one holds, and `rounding` decides what happens to an amount with more decimals than the scale. A negative `min` allows debt.
+
+A currency that already has stored balances cannot change its scale. A change is refused rather than rewriting money.
+
+## Transaction
+
+With `currency.log: true` every change of a balance is recorded as a transaction. The log is what gives you a player's history, rollback, the daily `/pay` limit and vouchers, and it is kept for `log-retention-days` (30 by default). A currency with `log: false` has none of these. See [History and safety](/plugins/currencies/history-and-safety/).
+
+## Treasury
+
+A treasury is a named account that is not a player. Pay tax and decay can be sent to one, and `/currency treasury <name>` lets an administrator inspect and change it. It is never listed on a leaderboard. See [Payments](/plugins/currencies/payments/#treasuries).
+
+## Permissions per currency
+
+Most commands check two things: the permission of the command and a permission for the currency, `aquatic.currencies.<node>.<currency>`. A player with `aquatic.currencies.pay` but without `aquatic.currencies.pay.gems` cannot pay gems. See [Permissions](/plugins/currencies/permissions/#how-nodes-combine).
+
+## What belongs to Waves
+
+Currencies is a plugin on the [Waves](/waves/) framework and does not re-implement what Waves already does. The currency model, balances and their storage, leaderboards, boosters, the transaction log, menus, messages and the Vault bridge are Waves modules that Currencies configures. This is why some settings live in Waves' own files, such as `plugins/Waves/storage.yml` for the database and `plugins/Waves/currencies.yml` for Vault.
+
+## Cross-server behaviour
+
+Several servers can share one database. Balances, payment requests, `/paytoggle` choices and `/pay` cooldowns follow the player between them. See [Payments](/plugins/currencies/payments/#across-servers).

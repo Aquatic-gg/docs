@@ -1,0 +1,419 @@
+---
+title: Commands
+description: Every command of the Currencies plugin with its arguments, aliases and permission node, including the per-currency commands you generate from a currency file.
+sidebar:
+  order: 6
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+This page lists every command the plugin registers. Arguments in `<angle brackets>` are required, `[square brackets]` optional. Player names tab-complete, so do currency keys, aliases, subcommands, bulk targets and the configured exchange directions; suggestions only show what the sender may use.
+
+## How commands behave
+
+- **Currency word.** Where a command takes `[currency]`, write a currency key or one of its aliases. Without it the command uses `default-currency` from `config.yml`; when that is empty or names no loaded currency, the first currency by key. A [per-currency command](#per-currency-commands) has no currency word: it is fixed to its currency.
+- **Amounts.** Plain numbers (`12`, `0.5`) or with a compact suffix in the currency's format (`1.5k`, `2m`, `3b`; `k` thousand, `m` million, `b`, `t`, `q`; either case). At most 32 characters. No sign, exponent or grouping. The amount must be positive, within the currency's range and have no more decimals than its scale: more is refused, never rounded. The currency's decimal separator is accepted besides the point.
+- **Permissions.** The node of each subcommand is checked together with the node of every command before it, so `/currency give` needs `aquatic.currencies.admin` and `aquatic.currencies.admin.give`. Most commands also check a per-currency node `aquatic.currencies.<node>.<currency>` (for example `pay.gems`); both are listed on [Permissions](/plugins/currencies/permissions/). The console is never refused a permission.
+- **Players only** is noted where a command needs a player; the rest also run from the console.
+
+## Player commands
+
+<CommandTable
+  commands={[
+    {
+      command: '/balance',
+      aliases: ['bal'],
+      arguments: '[<player> [currency]]',
+      permission: 'aquatic.currencies.balance',
+      description: 'Shows your balance (players only), or with a player name theirs. Also needs balance.<currency>; viewing others needs aquatic.currencies.balance-others and balance-others.<currency>.',
+    },
+    {
+      command: '/pay',
+      arguments: '<player> <amount> [currency] [memo]',
+      permission: 'aquatic.currencies.pay',
+      description: 'Sends an amount to a player. Players only. Also needs pay.<currency>. The memo (up to 100 characters) follows an explicit currency word.',
+    },
+    {
+      command: '/paytoggle',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.paytoggle',
+      description: 'Switches receiving payments in a currency off, or on again. Players only.',
+    },
+    {
+      command: '/baltop',
+      aliases: ['balancetop'],
+      arguments: '[currency] [page]',
+      permission: 'aquatic.currencies.baltop',
+      description: 'The balance leaderboard, page 1 to 10000. Also needs baltop.<currency>.',
+    },
+    {
+      command: '/baltop',
+      arguments: '[currency] <earned|spent> [page]',
+      permission: 'aquatic.currencies.baltop',
+      description: 'The earned or spent totals board of a currency. A currency without those boards answers that they are off.',
+    },
+    {
+      command: '/transactions',
+      arguments: '[currency] [page]',
+      permission: 'aquatic.currencies.transactions',
+      description: 'Your own transaction history, newest first, page 1 to 1000, with a short wait between queries. Players only.',
+    },
+    {
+      command: '/wallet',
+      permission: 'aquatic.currencies.menu.wallet',
+      description: 'Opens the wallet menu, or lists your balances in chat when the menu is off. Players only. Also needs aquatic.currencies.balance.',
+    },
+    {
+      command: '/wallet baltop',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.menu.baltop',
+      description: 'The leaderboard menu, or the chat board. Also needs aquatic.currencies.baltop.',
+    },
+    {
+      command: '/wallet pay',
+      permission: 'aquatic.currencies.menu.pay',
+      description: 'Opens the pay menu, or hints at /pay when it is off. Also needs aquatic.currencies.pay.',
+    },
+    {
+      command: '/wallet history',
+      permission: 'aquatic.currencies.menu.history',
+      description: 'Opens the history menu, or prints /transactions. Also needs aquatic.currencies.transactions.',
+    },
+    {
+      command: '/toasts',
+      permission: 'aquatic.currencies.toasts',
+      description: 'Opens the menu where you choose where balance toasts show, or prints your choice. Players only. Needs Waves message channels.',
+    },
+    {
+      command: '/toasts hidden',
+      permission: 'aquatic.currencies.toasts',
+      description: 'Hides your balance toasts. Players only.',
+    },
+    {
+      command: '/toasts reset',
+      permission: 'aquatic.currencies.toasts',
+      description: 'Returns your toasts to the default. Players only.',
+    },
+    {
+      command: '/toasts reload',
+      permission: 'aquatic.currencies.toasts-reload',
+      description: 'Reloads the toast settings. Also needs aquatic.currencies.toasts.',
+    },
+  ]}
+/>
+
+The `/wallet` subcommands also need `aquatic.currencies.menu.wallet`, the node of `/wallet` itself.
+
+Payments, requests and their limits are described on [Payments](/plugins/currencies/payments/), the wallet and toast menus on [Menus and toasts](/plugins/currencies/menus-and-toasts/).
+
+## Requests
+
+<CommandTable
+  commands={[
+    {
+      command: '/request',
+      arguments: '<player> <amount> [currency] [memo]',
+      permission: 'aquatic.currencies.request',
+      description: 'Asks a player to pay you. Players only. Also needs request.<currency>; the currency needs pay and requests switched on.',
+    },
+    {
+      command: '/requests',
+      arguments: '[list]',
+      permission: 'aquatic.currencies.request',
+      description: 'Lists the requests you received and sent. Players only.',
+    },
+    {
+      command: '/requests accept',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.request',
+      description: 'Pays a request you received. Also needs pay.<currency>.',
+    },
+    {
+      command: '/requests decline',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.request',
+      description: 'Refuses a request you received.',
+    },
+    {
+      command: '/requests cancel',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.request',
+      description: 'Takes back a request you sent.',
+    },
+  ]}
+/>
+
+## Items, vouchers and exchange
+
+<CommandTable
+  commands={[
+    {
+      command: '/withdraw',
+      arguments: '<amount> [currency]',
+      permission: 'aquatic.currencies.withdraw',
+      description: 'Turns balance into physical items. Players only. Also needs withdraw.<currency>.',
+    },
+    {
+      command: '/deposit',
+      arguments: '[amount|all] [currency]',
+      permission: 'aquatic.currencies.deposit',
+      description: 'Turns items in your inventory back into balance; without an amount it takes everything. Players only. Also needs deposit.<currency>. A currency with no physical form refuses.',
+    },
+    {
+      command: '/voucher create',
+      arguments: '<amount> [currency]',
+      permission: 'aquatic.currencies.voucher',
+      description: 'Takes an amount from your balance into a voucher item. Players only. Also needs voucher.<currency>. Redeeming one needs aquatic.currencies.voucher-claim.',
+    },
+    {
+      command: '/voucher give',
+      arguments: '<player> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.voucher',
+      description: 'Gives a player a voucher without taking it from anyone. Also needs aquatic.currencies.voucher.',
+    },
+    {
+      command: '/voucher info',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.admin.voucher',
+      description: 'Shows what became of a voucher. Also needs aquatic.currencies.voucher.',
+    },
+    {
+      command: '/exchange',
+      arguments: '<from> <to> <amount>',
+      permission: 'aquatic.currencies.exchange',
+      description: 'Converts one currency into another along a direction from exchange.yml. Players only. With confirm on, it first shows a preview.',
+    },
+    {
+      command: '/exchange confirm',
+      arguments: '<token>',
+      permission: 'aquatic.currencies.exchange',
+      description: 'Commits the exchange preview that carries the token. Players only.',
+    },
+    {
+      command: '/exchange reload',
+      permission: 'aquatic.currencies.exchange-reload',
+      description: 'Reloads exchange.yml. Also needs aquatic.currencies.exchange.',
+    },
+  ]}
+/>
+
+See [Items and vouchers](/plugins/currencies/items-and-vouchers/) and [Exchange](/plugins/currencies/exchange/).
+
+## Admin: balances
+
+`/currency` is the admin command; it has no alias. Every subcommand below needs `aquatic.currencies.admin` in addition to its own node.
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency give',
+      arguments: '<player|target> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.give',
+      description: 'Adds to a balance. Also needs admin.give.<currency>. A bulk target needs bulk.give and asks for confirmation.',
+    },
+    {
+      command: '/currency take',
+      arguments: '<player|target> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.take',
+      description: 'Removes from a balance. Also needs admin.take.<currency>. A bulk target needs bulk.take.',
+    },
+    {
+      command: '/currency set',
+      arguments: '<player|target> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.set',
+      description: 'Sets a balance. Also needs admin.set.<currency>. A bulk target needs bulk.set.',
+    },
+    {
+      command: '/currency reset',
+      arguments: '<player|target> [currency]',
+      permission: 'aquatic.currencies.admin.reset',
+      description: 'Sets a balance back to the starting amount of the currency. Also needs admin.reset.<currency>. A bulk target needs bulk.reset.',
+    },
+    {
+      command: '/currency treasury',
+      arguments: '<name> [give|take|set <amount>] [currency]',
+      permission: 'aquatic.currencies.admin.treasury',
+      description: 'Shows or changes a treasury account balance. Also needs admin.treasury.<currency>.',
+    },
+    {
+      command: '/currency reload',
+      permission: 'aquatic.currencies.reload',
+      description: 'Reloads the currency files and lists what loaded, was removed or failed (up to 10 problems). Only on /currency, not on per-currency admin commands.',
+    },
+    {
+      command: '/currency confirm',
+      arguments: '<token>',
+      permission: 'aquatic.currencies.bulk.control',
+      description: 'Runs the previewed bulk change with that token. Needs the bulk module.',
+    },
+    {
+      command: '/currency cancel',
+      permission: 'aquatic.currencies.bulk.control',
+      description: 'Cancels the previewed bulk change.',
+    },
+    {
+      command: '/currency status',
+      permission: 'aquatic.currencies.bulk.control',
+      description: 'Shows the progress of a running bulk change.',
+    },
+  ]}
+/>
+
+A `<target>` is a player name, or one of the bulk selectors: `+all`, `*` or `@a` (everyone online), `+group.<name>` or `@g:<name>` (the online members of a group) and `+stored` (every stored balance). A selector first shows a preview and a token; confirm with `/currency confirm <token>`. One bulk run per currency at a time. See [Bulk and import](/plugins/currencies/bulk-and-import/).
+
+## Admin: history, safety and tools
+
+Each of these hangs under `/currency` and needs `aquatic.currencies.admin` too.
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency history',
+      arguments: '<player> [filters]',
+      permission: 'aquatic.currencies.admin.history',
+      description: 'A player\'s transactions, newest first. Filters: currency:, source:, actor:, since:, until:, page: (at most 8).',
+    },
+    {
+      command: '/currency info',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.admin.info',
+      description: 'Every row of one transaction and what became of a rollback of it.',
+    },
+    {
+      command: '/currency rollback tx',
+      arguments: '<id> [--dry-run]',
+      permission: 'aquatic.currencies.admin.rollback',
+      description: 'Reverts one transaction; --dry-run only previews.',
+    },
+    {
+      command: '/currency rollback player',
+      arguments: '<player> <filters>',
+      permission: 'aquatic.currencies.admin.rollback',
+      description: 'Reverts a range of a player\'s transactions. The filters must include since:; add --dry-run to preview.',
+    },
+    {
+      command: '/currency freeze',
+      arguments: '<player> <reason>',
+      permission: 'aquatic.currencies.admin.freeze',
+      description: 'Freezes a player. Start the reason with a currency key or * to limit it; otherwise every currency is frozen. Reason 1 to 100 characters.',
+    },
+    {
+      command: '/currency unfreeze',
+      arguments: '<player> [currency]',
+      permission: 'aquatic.currencies.admin.freeze',
+      description: 'Lifts a freeze, of one currency or of all.',
+    },
+    {
+      command: '/currency lockdown',
+      arguments: '[all|p2p]',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Locks every currency: all stops every operation, p2p (default) only transfers between players.',
+    },
+    {
+      command: '/currency lockdown',
+      arguments: '<currency> [all|p2p]',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Locks one currency.',
+    },
+    {
+      command: '/currency lockdown off',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Lifts a lockdown of one currency, or all.',
+    },
+    {
+      command: '/currency lockdown status',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Shows the lockdowns in force.',
+    },
+    {
+      command: '/currency audit',
+      arguments: '[who] [page]',
+      permission: 'aquatic.currencies.admin.audit',
+      description: 'The log of freezes, lockdowns and their lifting.',
+    },
+    {
+      command: '/currency backup',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.admin.backup',
+      description: 'Writes a backup file of the balances of one or every virtual currency; currencies of physical items are skipped.',
+    },
+    {
+      command: '/currency restore',
+      arguments: '<file> [--dry-run]',
+      permission: 'aquatic.currencies.admin.restore',
+      description: 'Restores balances from a backup file in the backups folder; --dry-run only previews.',
+    },
+    {
+      command: '/currency decay simulate',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.admin.decay',
+      description: 'Previews the decay of the period under way and the ten largest charges. Changes nothing.',
+    },
+    {
+      command: '/currency decay run',
+      arguments: '<currency> confirm',
+      permission: 'aquatic.currencies.admin.decay',
+      description: 'Runs the period under way now. Without confirm it only prints a hint.',
+    },
+    {
+      command: '/currency guard pair',
+      arguments: '<a> <b>',
+      permission: 'aquatic.currencies.guard.admin',
+      description: 'Shows what moved between two players and what the payment guard flagged of them.',
+    },
+    {
+      command: '/currency insights',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.insights',
+      description: 'Shows the economy insights of a currency. Players only. A currency with insights off is refused.',
+    },
+    {
+      command: '/currency import',
+      arguments: '<source> [--dry-run]',
+      permission: 'aquatic.currencies.import',
+      description: 'Imports balances from another plugin; --dry-run only previews and needs its own node (see Permissions).',
+    },
+  ]}
+/>
+
+A filter is `key:value` and each may appear once: `currency:<key>`, `source:<namespace:path>`, `actor:<name>`, `since:<age or date>`, `until:<age or date>`, `page:<n>` and `--dry-run` on a rollback. An age is a number and a unit, `30m`, `2h`, `7d` or `2w`, up to 10 years; a date is an ISO instant or a day (UTC). The import sources are `essentials`, `tokenmanager`, `gemseconomy`, `playerpoints`, `cmi`, `coinsengine`, `beasttokens`, `ultraeconomy` and `vault`. More in [History and safety](/plugins/currencies/history-and-safety/), [Guard and alerts](/plugins/currencies/guard-and-alerts/), [Decay](/plugins/currencies/decay/), [Insights and metrics](/plugins/currencies/insights-and-metrics/) and [Bulk and import](/plugins/currencies/bulk-and-import/).
+
+## Per-currency commands
+
+A currency file can give its currency commands of its own, with no currency word and with the label you choose. They are listed under `commands:` in `plugins/Currencies/currencies/<key>.yml`:
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+commands:
+  balance:
+    enabled: true
+    label: gems
+    aliases: [gembal]
+  pay:
+    enabled: true
+    label: paygems
+  top:
+    enabled: true
+    label: gemtop
+```
+
+Each entry is named after a kind and takes `enabled` (default `false`), `label`, `aliases` (up to 16), `permission` and `description` (up to 256 characters). Labels and aliases are 1 to 32 characters of `a-z`, `0-9`, `_` and `-`; an enabled command needs a label, and no name may repeat in one entry. The plugin registers them when it loads and keeps them in step on `/currency reload`.
+
+| Kind | Generated command | Same as | Arguments |
+| --- | --- | --- | --- |
+| `balance` | `/<label>` | `/balance` | `[player]` |
+| `pay` | `/<label>` | `/pay` | `<player> <amount> [memo]` |
+| `top` | `/<label>` | `/baltop` | `[page]` or `earned\|spent [page]` |
+| `withdraw` | `/<label>` | `/withdraw` | `<amount>` |
+| `deposit` | `/<label>` | `/deposit` | `[amount\|all]` |
+| `wallet` | `/<label>` | `/wallet` | the wallet subcommands |
+| `admin` | `/<label>` | `/currency` | `give`, `take`, `set`, `reset`, `treasury` |
+
+- A per-currency command checks the same permission nodes as its generic twin. A `permission` in the entry replaces only the command's own node (for example `aquatic.currencies.pay`); the per-currency node (`pay.<currency>`) is still required.
+- The `admin` kind has no `reload`, no bulk control (`confirm`, `cancel`, `status`) and none of the history, freeze, decay, backup or import subcommands; those stay on `/currency`.
+- A name is refused, whole, and reported by `/currency reload` and in the console when it is a name of a generic command (`balance`, `bal`, `pay`, `baltop`, `balancetop`, `withdraw`, `deposit`, `currency`, `wallet`), when an earlier command of the plugin already claimed it, or when another plugin holds the label.
+- The kinds `exchange` and `history` are read from the file but have no command yet: they are skipped with a note.
+
+## Not commands
+
+Right-clicking a voucher item redeems it (needs `aquatic.currencies.voucher-claim`), and the pay, exchange and wallet menus run the same flows as the commands above, with the same checks.

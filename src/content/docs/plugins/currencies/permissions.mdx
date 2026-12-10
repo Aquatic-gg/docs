@@ -1,0 +1,127 @@
+---
+title: Permissions
+description: Every permission node of the Currencies plugin with its default, grouped by area, including the per-currency nodes that exist for each loaded currency.
+sidebar:
+  order: 7
+---
+
+import PermissionTable from '~/components/PermissionTable.astro';
+
+All nodes start with `aquatic.currencies.`. Some are declared in the plugin's `plugin.yml`; the rest are registered by the commands themselves when the plugin starts, with the default shown here. A node declared in `plugin.yml` keeps its declared default. The console holds every permission.
+
+## How nodes combine
+
+- **A subcommand needs every node on its way.** `/currency give` needs `aquatic.currencies.admin` and `aquatic.currencies.admin.give`; `/wallet pay` needs `aquatic.currencies.menu.wallet` and `aquatic.currencies.menu.pay`, and once it runs, `aquatic.currencies.pay`. Tab completion hides what the sender may not use.
+- **Per-currency nodes.** Where the table says *per currency*, the plugin also registers `aquatic.currencies.<node>.<currency>` for the key of every loaded currency, for example `aquatic.currencies.pay.gems`, with the same default as the base node. The command checks both: `pay` alone is not enough to pay in `gems`. Grant `aquatic.currencies.pay.*` in your permission plugin to allow every currency, or deny one key to take a single currency away. A node of a currency that is removed on reload is removed with it.
+- **Default.** *Everyone* is true, *Operators* is op, *No one* is false: nobody holds the node until you grant it.
+- **Per-currency commands.** A `permission` set in the `commands:` block of a currency file replaces only the command's own node; the checks inside the command (for example `pay.<currency>`) stay. See [Commands](/plugins/currencies/commands/).
+
+## Player nodes
+
+None of the first group is in `plugin.yml`; the commands register them with the defaults below, so a permission plugin that has never heard of them still gives everyone the common ones.
+
+<PermissionTable
+  permissions={[
+    { node: 'aquatic.currencies.balance', default: 'everyone', description: 'Use /balance and see your own balance (per currency).' },
+    { node: 'aquatic.currencies.balance-others', default: 'op', description: 'See another player\'s balance with /balance <player> (per currency).' },
+    { node: 'aquatic.currencies.pay', default: 'everyone', description: 'Use /pay and accept requests (per currency).' },
+    { node: 'aquatic.currencies.paytoggle', default: 'everyone', description: 'Use /paytoggle. Not per currency.' },
+    { node: 'aquatic.currencies.baltop', default: 'everyone', description: 'Read the leaderboards with /baltop (per currency).' },
+    { node: 'aquatic.currencies.withdraw', default: 'everyone', description: 'Turn balance into items with /withdraw (per currency).' },
+    { node: 'aquatic.currencies.deposit', default: 'everyone', description: 'Turn items back into balance with /deposit (per currency).' },
+    { node: 'aquatic.currencies.request', default: 'everyone', description: 'Use /request and /requests (per currency for /request).' },
+    { node: 'aquatic.currencies.voucher', default: 'everyone', description: 'Create a voucher with /voucher create (per currency).' },
+  ]}
+/>
+
+These are declared in `plugin.yml`:
+
+<PermissionTable
+  permissions={[
+    { node: 'aquatic.currencies.transactions', default: 'everyone', description: 'Read your own history with /transactions.' },
+    { node: 'aquatic.currencies.exchange', default: 'everyone', description: 'Exchange one currency for another with /exchange.' },
+    { node: 'aquatic.currencies.toasts', default: 'everyone', description: 'Choose where balance toasts show with /toasts.' },
+    { node: 'aquatic.currencies.voucher-claim', default: 'everyone', description: 'Redeem a voucher with a right click.' },
+    { node: 'aquatic.currencies.menu.wallet', default: 'everyone', description: 'Open the wallet menu with /wallet.' },
+    { node: 'aquatic.currencies.menu.baltop', default: 'everyone', description: 'Open the leaderboard menu with /wallet baltop.' },
+    { node: 'aquatic.currencies.menu.pay', default: 'everyone', description: 'Open the pay menu with /wallet pay.' },
+    { node: 'aquatic.currencies.menu.history', default: 'everyone', description: 'Open the history menu with /wallet history.' },
+  ]}
+/>
+
+## Pay rule bypasses
+
+Each lifts one `/pay` rule of the [limits](/plugins/currencies/payments/) for the player who holds it. Nobody has them until you grant them.
+
+<PermissionTable
+  permissions={[
+    { node: 'aquatic.currencies.bypass.min-pay', default: 'nobody', description: 'Skip the min-pay rule.' },
+    { node: 'aquatic.currencies.bypass.max-pay', default: 'nobody', description: 'Skip the max-pay rule.' },
+    { node: 'aquatic.currencies.bypass.cooldown', default: 'nobody', description: 'Skip the pay cooldown.' },
+    { node: 'aquatic.currencies.bypass.daily-limit', default: 'nobody', description: 'Skip the daily limit.' },
+    { node: 'aquatic.currencies.bypass.confirm', default: 'nobody', description: 'Never be asked to repeat a large payment.' },
+    { node: 'aquatic.currencies.bypass.toggle', default: 'nobody', description: 'Pay players who switched receiving off.' },
+  ]}
+/>
+
+## Admin: balances
+
+All of these need `aquatic.currencies.admin` as well. None is in `plugin.yml`; they are registered with the defaults below.
+
+<PermissionTable
+  permissions={[
+    { node: 'aquatic.currencies.admin', default: 'op', description: 'Use /currency. Not per currency.' },
+    { node: 'aquatic.currencies.admin.give', default: 'op', description: '/currency give (per currency).' },
+    { node: 'aquatic.currencies.admin.take', default: 'op', description: '/currency take (per currency).' },
+    { node: 'aquatic.currencies.admin.set', default: 'op', description: '/currency set (per currency).' },
+    { node: 'aquatic.currencies.admin.reset', default: 'op', description: '/currency reset (per currency).' },
+    { node: 'aquatic.currencies.admin.treasury', default: 'op', description: '/currency treasury (per currency).' },
+    { node: 'aquatic.currencies.reload', default: 'op', description: '/currency reload.' },
+    { node: 'aquatic.currencies.import', default: 'op', description: '/currency import <source>.' },
+    { node: 'aquatic.currencies.import.--dry-run', default: 'op', description: '/currency import <source> --dry-run. A separate node: holding import alone does not allow a dry run.' },
+  ]}
+/>
+
+## Admin: bulk changes, history and tools
+
+All declared in `plugin.yml`, all for operators; each also needs `aquatic.currencies.admin`.
+
+<PermissionTable
+  permissions={[
+    { node: 'aquatic.currencies.bulk.give', default: 'op', description: 'Give to a selection of players.' },
+    { node: 'aquatic.currencies.bulk.take', default: 'op', description: 'Take from a selection of players.' },
+    { node: 'aquatic.currencies.bulk.set', default: 'op', description: 'Set the balance of a selection of players.' },
+    { node: 'aquatic.currencies.bulk.reset', default: 'op', description: 'Reset a selection of players.' },
+    { node: 'aquatic.currencies.bulk.control', default: 'op', description: '/currency confirm, cancel and status of a bulk change.' },
+    { node: 'aquatic.currencies.admin.history', default: 'op', description: '/currency history of a player.' },
+    { node: 'aquatic.currencies.admin.info', default: 'op', description: '/currency info of one transaction.' },
+    { node: 'aquatic.currencies.admin.rollback', default: 'op', description: '/currency rollback of a transaction or a range.' },
+    { node: 'aquatic.currencies.admin.backup', default: 'op', description: '/currency backup.' },
+    { node: 'aquatic.currencies.admin.restore', default: 'op', description: '/currency restore, with and without --dry-run.' },
+    { node: 'aquatic.currencies.admin.freeze', default: 'op', description: '/currency freeze and unfreeze.' },
+    { node: 'aquatic.currencies.admin.lockdown', default: 'op', description: '/currency lockdown, off and status.' },
+    { node: 'aquatic.currencies.admin.audit', default: 'op', description: '/currency audit.' },
+    { node: 'aquatic.currencies.admin.decay', default: 'op', description: '/currency decay simulate and run.' },
+    { node: 'aquatic.currencies.admin.voucher', default: 'op', description: '/voucher give and /voucher info. Also needs aquatic.currencies.voucher.' },
+    { node: 'aquatic.currencies.exchange-reload', default: 'op', description: '/exchange reload. Also needs aquatic.currencies.exchange.' },
+    { node: 'aquatic.currencies.toasts-reload', default: 'op', description: '/toasts reload. Also needs aquatic.currencies.toasts.' },
+  ]}
+/>
+
+## Guard, decay and insights
+
+<PermissionTable
+  permissions={[
+    { node: 'aquatic.currencies.guard.bypass', default: 'nobody', description: 'Skip the payment guard: its minimums, same-address and new-account checks.' },
+    { node: 'aquatic.currencies.guard.admin', default: 'op', description: 'Receive the guard\'s notices, read its reports and use /currency guard pair.' },
+    { node: 'aquatic.currencies.decay.exempt', default: 'nobody', description: 'Never be charged by inactivity decay. It is the default of `exempt` in a currency\'s decay section, which can name another node.' },
+    { node: 'aquatic.currencies.insights', default: 'op', description: 'Open /currency insights.' },
+    { node: 'aquatic.currencies.insights.report', default: 'op', description: 'Be told the summary of the last weekly insights report on joining.' },
+  ]}
+/>
+
+See [Guard and alerts](/plugins/currencies/guard-and-alerts/), [Decay](/plugins/currencies/decay/) and [Insights and metrics](/plugins/currencies/insights-and-metrics/).
+
+## Owned by Waves
+
+Waves, not this plugin, owns one node that the plugin's leaderboards read. A player who holds `waves.currency.<currency>.hidden` is left off the balance and the earned and spent boards of that currency, and still sees their own rank. The plugin counts it only when the permission is set for the player, so being an operator is not enough; it is checked for players who are online.

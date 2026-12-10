@@ -1,0 +1,208 @@
+---
+title: Insights and metrics
+description: The economy insights menu and weekly report of a currency, and the metrics endpoint that serves the same figures to Prometheus or a script.
+sidebar:
+  order: 18
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+Insights turn the transaction log of a currency into the figures an economy owner needs: how much money exists, where it comes from and goes, how it is spread and who moved the most. You read them in a menu, as a weekly report in Discord, or from a metrics endpoint. Insights are off for every currency until you switch them on.
+
+## Commands and permissions
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency insights',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.insights',
+      description: 'Opens the insights menu of a currency. Players only. Also needs aquatic.currencies.admin, the node of the /currency command. Without an argument it opens the first currency that has insights on.',
+    },
+  ]}
+/>
+
+| Node | Default | What it controls |
+| --- | --- | --- |
+| `aquatic.currencies.insights` | operators | `/currency insights`. |
+| `aquatic.currencies.insights.report` | operators | Receiving the join notice of the last weekly report. |
+
+The metrics endpoint has no permission node: it is guarded by the token and allow-list of `http.yml`. Without a currency, `/currency insights` opens the first one with insights on, or answers that none has them on. Naming a currency that has them off tells you to set `enabled: true` in its `insights` block. If the server runs no menus it answers that menus are not running.
+
+## Switching insights on
+
+Add an `insights:` block to the currency file. Every key is checked, and a value outside its range is rejected with a message.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Computes, shows and reports insights for this currency. |
+| `inactive-days` | integer | `30` | 1 to 3650. A holder not seen for this many days counts as inactive. |
+| `report.day` | text | `monday` | The weekday the weekly report is due, any English day name, in any case. |
+| `report.hour` | integer | `9` | The hour of that day, 0 to 23. |
+| `report.zone` | text | `UTC` | The time zone of the day and hour, a zone id such as `Europe/Prague` (at most 64 characters). |
+| `channels.webhook` | boolean | `true` | Post the weekly report to the Discord webhook. |
+| `channels.join` | boolean | `true` | Tell holders of `aquatic.currencies.insights.report` the last report when they join. |
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+insights:
+  enabled: true
+  inactive-days: 30
+  report:
+    day: monday
+    hour: 9
+    zone: UTC
+  channels:
+    webhook: true
+    join: true
+```
+
+The shipped `coins.yml` carries this block commented out; the other shipped currency has none. A reload of the currency files applies a change.
+
+## The insights menu
+
+`/currency insights` opens a 3-row chest. It opens at once: with the cached figures if there are any, otherwise with a "Computing..." item while the report is built. A report that does not arrive within 60 seconds shows a "Not available" item; close the menu and open it again later. The menu is built in code and has no file in `menus/`; its texts are in the `insights` section of the safety language files and follow the viewer's language.
+
+Each currency's report is computed in the background, one computation per currency at a time, kept for 5 minutes and refreshed after that; a stale report is shown while the new one is read. After a failed computation the next try waits 30 seconds.
+
+| Item | What it shows |
+| --- | --- |
+| Supply | The last 5 daily snapshots: day, supply and number of holders. The history is read from the last 30 days. |
+| Net issuance | How much the supply grew per day. It is the change between the first and last snapshot divided by the days between them; with fewer than 2 snapshots it falls back to the net flow of the last 7 days. |
+| Top sources | The 5 sources (the cause that added money, for example a command or another plugin) that added the most in the last 7 days, with the number of rows. |
+| Top sinks | The 5 sources that took the most in the last 7 days. |
+| Payments between players | The number of payments between players, the volume they moved and that volume as a share of the supply, over 7 days. |
+| Distribution | Holders, median balance, the share held by the richest 1 % and 10 %, the Gini index, and the share held by inactive holders. |
+| Movers | The 5 holders with the largest in plus out flow among the 50 richest, with in, out and net. A player whose name is unknown shows as the first 8 characters of their id. |
+
+Some figures are partial on a very large economy, and the menu says so:
+
+- Sources and sinks read the log in pages and stop at a limit; a "more sources than were read" line appears when they were cut.
+- Distribution reads at most 100,000 accounts. The inactive share is checked for at most the 5,000 richest holders (the menu shows how many were checked), and a player Waves has no login record of counts as inactive.
+- Movers are empty when the currency has `log: false`.
+
+## Weekly report
+
+When the day and hour of `report` have come in the ISO week of the report's zone, one report per currency and week is built. A server that was down at that hour sends it as soon as it is up again, in the same week. The check runs every 10 minutes as a Waves cluster job, so on a network of servers only one of them runs it.
+
+The report covers the last 7 days and has two places to go:
+
+- **Discord.** With `channels.webhook` on, the report is posted as an embed through the alert queue of `config.yml` (`alerts.enabled` and `alerts.webhook`; see [Guard and alerts](/plugins/currencies/guard-and-alerts/)). The card has the supply and its trend, P2P velocity, top sources and sinks, concentration, the biggest movers by name and the guard counts of the same 7 days. The card text is English. A post that fails is tried again by a later pass, not sooner than 30 minutes after the failure.
+- **The audit log.** When the report is delivered, or when `channels.webhook` is off, a one-line summary is recorded in the audit log as an `insights-report` entry. It carries the supply, the net per day, the top source and sink and the payment count, and it is the proof that the week is done. If alerts are off or have no webhook, the report is only recorded, with one warning in the log.
+
+### Join notice
+
+With `channels.join` on, a player who holds `aquatic.currencies.insights.report` gets the summary of the latest recorded report of every such currency when they join. A currency with no report yet says nothing. The text is the `insights.report-notice` message.
+
+:::note[Rare double post]
+Servers do not share the alert queue. If a server loses the cluster lease, or restarts, while a post is waiting to be retried, the next server to run the job can post that week once more.
+:::
+
+## Metrics endpoint
+
+The same figures can be read over HTTP as Prometheus metrics or JSON. The endpoint runs on the embedded HTTP server of Waves and is **off by default**. Only currencies with `insights.enabled: true` are published.
+
+### http.yml
+
+`plugins/Currencies/http.yml` is read when the plugin enables, so restart the server (or reload the plugin) after changing it. The file is checked as a whole: one wrong value is logged with every problem found and no server starts, while the rest of Currencies runs.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Whether the server starts. |
+| `bind` | IP address | `127.0.0.1` | The interface to listen on. A literal address such as `127.0.0.1` or `::1`, not a host name. |
+| `port` | integer | `9477` | 1 to 65535. The shipped value differs from `8765`, which other Waves plugins use by default. |
+| `token` | text | none | Where the bearer token lives, as `env:NAME` or `file:path`. See below. |
+| `allow-list` | list of text | empty | Addresses or CIDR ranges allowed to connect, at most 256 entries. Empty means any address. |
+| `rate-per-minute` | integer | `120` | Requests per minute one client address may keep up, 1 to 100000. |
+| `burst` | integer | `30` | Requests one client address may make at once, 1 to 10000. |
+
+The `token` and `allow-list` keys are commented out in the shipped file. The embedded server also accepts the advanced keys `max-clients`, `max-body-bytes`, `max-response-bytes`, `max-concurrent`, `read-timeout` and `handler-timeout`; leave them at their defaults unless you have a reason.
+
+```yaml title="plugins/Currencies/http.yml"
+enabled: true
+bind: 127.0.0.1
+port: 9477
+token: env:CURRENCIES_HTTP_TOKEN
+allow-list:
+  - 10.0.0.0/24
+rate-per-minute: 120
+burst: 30
+```
+
+### Security
+
+- **The token is never written in the file.** `token` names where it lives: `env:CURRENCIES_HTTP_TOKEN` reads an environment variable, `file:secrets/metrics.txt` reads a file inside the plugin folder (no `..`). Writing the token itself is refused. The value is trimmed and must be a single line of at most 4096 characters. If it cannot be read the server stays off and the log names the key, not the value.
+- **Clients send** `Authorization: Bearer <token>`. The scheme name is case-insensitive and the comparison does not leak timing.
+- **Without a token and without an allow-list every request is answered 401.** With no token, a non-empty allow-list alone guards the routes. With both, a client must pass both.
+- **A non-loopback `bind` needs a token or an allow-list**, or the file is refused. Loopback is not a boundary either: any process on the machine can reach it.
+- The allow-list is not a firewall. Restrict the port in the host firewall too.
+- The server speaks plain HTTP, with no TLS. For a public address put a reverse proxy in front and keep this server on loopback or a private network. The proxy's address is then the client address every request comes from, so the rate limit is shared; put the proxy in `allow-list` and limit per client in the proxy. `X-Forwarded-For` is never read.
+
+Requests are answered in this order: 403 when the client is outside the allow-list, 429 with `Retry-After` over the rate limit, 404 for any other path, 405 for any method but `GET`, 503 when too many requests are being served, and 401 without the right token.
+
+### What is served
+
+| Path | Format | Content type |
+| --- | --- | --- |
+| `/metrics` | Prometheus text exposition format 0.0.4 | `text/plain; version=0.0.4; charset=utf-8` |
+| `/metrics.json` | One JSON document | `application/json; charset=utf-8` |
+
+Nothing else is served. A request reads only what a background pass holds in memory; it never reads the database, so scraping is cheap. That pass runs every 3 minutes while the server is up: it computes the insights of every enabled currency whose cached report is older than 5 minutes and reads the guard flags of the last 7 days. A published report is therefore at most about 6 minutes old.
+
+Until a currency's first report is computed it is published as pending: `currencies_insights_up` is `0` and nothing else is written for it, and in JSON it has `"state":"pending"`.
+
+#### Prometheus metrics
+
+Every metric is a gauge with the label `currency` (the currency key); the source families add `source`. Label values are escaped and cut to 200 characters.
+
+| Metric | What it is |
+| --- | --- |
+| `currencies_insights_up` | `1` when a report is cached, `0` while it is still being computed. |
+| `currencies_insights_generated_timestamp_seconds` | Unix time the cached report was computed at. |
+| `currencies_insights_window_days` | Days the flows and payments cover (7). |
+| `currencies_supply` | Sum of the positive player balances at the newest daily snapshot. |
+| `currencies_supply_holders` | Players holding the currency at that snapshot. |
+| `currencies_net_issuance_per_day` | Supply growth per day. Absent when there is nothing to tell. |
+| `currencies_source_deposited`, `currencies_source_transactions` | Sum and rows a `source` added over the window (the largest sources only). |
+| `currencies_sink_withdrawn`, `currencies_sink_transactions` | Sum and rows a `source` took over the window (the largest sinks only). |
+| `currencies_flows_truncated` | `1` when the log had more rows than were read, so sources and sinks are partial. |
+| `currencies_p2p_payments`, `currencies_p2p_volume`, `currencies_p2p_turnover_ratio` | Payments between players, their sum, and that sum as a share of the supply. |
+| `currencies_holders` | Players with a positive balance that were read. |
+| `currencies_balance_median` | Median of those balances. |
+| `currencies_top1_share_ratio`, `currencies_top10_share_ratio` | Share of the supply held by the richest 1 % and 10 %. |
+| `currencies_gini` | Gini coefficient, 0 (equal) to 1. |
+| `currencies_inactive_share_ratio`, `currencies_inactive_checked` | Share held by inactive accounts, and how many holders the lookup covered. |
+| `currencies_distribution_truncated` | `1` when the currency has more accounts than were read. |
+| `currencies_guard_flags`, `currencies_guard_holds` | Rows the anomaly guard flagged or held in the last 7 days. |
+| `currencies_guard_flags_partial` | `1` when the audit log had more rows than were read, so the guard counts are a lower bound. |
+
+The guard families appear after the first background pass has read the audit log. The distribution and supply families are absent when there is nothing to publish for them. Movers are not exported.
+
+```yaml title="prometheus.yml"
+scrape_configs:
+  - job_name: currencies
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/currencies-token
+    static_configs:
+      - targets: ["127.0.0.1:9477"]
+```
+
+An alert on a lagging report, for example, can compare `time() - currencies_insights_generated_timestamp_seconds` with a threshold of several minutes.
+
+#### JSON
+
+`/metrics.json` returns `{"generatedAt": <unix seconds>, "currencies": [...]}`. Each currency has `currency`, `state` (`ready` or `pending`) and, when ready:
+
+| Field | Content |
+| --- | --- |
+| `generatedAt`, `windowDays` | When the report was computed and the days it covers. |
+| `supply` | `{"amount", "holders"}` of the newest snapshot, or `null`. |
+| `netIssuancePerDay` | A number or `null`. |
+| `sources`, `sinks` | Lists of `{"source", "amount", "transactions"}`. |
+| `flowsTruncated` | Boolean. |
+| `p2p` | `{"payments", "volume", "turnover"}`. |
+| `distribution` | `{"holders", "median", "top1Share", "top10Share", "gini", "inactiveShare", "inactiveChecked", "truncated"}`, or `null`. |
+| `guard` | `{"flags", "holds", "partial"}`, or `null` until the first pass. |
+
+Amounts are plain decimal numbers and a ratio that is not a finite number is written as `null`.

@@ -1,0 +1,291 @@
+---
+title: Payments
+description: How players send money with /pay and /request, and the limits, tax, treasury and bypass permissions that control it.
+sidebar:
+  order: 8
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+Players move money between each other with `/pay`, ask for it with `/request`, and can refuse incoming payments with `/paytoggle`. Every payment is one transfer in Waves: both balances change or neither does, the tax included. The same rules apply to `/pay`, to a per-currency pay command, to the pay menu and to accepting a request.
+
+## Commands
+
+<CommandTable
+  commands={[
+    {
+      command: '/pay',
+      arguments: '<player> <amount> [currency] [memo]',
+      permission: 'aquatic.currencies.pay',
+      description: 'Sends an amount to a player who has joined the server before. Players only, not the console. Also needs aquatic.currencies.pay.<currency>.',
+    },
+    {
+      command: '/request',
+      arguments: '<player> <amount> [currency] [memo]',
+      permission: 'aquatic.currencies.request',
+      description: 'Asks a player to pay you. Nothing moves until they accept. Also needs aquatic.currencies.request.<currency>.',
+    },
+    {
+      command: '/requests [list]',
+      permission: 'aquatic.currencies.request',
+      description: 'Lists the open requests you received and sent (newest first, at most 50 of each).',
+    },
+    {
+      command: '/requests accept',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.request',
+      description: 'Pays a request you received. Also needs aquatic.currencies.pay.<currency> of the request currency.',
+    },
+    {
+      command: '/requests decline',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.request',
+      description: 'Refuses a request you received.',
+    },
+    {
+      command: '/requests cancel',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.request',
+      description: 'Takes back a request you sent.',
+    },
+    {
+      command: '/paytoggle',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.paytoggle',
+      description: 'Switches receiving payments in a currency off, or on again.',
+    },
+    {
+      command: '/currency treasury',
+      arguments: '<name> [give|take|set <amount>] [currency]',
+      permission: 'aquatic.currencies.admin.treasury',
+      description: 'Shows or changes the balance of a pay-tax treasury account. Also needs aquatic.currencies.admin and aquatic.currencies.admin.treasury.<currency>.',
+    },
+  ]}
+/>
+
+All nodes except the treasury one are held by everyone by default; the treasury command is for operators. None of these nodes is listed in the plugin's `plugin.yml`: the commands register them with those defaults, and the per-currency `aquatic.currencies.<node>.<currency>` variants are registered for every loaded currency with the same default. The full list is on [Permissions](/plugins/currencies/permissions/).
+
+The `[currency]` word is a currency key or one of its aliases. Without it a command uses `default-currency` from `config.yml`, or the first currency by key when that is empty. `/pay` and `/request` take the memo after the currency word, so the generic command cannot carry a memo without naming a currency. A currency can also get its own pay command with `commands.pay` in its file (label, aliases, permission, description); it has no currency word, so its memo follows the amount (`/paygems <player> <amount> [memo]`). A custom `permission` there replaces `aquatic.currencies.pay` as the command's node; the per-currency node `aquatic.currencies.pay.<currency>` is still required.
+
+## Paying with /pay
+
+The amount must be positive, inside the currency's range and written with no more decimals than its scale; anything else is refused with the matching message. The checks then run in this order, and the first failure stops the payment with its own message:
+
+1. You are not the payee, `pay.enabled` is on for the currency, and you hold `aquatic.currencies.pay.<currency>`.
+2. The payee has not switched off receiving (`/paytoggle`).
+3. The amount is not below `min-pay` or above `max-pay`.
+4. Your cooldown for this currency has run out.
+5. The amount fits what is left of your `daily-limit`.
+6. A payment above `confirm-above` is held for a confirmation (below).
+
+When all pass, the transfer runs. The rules are checked a second time right before it, with your payments serialised, so two payments sent at once cannot both pass the daily limit. A rule that cannot be read (for example the transaction log is unreachable) refuses the payment with `pay.unavailable` instead of letting it through. Waves can still refuse the transfer itself, for example for an insufficient balance, a payee who would pass the currency's `max` balance, or a cancelled transaction; you get the matching message and nothing moves.
+
+### Confirmation
+
+When `pay.confirm-above` is set for the currency and the amount is above it, the first `/pay` only answers with a request to repeat the command. Repeat the same command (same payee, currency and amount) within `confirm-seconds` of `config.yml` and the payment is sent. The ask names the tax when there is one.
+
+- Only one payment per player waits at a time; a different `/pay` replaces it.
+- A repeat after the time ran out answers that the payment expired and asks again.
+- The pending payment is kept in memory on the server where it was asked: it is dropped when the player quits or the plugin disables, and repeating it on another server asks again.
+- A payment that a rule would refuse is refused before it asks, and asking never starts the cooldown.
+- Accepting a request does not ask for a confirmation: accepting is the consent.
+- A player with `aquatic.currencies.bypass.confirm` is never asked.
+
+### Memo
+
+The memo is plain text. MiniMessage tags, legacy colour codes (`&a`, `§a`, `&#rrggbb`) and control, hidden and bidirectional characters are removed, whitespace is collapsed, and the result is cut to the `memo-length` of the currency's [request rules](#requests-and-their-limits) (64 by default; 0 drops memos). The command itself takes at most 100 characters. The memo is stored with the transaction as its reason. A payee who is online on the same server also sees it (`pay.received-memo`); a payee on another server gets the receipt without it.
+
+### Tax
+
+`limits.pay-tax` adds a fee on top of the payment: you pay the amount plus `rate` times the amount, the payee gets the amount. The fee is rounded to the currency's scale by `rounding`; a fee that rounds to 0 is not charged. It goes to a `recipient` account, to a `treasury` or, with neither, it is burned. `min-pay`, `max-pay` and the daily limit look at the amount without the fee. If the fee's recipient is the payer or the payee, the fee is burned instead. A treasury that the fee would push past the currency's `max` refuses the payment with `pay.treasury-full`.
+
+## Requests
+
+`/request <player> <amount> [currency] [memo]` stores a request in the shared database and tells the payer, on whichever server they are, with clickable `[Accept]` and `[Decline]` links. Players cannot ask themselves, and the currency needs `pay.enabled` and `requests.enabled`. A request carries its own id of 8 characters (`a-z`, `0-9`).
+
+- `/requests` lists what you received and what you sent, with the same clickable links.
+- `/requests accept <id>` pays the requester. The payment follows every `/pay` rule (toggle, min and max, cooldown, daily limit, tax, bypass permissions) except the confirmation. A refusal leaves the request open. The request is taken before the transfer, so two accepts, or an accept racing a decline or a cancel, pay at most once; a request whose transfer was refused is put back until it expires. If Waves reports a failed transfer whose outcome is unknown, the request is not put back.
+- `/requests decline <id>` and `/requests cancel <id>` remove a request you received or sent.
+- An id that does not exist, is not yours, has expired or is not an id gets the same answer (`request.unknown`), so ids of other players cannot be probed.
+- Expired requests are neither listed nor acceptable.
+
+The memo of a request is stored with the payment when it is accepted.
+
+## Receiving payments
+
+`/paytoggle [currency]` flips whether you receive payments in the currency: everyone receives until they switch it off. The choice is stored in Waves' shared database, so it holds on every server that uses it. A payer who tries to pay you gets `pay.toggled`. Requests are not filtered by the toggle, but accepting one is, so the payer cannot pay a player who switched receiving off. A payer with `aquatic.currencies.bypass.toggle` pays anyway.
+
+## Settings
+
+### The pay block
+
+`pay:` in a currency file (`plugins/Currencies/currencies/<key>.yml`).
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pay.enabled` | boolean | `true` | Whether players may pay this currency to each other. Off also switches off `/request` for it. |
+| `pay.confirm-above` | plain amount | unset | A payment above this amount has to be repeated within `confirm-seconds`. A plain number such as `1000` or `2500.50` (up to 19 digits, at most 8 decimals). Unset: never asked. |
+
+`coins.yml` ships `enabled: true` with `confirm-above` commented out; the sample `gems.yml` sets `confirm-above: 500`.
+
+### The limits block
+
+`limits:` in a currency file. Every key is optional; an unset key takes the value of `defaults:` in `config.yml` (next section), and an unset default means no limit. The lowest and highest balance are `currency.min` and `currency.max`, not part of this block.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `limits.min-pay` | plain amount | unset | The smallest amount one payment may carry. |
+| `limits.max-pay` | plain amount | unset | The largest amount one payment may carry. Must not be below `min-pay`. |
+| `limits.daily-limit` | plain amount | unset | The most one player sends in a rolling 24 hours, fees not counted. Needs `log: true` under `currency:`. |
+| `limits.cooldown-seconds` | integer, 0 to 3600 | unset (none) | Seconds a player waits between two payments in this currency. `0` switches a default cooldown off for this currency. |
+| `limits.pay-tax` | block | unset (no tax) | The fee on top of a payment, below. |
+
+Amounts are plain decimals (`10`, `2.5`): up to 19 digits before the point and at most 8 decimals, no exponent, no suffix. A value that does not match is rejected with a message naming the key.
+
+**Daily limit.** The sum is read from the Waves transaction log (payments sent with `/pay`, the pay menu or an accepted request, in the last 24 hours, minus fees). A currency with a daily limit but `log: false` refuses every payment with `pay.unavailable`; the file is reported at load until the log is on. A payer with more than 10000 pay rows in 24 hours is refused for the same reason.
+
+**Cooldown.** The cooldown is kept per player and currency in Waves' usage data, so it survives restarts and reloads and follows the player across servers. It is shared by `/pay`, the per-currency pay command, the pay menu and accepting a request. It starts when a payment is sent, never when only a confirmation was asked, and a refused payment gives it back (one whose outcome is unknown keeps it).
+
+#### Pay tax
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rate` | decimal, 0 to 1 | required | Share of the amount charged as the fee, a plain decimal with at most 18 decimals (`0.05`). `0` means no tax. |
+| `rounding` | `down`, `half-up`, `up` | `down` | How the fee is rounded to the currency's scale. |
+| `recipient` | UUID | unset | Account id that receives the fee. |
+| `treasury` | name | unset | A treasury account that receives the fee (below). Not together with `recipient`. |
+
+With neither `recipient` nor `treasury` the fee is burned. `recipient` must be a UUID and `treasury` 1 to 32 characters of `a-z`, `0-9`, `_` and `-`; both set is an error.
+
+### Defaults for every currency
+
+`defaults:` in `plugins/Currencies/config.yml` takes the same keys as `limits:` (`min-pay`, `max-pay`, `daily-limit`, `cooldown-seconds`, `pay-tax`) and applies to every currency whose own file does not set the key. The shipped `config.yml` has the block commented out, so nothing is limited until you set it. Resolution is per key: a currency's own value wins, the default fills the gaps. `pay-tax` is one value, so a currency's own `pay-tax` block replaces the default one as a whole.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `confirm-seconds` | integer, 5 to 300 | `30` | How long a payment above `confirm-above` waits for its repeat. Global, not per currency. |
+| `default-currency` | currency key | empty | The currency a command uses when it names none. |
+| `defaults` | block | empty | Limits as above. |
+| `requests` | block | empty | Request rules, next section. |
+
+### Requests and their limits
+
+`requests:` in `config.yml` sets the defaults for every currency; a `requests:` block in a currency file replaces the default block **as a whole**, so a key left out in the currency block takes the built-in value below, not the one from `config.yml`.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Whether players may ask each other for this currency. |
+| `expiry-seconds` | integer, 30 to 86400 | `300` | How long an open request can be accepted. |
+| `max-open-per-player` | integer, 1 to 50 | `5` | Open requests one player may have sent. |
+| `max-open-per-target` | integer, 1 to 100 | `10` | Open requests one player may have received. |
+| `memo-length` | integer, 0 to 100 | `64` | Most characters a memo keeps, for `/request` and for `/pay` alike. `0` drops memos. |
+| `cooldown-seconds` | integer, 0 to 3600 | `5` | Seconds a player waits between two requests in the currency. Separate from the pay cooldown. `0` for none. |
+
+The shipped `config.yml` has the block commented out with these values, and the sample `gems.yml` writes them out. A value outside its range is rejected with a message naming the key.
+
+## Treasuries
+
+A treasury is a named account that collects pay tax. Its id comes from the name alone, so it is the same on every server and every start, and it is not listed on any leaderboard or total. Point `pay-tax.treasury` at a name and the fees land there.
+```text
+/currency treasury main                 shows the balance of the "main" treasury
+/currency treasury main give 500 gems   adds to it
+/currency treasury main take 100        removes from it (default currency)
+/currency treasury main set 0 gems      sets it
+```
+
+The name is 1 to 32 characters of `a-z`, `0-9`, `_` and `-`. The amount follows the same rules as a payment amount. The command needs `aquatic.currencies.admin`, `aquatic.currencies.admin.treasury` and `aquatic.currencies.admin.treasury.<currency>`, all for operators by default.
+
+## Bypass permissions
+
+A player holding one of these permissions skips that rule everywhere a payment runs (`/pay`, the pay menu, accepting a request). None is granted by default.
+
+| Permission | Rule skipped |
+| --- | --- |
+| `aquatic.currencies.bypass.min-pay` | `limits.min-pay` |
+| `aquatic.currencies.bypass.max-pay` | `limits.max-pay` |
+| `aquatic.currencies.bypass.cooldown` | `limits.cooldown-seconds`; the cooldown is not started either |
+| `aquatic.currencies.bypass.daily-limit` | `limits.daily-limit` |
+| `aquatic.currencies.bypass.confirm` | `pay.confirm-above` |
+| `aquatic.currencies.bypass.toggle` | the payee's `/paytoggle` |
+
+The bypass does not lift `pay.enabled`, the permission `aquatic.currencies.pay.<currency>`, the currency's balance limits or the payment guard (see [Guard and alerts](/plugins/currencies/guard-and-alerts/)).
+
+## Across servers
+
+Servers that share one Waves database and player storage behave as one network for payments:
+
+- Receipts: a payee on another server is told of the payment there, without the memo; the memo only reaches a payee on the paying server.
+- Requests live in the shared database, and the payer is told on whichever server they are.
+- `/paytoggle` choices and cooldowns follow the player.
+- Pending confirmations do not: they live in memory on the server that asked.
+
+## Messages
+
+Every answer is a message in `lang/` and can be replaced for one currency with `messages:` in its file. Examples (all in `lang/en.yml`), with their values:
+
+| Path | Values |
+| --- | --- |
+| `pay.sent` | `<arg:amount>`, `<arg:player>` |
+| `pay.too-small` | `<arg:currency>`, `<arg:min>` |
+| `pay.confirm` | `<arg:amount>`, `<arg:player>`, `<arg:seconds>` |
+| `request.received` | `<arg:player>`, `<arg:amount>`, `<arg:id>` (carries the clickable links) |
+
+Other paths of the area: `pay.sent-fee`, `pay.too-large`, `pay.cooldown`, `pay.daily-limit`, `pay.toggled`, `pay.unavailable`, `pay.treasury-full`, `pay.toggle-on`, `pay.toggle-off`, `request.sent`, `request.cooldown`, `request.requester-full`, `request.payer-full`, `request.unknown` and `treasury.balance`. More on the files in [Configuration](/plugins/currencies/configuration/).
+
+## Examples
+
+A currency with limits, a tax collected into a treasury and its own pay command:
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+pay:
+  enabled: true
+  confirm-above: 500
+
+currency:
+  display-name: Gems
+  scale: 0
+  # the daily limit reads the transaction log
+  log: true
+
+limits:
+  min-pay: 5
+  max-pay: 10000
+  daily-limit: 2000
+  cooldown-seconds: 10
+  pay-tax:
+    rate: 0.05
+    rounding: down
+    treasury: main
+
+requests:
+  enabled: true
+  expiry-seconds: 300
+  max-open-per-player: 5
+  max-open-per-target: 10
+  memo-length: 64
+  cooldown-seconds: 5
+
+commands:
+  pay:
+    enabled: true
+    label: paygems
+
+messages:
+  pay.sent: "<gray>You gifted <green><arg:amount></green> to <white><arg:player></white>."
+```
+
+Server-wide defaults: a 5 second pay cooldown for every currency that sets none, and requests that expire after ten minutes.
+
+```yaml title="plugins/Currencies/config.yml"
+config-version: 1
+default-currency: coins
+confirm-seconds: 30
+
+defaults:
+  cooldown-seconds: 5
+
+requests:
+  enabled: true
+  expiry-seconds: 600
+  max-open-per-player: 3
+```

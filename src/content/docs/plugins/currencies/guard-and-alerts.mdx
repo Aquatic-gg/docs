@@ -1,0 +1,195 @@
+---
+title: Guard and alerts
+description: Rules that catch duplication and abuse in a currency, what they do to a payment or a player, and the Discord alerts that tell staff.
+sidebar:
+  order: 16
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+Two features help staff notice and stop abuse of a currency. The **payment guard** judges payments and credits against rules you set, and can tell staff, freeze the player or refuse the payment. The **alerts** post lines to a Discord channel when a transaction is unusually large or fast. Both are off until you turn them on, and both are set per currency in its file; only the alert delivery (the webhook) is global.
+
+They use the same freeze and audit log as [History and safety](/plugins/currencies/history-and-safety/), and the guard's `hold` action is that freeze.
+
+## Commands and permissions
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency guard pair',
+      arguments: '<a> <b>',
+      permission: 'aquatic.currencies.guard.admin',
+      description: 'Reports what moved between two players, per currency, from the transaction log, plus their recent guard flags and holds. Both players must have logged in before.',
+    },
+  ]}
+/>
+
+| Permission | Default | Meaning |
+|---|---|---|
+| `aquatic.currencies.guard.admin` | Operators | Receives the guard's notices in chat and may use `/currency guard pair`. |
+| `aquatic.currencies.guard.bypass` | No one | The holder is not judged by the guard; see [Bypass](#bypass). Give it to staff accounts and trusted service accounts. |
+
+The full list is on [Permissions](/plugins/currencies/permissions/). The `/currency guard` node exists only while the guard module is loaded.
+
+## The payment guard
+
+The guard is a block named `guard:` at the top level of a currency file, `plugins/Currencies/currencies/<key>.yml`. The shipped `coins.yml` and `gems.yml` carry it only as commented samples, so nothing runs until you uncomment or write it. `/currency reload` applies it at once.
+
+Nothing is judged unless `guard.enabled` is `true` and at least one rule is present. Every rule is off while it is absent from the file. A rule that is written wrongly is refused when the file is read: the console names the problem and the previous settings of that currency stay in force.
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+guard:
+  enabled: true
+  min-playtime: {send: 2h, receive: 30m, actions: [refuse]}
+  min-account-age: {send: 1d, actions: [alert]}
+  same-ip: {actions: [alert]}
+  new-account-incoming: {amount: 10000, age: 1d, actions: [alert, hold]}
+  rapid-growth: {factor: 20, window: 1h, actions: [alert]}
+  pair-funding: {count: 5, window: 1h, actions: [alert, hold]}
+  unlogged-change: {epsilon: 0.01, actions: [alert]}
+```
+
+### Actions
+
+Every rule takes an `actions` list. The default is `[alert]`; an empty list or an unknown word is rejected.
+
+| Action | What happens |
+|---|---|
+| `alert` | Staff are told: holders of `aquatic.currencies.guard.admin` get a chat line with the rule, the actions, the player, the amount, the currency and the source, the console gets it too, and the line is queued for the Discord alerts (when those are on). |
+| `hold` | The player is frozen in that currency with the reason `guard: <rule>` and the origin `guard`, and a `guard-hold` row is written to the audit log with no actor. Lift it with `/currency unfreeze`. |
+| `refuse` | The payment is cancelled before it happens. The payer is told only that the payment cannot be made right now; the rule's name is never shown to a player. |
+
+A refusal always applies. The other consequences of one rule for one player in one currency are throttled to once per 60 seconds, so a burst does not flood staff. A rule that only fires after the fact cannot cancel anything, so `refuse` there counts as `alert`. When a rule fires with no one to freeze (for example `hold` on a currency-wide finding), a `guard-flag` row is written instead.
+
+### Rules
+
+All durations use the plugin's duration syntax: digits and a unit, for example `30m`, `2h`, `3d`. A `window` is how far back a rule looks.
+
+| Rule | Keys | Description |
+|---|---|---|
+| `min-playtime` | `send`, `receive`, `actions` | A player must have played at least `send` to pay and at least `receive` to be paid. Each is a duration from `1m` to `365d`; at least one of the two is required. |
+| `min-account-age` | `send`, `receive`, `actions` | The same for the age of the account. |
+| `same-ip` | `actions` | Flags a payment between two players who are online from the same address. |
+| `new-account-incoming` | `amount`, `age`, `actions` | Flags a credit of more than `amount` to an account younger than `age`. |
+| `rapid-growth` | `factor`, `window`, `actions` | Flags a player whose credits within the window exceed `factor` times the median of the credited players. |
+| `pair-funding` | `count`, `window`, `actions` | Flags one player funding another `count` times within the window. The payee is the one judged. |
+| `unlogged-change` | `epsilon`, `actions` | Flags a currency whose balances changed by more than the log explains. |
+
+| Key | Type | Default | Range |
+|---|---|---|---|
+| `enabled` | Boolean | `false` | Required to be `true` for anything to run. |
+| `min-playtime.send`, `min-playtime.receive` | Duration | none | `1m` to `365d`; at least one is required. |
+| `min-account-age.send`, `min-account-age.receive` | Duration | none | `1m` to `365d`; at least one is required. |
+| `new-account-incoming.amount` | Amount | required | Above `0`. |
+| `new-account-incoming.age` | Duration | `1d` | `1m` to `365d`. |
+| `rapid-growth.factor` | Number | required | `1.5` to `1000`. |
+| `rapid-growth.window` | Duration | `1h` | `1m` to `7d`. |
+| `pair-funding.count` | Int | required | `2` to `1000`. |
+| `pair-funding.window` | Duration | `1h` | `1m` to `7d`. |
+| `unlogged-change.epsilon` | Amount | `0` | `0` or more. Differences up to this value are ignored. |
+| `<rule>.actions` | List | `[alert]` | Any of `alert`, `hold`, `refuse`. |
+
+Amounts are plain numbers (`10000`, `0.01`) in the units of the currency.
+
+### When a rule is judged
+
+- **At the moment of the payment.** A transfer between players is judged by every rule before it happens, so `refuse` can stop it. A deposit is judged only by `new-account-incoming`. The check runs after a freeze or lockdown has had its say. A voucher that one player paid for and another claims counts as a transfer.
+- **After the fact.** Once a minute, off the server thread, the guard reads the recent transaction log of each currency that has `log: true` and applies `rapid-growth`, `pair-funding`, `unlogged-change` and `new-account-incoming` for players who are offline. It reads at most 20 pages of 500 rows per currency per pass, raises at most 50 findings per rule per pass, and reports a pattern that stays true once per window. `unlogged-change` compares the two latest daily balance snapshots with the log, needs two consecutive days, and judges the currency rather than a player, so it can alert but never hold anyone.
+
+Admin changes (`/currency give`, `take`, `set`, rollback and restore) are never judged. A currency without `log: true` gets no after-the-fact checks, and `rapid-growth` and the other log-based rules count nothing.
+
+`rapid-growth` needs at least 5 credited players in the window to have a median to compare with. It does not count fees or `set` changes, admin changes, system accounts such as a bank or treasury, or a voucher the player paid for themselves.
+
+### How playtime, age and address are known
+
+- **Playtime** is the server's own play-time statistic for the player.
+- **Account age** is the older of the time the player first played on this server and their first login recorded by Waves. A player whose age is unknown is treated as neither new nor too young. A player this server has not seen is not judged by the after-the-fact rules.
+- **Address.** `same-ip` keeps the address only as a keyed hash with a random salt that exists only in memory. It is never written to disk or logged, and an IPv6 address counts by its /64 network. It compares only players who are both online.
+
+A player's session data refreshes every 5 minutes, so a change of the bypass permission can take up to 5 minutes to show.
+
+### Bypass
+
+A player with `aquatic.currencies.guard.bypass` is not judged by the minimums. A payment with a bypass holder on either side is not judged by `same-ip` or `new-account-incoming`. `rapid-growth` and `pair-funding` skip bypass holders who are online. The permission is held by no one by default, including operators.
+
+### The pair report
+
+`/currency guard pair <a> <b>` is for when a rule has flagged a pair. It reads the transaction log and shows, for each currency, how many transfers moved between the two, the amount each way and the time of the last one, followed by up to 10 recent guard flags and holds of the two players from the audit log. It reads at most 10 pages of 500 rows shared between the two players; if the pages ran out it says since when the answer is complete. Only one report runs at a time, and a second one is told to wait. Naming the same player twice is refused.
+
+## Discord alerts
+
+Alerts are short lines posted to a Discord webhook in batches. Two things have to be set: where to post (global, in `config.yml`) and what is worth an alert (per currency).
+
+### The webhook
+
+The `alerts:` block of `plugins/Currencies/config.yml` is shipped commented out. The webhook address is a secret: anyone who has it can post to your channel. It goes in this file under `alerts.webhook` and nowhere else. Never paste it in a ticket, a screenshot or a chat, and keep it out of backups you share. The plugin never logs it or shows it in a message.
+
+```yaml title="plugins/Currencies/config.yml"
+alerts:
+  enabled: true
+  webhook: "https://discord.com/api/webhooks/<id>/<token>"
+  batch-seconds: 5
+  max-per-message: 10
+  queue-capacity: 512
+  retry:
+    max-attempts: 5
+    base: 2s
+    cap: 60s
+```
+
+Replace `<id>/<token>` with the values of the webhook you create in the Discord channel settings. The address must be on a Discord host (`discord.com`, `ptb.discord.com`, `canary.discord.com` or `discordapp.com`) with a path of the form `/api/webhooks/<id>/<token>`. Other hosts can be allowed in the Waves configuration (`actions.discord-webhook.extra-hosts`). An address that is not usable is reported once in the console at start.
+
+| Key | Type | Default | Range |
+|---|---|---|---|
+| `enabled` | Boolean | `false` | Needs a webhook when `true`. Can be switched with `/currency reload`. |
+| `webhook` | Text | empty | Empty, or an address of at most 512 characters. |
+| `batch-seconds` | Int | `5` | `1` to `300`. How often queued alerts are sent. |
+| `max-per-message` | Int | `10` | `1` to `25`. Alerts in one Discord message. |
+| `queue-capacity` | Int | `512` | `16` to `10000`. Read only when the plugin starts. |
+| `retry.max-attempts` | Int | `5` | `1` to `10`. |
+| `retry.base` | Duration | `2s` | `500ms` to `1m`. The first wait after a failure. |
+| `retry.cap` | Duration | `60s` | `1s` to `10m`. Not below `base`. |
+
+### Delivery
+
+Alerts wait in a queue. Every `batch-seconds` one pass takes them and posts up to 5 messages, each with up to `max-per-message` lines; what is left is counted in the last message. When Discord does not take a message, the pass waits `retry.base`, then doubles the wait up to `retry.cap`, and gives up after `retry.max-attempts`. A full queue drops the oldest alert. Drops and failures are logged as one warning at most once a minute, never with the address. When the plugin shuts down, alerts still in the queue are counted as dropped.
+
+The message is an orange embed titled "Currency alerts". Each alert is one line with its kind, currency, player, amount, source, the transaction id and a detail; long text is cut to 80 characters. The weekly insights report and the decay run summary arrive as their own messages, see [Insights and metrics](/plugins/currencies/insights-and-metrics/) and [Decay](/plugins/currencies/decay/).
+
+Without the actions module of Waves, alerts are dropped and one warning says so when they are enabled.
+
+### What raises an alert
+
+| Kind | Raised by |
+|---|---|
+| `large transaction`, `balance jump`, `repeated payments` | The per-currency rules below. |
+| `guard flag`, `guard hold`, `guard refusal` | The `alert` action of a guard rule. |
+| `weekly report` | The insights report, when its webhook channel is on. |
+| `decay run` | A decay run, see [Decay](/plugins/currencies/decay/). |
+
+The per-currency rules are the `alerts:` block of `plugins/Currencies/currencies/<key>.yml`. Each rule is off while absent. They are judged after every finished transaction, and `/currency reload` applies them.
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+alerts:
+  large-transaction: 100000
+  balance-jump: {amount: 50000, window: 1h}
+  repeated-payments: {count: 20, window: 10m}
+```
+
+| Key | Type | Default | Range and meaning |
+|---|---|---|---|
+| `large-transaction` | Amount | off | Above `0`. Fires on one change whose size is above it. A transfer is judged once, on the payee's credit, not on the payer's debit. |
+| `balance-jump.amount` | Amount | required | Above `0`. Fires when a player's credits within the window cross it, once per crossing. |
+| `balance-jump.window` | Duration | `1h` | `1m` to `7d`. |
+| `repeated-payments.count` | Int | required | `2` to `1000`. Fires when the number of credits to a player within the window reaches it, once per crossing. |
+| `repeated-payments.window` | Duration | `10m` | `1m` to `7d`. |
+
+Only credits count towards `balance-jump` and `repeated-payments`. The counters are kept in memory per currency and player, so a window is honoured to within a small bucket, they survive a player's quit, and they start empty after a restart. Admin changes are not excluded: a large `/currency give` raises a `large transaction` alert like any other change.
+
+The alerts need `alerts.enabled` and a webhook in `config.yml`. A rule in a currency file does nothing on its own.
+
+## Related
+
+- [History and safety](/plugins/currencies/history-and-safety/) for the audit log, the freeze that `hold` uses and the `safety/lang` texts of the guard.
+- [Currency files](/plugins/currencies/currency-files/) for the rest of a currency file and the `log` key.
+- [Insights and metrics](/plugins/currencies/insights-and-metrics/) for the weekly report that can use the same webhook.

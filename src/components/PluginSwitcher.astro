@@ -48,7 +48,8 @@ const uid = `aq-sw-${variant}`;
                   tabindex="-1"
                   id={`${uid}-o${g}-${i}`}
                   href={item.href}
-                  aria-selected={item.key === current.key ? 'true' : 'false'}
+                  aria-selected="false"
+                  aria-current={item.key === current.key ? 'page' : undefined}
                   data-search={`${item.name} ${item.blurb} ${group.title}`.toLowerCase()}
                 >
                   {item.icon && <img class="icon" src={item.icon} alt="" width="20" height="20" />}
@@ -85,7 +86,10 @@ const uid = `aq-sw-${variant}`;
 
       const setActive = (option: HTMLAnchorElement | null) => {
         active = option;
-        options.forEach((o) => o.classList.toggle('active', o === option));
+        options.forEach((o) => {
+          o.classList.toggle('active', o === option);
+          o.setAttribute('aria-selected', String(o === option));
+        });
         if (option) {
           input.setAttribute('aria-activedescendant', option.id);
           option.scrollIntoView({ block: 'nearest' });
@@ -123,7 +127,7 @@ const uid = `aq-sw-${variant}`;
           input.value = '';
           filter();
           place();
-          setActive(options.find((o) => o.getAttribute('aria-selected') === 'true') ?? visible()[0] ?? null);
+          setActive(options.find((o) => o.hasAttribute('aria-current')) ?? visible()[0] ?? null);
           input.focus();
         } else if (panel.contains(document.activeElement) || document.activeElement === document.body) {
           trigger.focus();
@@ -322,7 +326,7 @@ const uid = `aq-sw-${variant}`;
     outline: 2px solid var(--aq-ac);
     outline-offset: -2px;
   }
-  .option[aria-selected='true'] {
+  .option[aria-current='page'] {
     box-shadow: inset 3px 0 0 var(--aq-ac);
   }
   .empty {

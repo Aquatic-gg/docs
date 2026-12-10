@@ -22,7 +22,7 @@ const isLanding = Astro.url.pathname === '/';
   ) : (
     <>
       <Default {...Astro.props}><slot /></Default>
-      <Waterline above="#0a2440" />
+      <Waterline above="var(--aq-nav)" />
     </>
   )
 }

@@ -69,7 +69,9 @@ Every plugin index page states its stage in the frontmatter, and the build fails
 
 The vocabulary and its texts live in `src/data/status.mjs`. Change the `status` when the plugin ships; moving from `soon` to `beta` or `available` also means adding its pages.
 
-The landing hero's picture is a still of six plugin icons. To play the crate-opening video there instead, set `heroVideo` in `src/data/hero.mjs`.
+## Landing hero
+
+The hero's picture is a still of six plugin icons (`heroPlugins` in `src/data/hero.mjs`). To play a video there instead, set `heroVideo` (`src`, `poster`, `label`) in the same file; it autoplays muted only while visible, respects `prefers-reduced-motion` and has a pause button.
 
 ## Legacy pages and redirects
 

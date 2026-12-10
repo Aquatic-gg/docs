@@ -25,12 +25,19 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
   const CELL = 3;
   const FRAME_MS = 100;
   const MAX_BUBBLES = 9;
-  const CREST = '#7fdffe';
+  const css = getComputedStyle(document.documentElement);
+  const CREST = css.getPropertyValue('--aq-wl').trim() || '#7fdffe';
   const SHADE = '#3f9cc7';
   const FOAM = '#d9f6ff';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  interface Bubble { x: number; y: number; v: number; big: boolean; sway: number; pop: number }
+  interface Bubble { x: number; y: number; v: number; big: boolean; pop: number }
+
+  /** `var(--name)` reads the theme token, so the canvas follows the header colour. */
+  function resolveColor(value: string): string {
+    const name = /^var((--[w-]+))$/.exec(value)?.[1];
+    return name ? css.getPropertyValue(name).trim() : value;
+  }
 
   class Waterline {
     private ctx: CanvasRenderingContext2D;
@@ -51,7 +58,7 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
       this.ctx = canvas.getContext('2d')!;
       this.rows = Number(d.rows);
       this.base = Number(d.base);
-      this.above = d.above ?? '';
+      this.above = resolveColor(d.above ?? '');
       this.below = d.below ?? '';
       this.animated = d.animated === 'true';
       this.withBubbles = d.bubbles === 'true' && this.below !== '';
@@ -96,11 +103,10 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
       this.t += 0.1;
       if (this.withBubbles) {
         if (this.bubbles.length < MAX_BUBBLES && Math.random() < 0.18) {
-          this.bubbles.push({ x: Math.floor(Math.random() * this.cols), y: this.rows - 1, v: 0.25 + Math.random() * 0.35, big: Math.random() < 0.4, sway: Math.random() * 6, pop: 0 });
+          this.bubbles.push({ x: Math.floor(Math.random() * this.cols), y: this.rows - 1, v: 0.25 + Math.random() * 0.35, big: Math.random() < 0.4, pop: 0 });
         }
         this.bubbles = this.bubbles.filter((b) => {
           b.y -= b.v;
-          b.x += Math.round(Math.sin(b.y * 0.4 + b.sway) * 0.4);
           if (b.y <= this.crest(b.x, this.t * 0.9) + 2) {
             b.pop++;
             return b.pop < 3;
@@ -136,7 +142,7 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
     private drawBubbles(phase: number) {
       const still = !this.animated || reduced.matches;
       const list: Bubble[] = still
-        ? [0.08, 0.23, 0.41, 0.58, 0.72, 0.9].map((f, i) => ({ x: Math.floor(this.cols * f), y: this.base + 5 + ((i * 3) % 7), v: 0, big: i % 2 === 0, sway: 0, pop: 0 }))
+        ? [0.08, 0.23, 0.41, 0.58, 0.72, 0.9].map((f, i) => ({ x: Math.floor(this.cols * f), y: this.base + 5 + ((i * 3) % 7), v: 0, big: i % 2 === 0, pop: 0 }))
         : this.bubbles;
       for (const b of list) {
         const x = Math.min(b.x, this.cols - 2);

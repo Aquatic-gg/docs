@@ -5,7 +5,7 @@
 //   blurb  one line, shown in the switcher and on the landing page
 //   tagline optional shorter line for the switcher panel; falls back to the blurb
 //   chip   'legacy' (documents the released plugin) or 'soon' (the recode is not released)
-//   icon   optional path of a pixel icon in public/ (shown in the switcher; no icon, no slot)
+//   icon   optional path of a pixel icon in public/ (shown in the switcher; until it exists the slot shows a neutral placeholder)
 export const categories = [
   {
     title: 'Economy and rewards',

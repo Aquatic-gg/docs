@@ -1,5 +1,6 @@
 ---
 title: "Nearby Actions"
+description: "Nearby actions change the model or run actions when a player comes within range of a Sentinel NPC."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

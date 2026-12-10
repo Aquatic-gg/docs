@@ -1,5 +1,6 @@
 ---
 title: "Introduction"
+description: "EventsMania runs short server events and tournaments such as block break or chat counts; requirements and overview."
 banner:
   content: "Legacy documentation: this page describes the previous EventsMania release, not the upcoming EventsMania recode. Options and behaviour may differ."
 ---

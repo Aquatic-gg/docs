@@ -1,5 +1,6 @@
 ---
 title: "Block Settings"
+description: "Block settings for crates: the material key, vanilla block data and Nexo, ItemsAdder or Oraxen custom blocks."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

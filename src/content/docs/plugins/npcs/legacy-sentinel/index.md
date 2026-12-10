@@ -1,5 +1,6 @@
 ---
 title: "Introduction"
+description: "Sentinel is an NPC plugin with ModelEngine and BetterModel support and view conditions; requirements and overview."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

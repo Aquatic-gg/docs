@@ -1,5 +1,6 @@
 ---
 title: "Compatibility"
+description: "EventsMania support for Paper API events, PlaceholderAPI progress placeholders and MiniMessage formatting."
 banner:
   content: "Legacy documentation: this page describes the previous EventsMania release, not the upcoming EventsMania recode. Options and behaviour may differ."
 ---

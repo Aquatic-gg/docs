@@ -1,0 +1,10 @@
+# Content-hashed build output never changes under the same name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# docs.aquatic.gg is the only host to index; the pages.dev copy and the preview deployments are not.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

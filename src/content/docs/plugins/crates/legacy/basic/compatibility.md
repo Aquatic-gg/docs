@@ -1,5 +1,6 @@
 ---
 title: "Compatibility"
+description: "Plugins AquaticCrates integrates with, such as ModelEngine and PlaceholderAPI, and how to configure each."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

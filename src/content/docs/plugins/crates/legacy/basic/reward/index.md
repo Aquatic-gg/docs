@@ -1,5 +1,6 @@
 ---
 title: "Rewards"
+description: "Reward configuration for AquaticCrates with a regular reward example and every available option."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

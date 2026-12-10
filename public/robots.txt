@@ -1,0 +1,7 @@
+# Search engines and AI assistants may index and quote these docs, so players and admins get correct plugin answers.
+# AI training is left unstated on purpose (neither granted nor restricted).
+User-agent: *
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+Sitemap: https://docs.aquatic.gg/sitemap-index.xml

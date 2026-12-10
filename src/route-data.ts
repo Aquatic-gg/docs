@@ -1,4 +1,5 @@
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
+import { structuredData } from './structured-data';
 
 type Entry = StarlightRouteData['sidebar'][number];
 type Link = Extract<Entry, { type: 'link' }>;
@@ -11,8 +12,9 @@ const links = (entries: Entry[]): Link[] =>
 
 // The sidebar shows only the section the page belongs to; for the "Plugins" group that is one plugin.
 // The plugin switcher in the header (and the mobile menu) is the way to another plugin.
-export const onRequest = defineRouteMiddleware((context) => {
+export const onRequest = defineRouteMiddleware(async (context) => {
   const route = context.locals.starlightRoute;
+  if (context.site && route.id !== '404') route.head.push(...(await structuredData(route, context.site, context.url.pathname)));
   const top = route.sidebar.find(hasCurrent);
   if (!top) return;
   const own = top.type === 'group' && route.id.startsWith('plugins/') ? (top.entries.find(hasCurrent) ?? top) : top;

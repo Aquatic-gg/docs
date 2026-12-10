@@ -1,5 +1,6 @@
 ---
 title: "Introduction"
+description: "Introduction to the previous AquaticCrates release: features, install requirements and supported Minecraft versions."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

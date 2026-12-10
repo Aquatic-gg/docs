@@ -28,7 +28,8 @@ src/content/docs/
   waves/              the Waves framework guide
   plugins/<name>/     one folder per plugin
   developer-api/      developer entry point
-  contributing.md
+  contributing/       the contribution guide and the plugin page template
+templates/plugin/     the six pages of a plugin's documentation, to copy
 astro.config.mjs      title, sidebar, legacy folders
 src/data/plugins.mjs  the plugin list and its categories (switcher, landing grid)
 src/route-data.ts     narrows the sidebar to the current plugin

@@ -20,7 +20,7 @@ const jsonLd = (data: object): HeadEntry => ({
   tag: 'script',
   attrs: { type: 'application/ld+json' },
   // "<" is escaped so page text can never close the script element.
-  content: JSON.stringify(data).replace(/</g, '\u003c'),
+  content: JSON.stringify(data).replace(/</g, '\\u003c'),
 });
 
 /** WebSite on the home page; BreadcrumbList and TechArticle on every other page. */

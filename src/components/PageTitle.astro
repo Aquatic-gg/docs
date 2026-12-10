@@ -1,0 +1,39 @@
+---
+import { pluginName, sectionDepth } from '../data/plugins.mjs';
+
+const PAGE_TITLE_ID = '_top';
+
+const { entry, id } = Astro.locals.starlightRoute;
+const { title, description, time, needs } = entry.data;
+
+const isLanding = Astro.url.pathname === '/';
+const parts = id.split('/').filter((part) => part !== 'index');
+const label = (part: string, index: number) =>
+  parts[0] === 'plugins' && index === 1
+    ? (pluginName(part) ?? part)
+    : part.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+const crumbs = parts.slice(0, -1).map(label);
+
+const depth = sectionDepth(id);
+// The strip appears only on pages that state a time or requirements; the sidebar already shows the depth.
+const meta = (time || needs
+  ? [depth && ['Depth', depth], time && ['Time', time], needs && ['Needs', needs]]
+  : []
+).filter(Boolean) as [string, string][];
+---
+
+{!isLanding && crumbs.length > 0 && (
+  <ol class="aq-crumbs">
+    {crumbs.map((crumb) => <li>{crumb}</li>)}
+    <li>{title}</li>
+  </ol>
+)}
+{!isLanding && <h1 id={PAGE_TITLE_ID} class="aq-title">{title}</h1>}
+{!isLanding && description && <p class="aq-lead">{description}</p>}
+{!isLanding && meta.length > 0 && (
+  <dl class="aq-meta">
+    {meta.map(([term, value]) => (
+      <div><dt>{term}</dt><dd>{value}</dd></div>
+    ))}
+  </dl>
+)}

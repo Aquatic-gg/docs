@@ -11,6 +11,9 @@ const hasCurrent = (entry: Entry): boolean =>
 const links = (entries: Entry[]): Link[] =>
   entries.flatMap((entry) => (entry.type === 'link' ? [entry] : links(entry.entries)));
 
+type TocItems = NonNullable<StarlightRouteData['toc']>['items'];
+const tocEntries = (items: TocItems): number => items.reduce((sum, item) => sum + 1 + tocEntries(item.children), 0);
+
 // Legacy pages (folders `legacy` and `legacy-<name>`) are migrated as they were and are not being developed further.
 const isLegacy = (id: string) => /(^|\/)legacy(-[^/]+)?(\/|$)/.test(id);
 
@@ -22,6 +25,8 @@ export const onRequest = defineRouteMiddleware(async (context) => {
   if (!route.entry.data.description?.trim() && !isLegacy(route.id)) {
     throw new Error(`${route.id}: the frontmatter has no description`);
   }
+  // "On this page" with a single entry (only "Overview") is an empty box: the page has no TOC at all then.
+  if (route.toc && tocEntries(route.toc.items) < 2) route.toc = undefined;
   if (context.site && route.id !== '404') route.head.push(...(await structuredData(route, context.site, context.url.pathname)));
   const top = route.sidebar.find(hasCurrent);
   if (!top) return;

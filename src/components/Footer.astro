@@ -2,6 +2,7 @@
 import Default from '@astrojs/starlight/components/Footer.astro';
 
 import { discord, githubDocs } from '../data/links.mjs';
+import CodeScroll from './CodeScroll.astro';
 
 const isLanding = Astro.url.pathname === '/';
 ---
@@ -10,6 +11,7 @@ const isLanding = Astro.url.pathname === '/';
   !isLanding && (
     <>
       <Default {...Astro.props}><slot /></Default>
+      <CodeScroll />
       <div class="aq-strip">
         <span>Aquatic</span>
         <a href={discord}>Discord</a>

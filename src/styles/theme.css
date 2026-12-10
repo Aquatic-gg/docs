@@ -300,12 +300,12 @@ header.header kbd {
   min-height: 44px;
 }
 
-/* Table of contents */
-.right-sidebar starlight-toc a,
-.right-sidebar mobile-starlight-toc a {
+/* Table of contents beside the page: 32 px rows (a pointer, WCAG 2.2 asks 24 px); the phone's own TOC keeps Starlight's rows */
+.right-sidebar starlight-toc a {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 32px;
+  padding-block: 2px;
   padding-inline-start: 12px;
   font-size: 14px;
   color: var(--aq-mu);
@@ -323,6 +323,21 @@ header.header kbd {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--aq-mu);
+}
+
+/* A code block that scrolls sideways shows a flat accent bar on the edge that still hides code (CodeScroll.astro); on a phone a scrollbar is not visible */
+@media (max-width: 37.5rem) {
+  .expressive-code pre[data-more-right] {
+    box-shadow: inset -4px 0 0 var(--aq-ac);
+  }
+  .expressive-code pre[data-more-left] {
+    box-shadow: inset 4px 0 0 var(--aq-ac);
+  }
+  .expressive-code pre[data-more-left][data-more-right] {
+    box-shadow:
+      inset 4px 0 0 var(--aq-ac),
+      inset -4px 0 0 var(--aq-ac);
+  }
 }
 
 /* Page title block */
@@ -461,8 +476,9 @@ header.header kbd {
     border-start-end-radius: 7px;
   }
 }
+/* break-word, not anywhere: anywhere lets the table algorithm shrink a column to one letter ("boolea / n") */
 .sl-markdown-content :is(th, td) {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   padding: 10px 14px;
   border: 0;
   border-top: 1px solid var(--aq-ln);

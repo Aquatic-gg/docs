@@ -1,5 +1,6 @@
 // Fails when the built site (dist/) would unfurl badly or point search engines at the wrong host:
-// every page needs a title, a description (legacy pages are exempt, they are not being developed),  og:image and a canonical/og:url on the production domain; the sitemap, robots.txt
+// every indexable page needs a title, a description (legacy pages are exempt, they are not being developed), og:image
+// and a canonical/og:url on the production domain; the sitemap, robots.txt
 // and the headers file must agree with it. Run after `npm run build`.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,7 @@ for (const file of pages) {
   const html = fs.readFileSync(file, 'utf8');
   const need = (ok, what) => ok || errors.push(`${rel}: ${what}`);
   need(/<title>[^<]+<\/title>/.test(html), 'no <title>');
+  if (/<meta name="robots" content="noindex/.test(html)) continue; // not indexed, so nothing to unfurl (404, icon review page)
   if (!/(^|\/)legacy(-[^/]+)?\//.test(rel)) {
     need(Boolean(meta(html, 'name', 'description')?.trim()), 'no meta description');
     need(Boolean(meta(html, 'property', 'og:description')?.trim()), 'no og:description');

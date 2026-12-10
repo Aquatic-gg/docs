@@ -3,11 +3,17 @@ import Default from '@astrojs/starlight/components/Sidebar.astro';
 import PluginSwitcher from './PluginSwitcher.astro';
 ---
 
-<div class="aq-mobile-switcher md:sl-hidden"><PluginSwitcher variant="menu" /></div>
+<div class="aq-mobile-switcher"><PluginSwitcher variant="menu" /></div>
 <Default {...Astro.props}><slot /></Default>
 
 <style>
   .aq-mobile-switcher {
     margin-bottom: 8px;
+  }
+  /* From 37.5rem the header holds the switcher (SiteTitle.astro). */
+  @media (min-width: 37.5rem) {
+    .aq-mobile-switcher {
+      display: none;
+    }
   }
 </style>

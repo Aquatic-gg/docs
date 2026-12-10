@@ -27,6 +27,10 @@ export const onRequest = defineRouteMiddleware(async (context) => {
   const own = top.type === 'group' && route.id.startsWith('plugins/') ? (top.entries.find(hasCurrent) ?? top) : top;
   route.sidebar = [own];
 
+  // A plugin whose docs are not written yet is kept out of search engines until its index page is `available`.
+  const status = route.entry.data.status;
+  if (status && status !== 'available') route.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } });
+
   // Previous/next stay inside the section instead of walking into the next plugin.
   const inside = new Set(links([own]).map((link) => link.href));
   const { prev, next } = route.pagination;

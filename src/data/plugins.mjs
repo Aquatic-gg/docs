@@ -5,6 +5,7 @@
 //   blurb  one line, shown in the switcher and on the landing page
 //   tagline optional shorter line for the switcher panel; falls back to the blurb
 //   chip   'legacy' (documents the released plugin) or 'soon' (the recode is not released)
+//          (the chip says whether the released plugin has legacy docs; the `status` in a plugin's index.md says whether the recode is planned, soon or available)
 //   icon   path of the pixel icon in public/icons/ (24 x 21, generated from scripts/icons/<slug>.txt; see README, "Plugin icons");
 //          required for a plugin (npm run icons fails otherwise); shown in the switcher, the landing grid and the plugin page title.
 //          Guides may carry one; without it the switcher slot shows a neutral placeholder

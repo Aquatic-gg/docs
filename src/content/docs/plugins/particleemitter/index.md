@@ -1,6 +1,12 @@
 ---
 title: ParticleEmitter
-description: Documentation for the Aquatic ParticleEmitter plugin.
+description: "Config-defined particle emitters."
+status: planned
 ---
 
-The documentation for ParticleEmitter has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- Emitters defined in config, with variables, triggers and actions
+- Sub-emitters and keyframed animations
+
+The pages of this section appear here when the plugin is released.

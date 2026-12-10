@@ -47,8 +47,8 @@ const { siteTitleHref } = Astro.locals.starlightRoute;
       clip-path: inset(50%);
     }
   }
-  /* Below the sidebar breakpoint the switcher moves into the mobile menu (Sidebar.astro). */
-  @media (max-width: 49.99rem) {
+  /* Below 37.5rem (600 px) the header has no room left and the switcher moves into the mobile menu (Sidebar.astro). */
+  @media (max-width: 37.49rem) {
     .switcher {
       display: none;
     }

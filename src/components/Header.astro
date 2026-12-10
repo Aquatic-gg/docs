@@ -1,6 +1,7 @@
 ---
 import Default from '@astrojs/starlight/components/Header.astro';
 import SiteTitle from './SiteTitle.astro';
+import { discord, githubDocs } from '../data/links.mjs';
 
 const isLanding = Astro.url.pathname === '/';
 ---
@@ -11,9 +12,10 @@ const isLanding = Astro.url.pathname === '/';
       <SiteTitle />
       <nav aria-label="Main" class="links">
         <a href="/getting-started/" class="hide-narrow">Server owners</a>
-        <a href="/plugins/crates/">Plugins</a>
+        <a href="/#plugins">Plugins</a>
         <a href="/developer-api/" class="hide-narrow">Developers</a>
-        <a href="https://github.com/Aquatic-gg">GitHub</a>
+        <a href={discord}>Discord</a>
+        <a href={githubDocs}>GitHub</a>
       </nav>
     </div>
   ) : (

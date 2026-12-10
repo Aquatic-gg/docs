@@ -1,10 +1,12 @@
 ---
-import { pluginIconOf, pluginName, sectionDepth } from '../data/plugins.mjs';
+import { getCollection } from 'astro:content';
+import { currentEntry, pluginIconOf, pluginName, sectionDepth } from '../data/plugins.mjs';
+import { discord } from '../data/links.mjs';
 
 const PAGE_TITLE_ID = '_top';
 
 const { entry, id } = Astro.locals.starlightRoute;
-const { title, description, time, needs } = entry.data;
+const { title, description, time, needs, status } = entry.data;
 
 const isLanding = Astro.url.pathname === '/';
 const parts = id.split('/').filter((part) => part !== 'index');
@@ -12,7 +14,18 @@ const label = (part: string, index: number) =>
   parts[0] === 'plugins' && index === 1
     ? (pluginName(part) ?? part)
     : part.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
-const crumbs = parts.slice(0, -1).map(label);
+
+// A crumb links up when its folder has an index page; "Plugins" has none and leads to the plugin grid on the landing page.
+const folders = new Set(
+  (await getCollection('docs')).filter((page) => page.id.endsWith('/index')).map((page) => page.id.slice(0, -'/index'.length)),
+);
+const crumbs = parts.slice(0, -1).map((part, index) => {
+  const path = parts.slice(0, index + 1).join('/');
+  return {
+    text: label(part, index),
+    href: path === 'plugins' ? '/#plugins' : folders.has(path) ? `/${path}/` : null,
+  };
+});
 
 const pluginIcon = parts[0] === 'plugins' && parts[1] ? pluginIconOf(parts[1]) : null;
 const depth = sectionDepth(id);
@@ -21,23 +34,46 @@ const meta = (time || needs
   ? [depth && ['Depth', depth], time && ['Time', time], needs && ['Needs', needs]]
   : []
 ).filter(Boolean) as [string, string][];
+
+// Search: every result names its section (plugin or guide), as a prefix of the title and as a filter, because page
+// titles such as "Commands" or "Configuration" repeat across plugins. The section's own index keeps its plain title.
+const section = currentEntry(id)?.name;
+const searchTitle = section && section !== title ? `${section} · ${title}` : title;
+
+const statusText = {
+  planned: 'Planned: this plugin is not released yet.',
+  soon: 'Coming soon: this plugin is not released yet.',
+  available: 'Available now.',
+};
 ---
 
 {!isLanding && crumbs.length > 0 && (
   <nav aria-label="Breadcrumb">
     <ol class="aq-crumbs">
-      {crumbs.map((crumb) => <li>{crumb}</li>)}
+      {crumbs.map((crumb) => <li>{crumb.href ? <a href={crumb.href}>{crumb.text}</a> : crumb.text}</li>)}
       <li aria-current="page">{title}</li>
     </ol>
   </nav>
 )}
 {!isLanding && (
-  <h1 id={PAGE_TITLE_ID} class="aq-title">
+  <h1
+    id={PAGE_TITLE_ID}
+    class="aq-title"
+    data-pagefind-meta={`title:${searchTitle}`}
+    data-pagefind-filter={section ? `section:${section}` : undefined}
+  >
     {pluginIcon && <img class="aq-title-icon" src={pluginIcon} alt="" width="24" height="21" />}
     {title}
   </h1>
 )}
 {!isLanding && description && <p class="aq-lead">{description}</p>}
+{!isLanding && status && (
+  <p class={`aq-status aq-status-${status}`}>
+    <span class="aq-status-label">{status === 'available' ? 'Available' : status === 'soon' ? 'Soon' : 'Planned'}</span>
+    <span>{statusText[status]}</span>
+    {status !== 'available' && <a href={discord}>Follow progress on Discord</a>}
+  </p>
+)}
 {!isLanding && meta.length > 0 && (
   <dl class="aq-meta">
     {meta.map(([term, value]) => (

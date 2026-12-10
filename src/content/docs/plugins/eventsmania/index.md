@@ -1,6 +1,12 @@
 ---
 title: EventsMania
-description: Documentation for the Aquatic EventsMania plugin.
+description: "Server events with rewards."
+status: soon
 ---
 
-The documentation for EventsMania has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- Server events with rewards
+- A complete recode on Waves
+
+The pages of this section appear here when the plugin is released.

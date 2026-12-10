@@ -1,6 +1,11 @@
 ---
 title: Dialogues
-description: Documentation for the Aquatic Dialogues plugin.
+description: "Conversations with players."
+status: planned
 ---
 
-The documentation for Dialogues has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- Conversations with players
+
+The pages of this section appear here when the plugin is released.

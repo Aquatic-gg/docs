@@ -1,6 +1,11 @@
 ---
 title: NPCs
-description: Documentation for the Aquatic NPCs plugin.
+description: "Packet NPCs with click actions."
+status: planned
 ---
 
-The documentation for NPCs has not been written yet. This page is a placeholder for its section.
+## What is planned
+
+- Packet NPCs with click actions
+
+The pages of this section appear here when the plugin is released.

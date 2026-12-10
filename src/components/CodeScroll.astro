@@ -10,9 +10,12 @@
     pre.toggleAttribute('data-more-left', pre.scrollLeft > 1);
   };
   const resized = new ResizeObserver((entries) => entries.forEach((entry) => mark(entry.target as HTMLElement)));
-  document.querySelectorAll<HTMLElement>('.expressive-code pre').forEach((pre) => {
+  const blocks = document.querySelectorAll<HTMLElement>('.expressive-code pre');
+  blocks.forEach((pre) => {
     mark(pre);
     pre.addEventListener('scroll', () => mark(pre), { passive: true });
     resized.observe(pre);
   });
+  // A web font that arrives later widens the code without resizing the block, so the observer does not fire.
+  document.fonts.ready.then(() => blocks.forEach(mark));
 </script>

@@ -39,6 +39,19 @@ test('chrome of a content page is checked, the Markdown content is left to the S
   assert.match(errors[0], /^a\/index\.html: \/nowhere\//);
 });
 
+test('the whole 404 page is checked, its plugin grid sits inside the content wrapper', () => {
+  const notFound = (href) => page({ body: `<div class="sl-markdown-content">${link(href)}</div>` });
+  assert.deepEqual(checkLinks(tree({ 'index.html': page(), '404.html': notFound('/') })), []);
+  const errors = checkLinks(tree({ 'index.html': page(), '404.html': notFound('/plugins/cratez/') }));
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^404\.html: \/plugins\/cratez\//);
+});
+
+test('a data-id attribute does not satisfy a fragment', () => {
+  const dist = tree({ 'index.html': page({ body: link('/w/#x') }), 'w/index.html': page({ body: '<p data-id="x">no anchor</p>' }) });
+  assert.match(checkLinks(dist)[0], /has no #x/);
+});
+
 test('redirectSources reads the first column and skips comments', () => {
   const root = tree({ '_redirects': '# comment\n/a/ /b/ 301\n\n/c /d 301\n' });
   assert.deepEqual([...redirectSources(`${root}/_redirects`)], ['/a/', '/c']);

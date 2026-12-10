@@ -16,7 +16,7 @@ npm ci
 npm run dev      # dev server on http://localhost:4321
 npm run build    # checks, type check, build, search index and link checks into dist/
 npm test         # unit tests of the check scripts
-npm run check:a11y  # Lighthouse accessibility floor on the built site (needs Chrome)
+npm run check:a11y  # Lighthouse accessibility floor on the built site (Lighthouse from devDependencies, needs Chrome)
 npm run preview  # serve the built site
 ```
 

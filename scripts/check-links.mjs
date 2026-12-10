@@ -63,7 +63,8 @@ export function checkLinks(dist, redirects = new Set()) {
     const rel = path.relative(dist, file).split(path.sep).join('/');
     const pageUrl = '/' + rel.replace(/(^|\/)index\.html$/, '$1');
     const html = read(file);
-    const scope = pageUrl === '/' ? html : withoutContent(html);
+    // The landing page and the 404 page are built from components, not Markdown, so their whole body is checked.
+    const scope = pageUrl === '/' || rel === '404.html' ? html : withoutContent(html);
     const seen = new Set();
     for (const tag of scope.matchAll(/<a\s[^>]*?\bhref=(?:"([^"]*)"|'([^']*)')/g)) {
       const href = decode(tag[1] ?? tag[2]).trim();
@@ -85,7 +86,7 @@ export function checkLinks(dist, redirects = new Set()) {
         continue;
       }
       const fragment = decodeURIComponent(url.hash.slice(1));
-      if (fragment && target.endsWith('.html') && !new RegExp(`\\b(?:id|name)=["']${fragment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`).test(read(target))) {
+      if (fragment && target.endsWith('.html') && !new RegExp(`(?:^|\\s)(?:id|name)=["']${fragment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`).test(read(target))) {
         fail(`-> ${url.pathname} has no #${fragment}`);
       }
     }

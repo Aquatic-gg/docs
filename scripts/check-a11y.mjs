@@ -9,7 +9,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LIGHTHOUSE = 'lighthouse@13.8.0';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // The landing page, a content page, a plugin page, a long legacy page, the 404 page (as a file: Lighthouse refuses a 404 status) and the component demo.
@@ -43,7 +42,7 @@ function serve(dist) {
 // Asynchronous on purpose: a blocking spawn would freeze the event loop that serves the page to Chrome.
 async function audit(url, scheme) {
   const out = path.join(os.tmpdir(), `aq-lh-${process.pid}-${scheme}.json`);
-  const args = ['--yes', LIGHTHOUSE, url, '--only-categories=accessibility', '--output=json', `--output-path=${out}`, '--quiet', `--chrome-flags=--headless=new --no-sandbox --blink-settings=preferredColorScheme=${scheme}`];
+  const args = ['--no-install', 'lighthouse', url, '--only-categories=accessibility', '--output=json', `--output-path=${out}`, '--quiet', `--chrome-flags=--headless=new --no-sandbox --blink-settings=preferredColorScheme=${scheme}`];
   const child = spawn('npx', args, { shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   child.stdout.on('data', (d) => (log += d));

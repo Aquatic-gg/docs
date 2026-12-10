@@ -1,5 +1,5 @@
 ---
-import { pluginName, sectionDepth } from '../data/plugins.mjs';
+import { pluginIconOf, pluginName, sectionDepth } from '../data/plugins.mjs';
 
 const PAGE_TITLE_ID = '_top';
 
@@ -14,6 +14,7 @@ const label = (part: string, index: number) =>
     : part.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 const crumbs = parts.slice(0, -1).map(label);
 
+const pluginIcon = parts[0] === 'plugins' && parts[1] ? pluginIconOf(parts[1]) : null;
 const depth = sectionDepth(id);
 // The strip appears only on pages that state a time or requirements; the sidebar already shows the depth.
 const meta = (time || needs
@@ -30,7 +31,12 @@ const meta = (time || needs
     </ol>
   </nav>
 )}
-{!isLanding && <h1 id={PAGE_TITLE_ID} class="aq-title">{title}</h1>}
+{!isLanding && (
+  <h1 id={PAGE_TITLE_ID} class="aq-title">
+    {pluginIcon && <img class="aq-title-icon" src={pluginIcon} alt="" width="24" height="21" />}
+    {title}
+  </h1>
+)}
 {!isLanding && description && <p class="aq-lead">{description}</p>}
 {!isLanding && meta.length > 0 && (
   <dl class="aq-meta">
@@ -39,3 +45,12 @@ const meta = (time || needs
     ))}
   </dl>
 )}
+
+<style>
+  .aq-title-icon {
+    display: inline-block;
+    margin: 0 0.4em 0.1em 0;
+    vertical-align: middle;
+    image-rendering: pixelated;
+  }
+</style>

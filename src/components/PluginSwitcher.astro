@@ -1,20 +1,16 @@
 ---
 // Level one of the navigation: pick a plugin (or a guide) from one wide panel that shows every category at once,
 // filtered by typing. Level two is the sidebar, which lists only the pages of the chosen one (src/route-data.ts).
-// Rendered twice: in the header on wide screens (rail of guides + one column per category) and at the top of the
-// mobile menu (the same groups stacked in one column); one script serves both.
+// Rendered once, in the header (rail of guides + one column per category). Below the wide breakpoint the script moves
+// the same element to the slot at the top of the mobile menu (Sidebar.astro), where the groups stack in one column, and
+// back again: one copy of the list in the HTML however many plugins there are.
 import { currentEntry, switcherGroups } from '../data/plugins.mjs';
 import { pluginStatuses } from '../data/pluginStatus';
 import { statusInfo } from '../data/status.mjs';
 import StatusChip from './StatusChip.astro';
 
-interface Props {
-  variant: 'header' | 'menu';
-}
-
-const { variant } = Astro.props;
 const current = currentEntry(Astro.locals.starlightRoute.id);
-const uid = `aq-sw-${variant}`;
+const uid = 'aq-sw';
 const statuses = await pluginStatuses();
 const sections = [
   { key: 'rail', groups: switcherGroups.slice(0, 1), offset: 0, slot: false },
@@ -24,7 +20,7 @@ const sections = [
 
 {
   current && (
-    <aq-plugin-switcher data-variant={variant} data-current={current.key}>
+    <aq-plugin-switcher data-variant="header" data-current={current.key}>
       <button type="button" class="trigger" popovertarget={`${uid}-panel`} aria-haspopup="dialog" aria-expanded="false">
         {current.icon && <img class="icon" src={current.icon} alt="" width="24" height="21" />}
         <span class="name" translate="no">{current.name}</span>
@@ -97,7 +93,12 @@ const sections = [
 
 <script>
   class PluginSwitcher extends HTMLElement {
+    private ready = false;
+
     connectedCallback() {
+      // Moving the element between the header and the menu reconnects it: the wiring is done once.
+      if (this.ready) return;
+      this.ready = true;
       const trigger = this.querySelector<HTMLButtonElement>('.trigger')!;
       const panel = this.querySelector<HTMLElement>('.panel')!;
       const input = this.querySelector<HTMLInputElement>('.filter')!;
@@ -105,7 +106,7 @@ const sections = [
       const groups = [...this.querySelectorAll<HTMLElement>('.group')];
       const empty = this.querySelector<HTMLElement>('.empty')!;
       const status = this.querySelector<HTMLElement>('[role=status]')!;
-      const wide = this.dataset.variant === 'header';
+      const wide = () => this.dataset.variant === 'header';
       let active: HTMLAnchorElement | null = null;
 
       const visible = () => options.filter((option) => !option.hidden);
@@ -144,7 +145,7 @@ const sections = [
       const place = () => {
         const rect = trigger.getBoundingClientRect();
         panel.style.top = `${Math.round(rect.bottom + 8)}px`;
-        if (wide) {
+        if (wide()) {
           const width = panel.offsetWidth;
           panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
         }
@@ -186,7 +187,7 @@ const sections = [
           if (shown.length === 0) return;
           const step = event.key === 'ArrowDown' ? 1 : -1;
           setActive(shown[(index + step + shown.length) % shown.length] ?? null);
-        } else if (wide && ((event.key === 'ArrowRight' && atEnd) || (event.key === 'ArrowLeft' && atStart))) {
+        } else if (wide() && ((event.key === 'ArrowRight' && atEnd) || (event.key === 'ArrowLeft' && atStart))) {
           if (sideways(event.key === 'ArrowRight' ? 1 : -1)) event.preventDefault();
         } else if (event.key === 'Home' && event.ctrlKey) {
           event.preventDefault();
@@ -217,6 +218,21 @@ const sections = [
         if (to && !panel.contains(to) && to !== trigger) panel.hidePopover();
       });
       window.addEventListener('resize', () => panel.matches(':popover-open') && place());
+
+      // The header holds the switcher from 37.5rem (theme.css hides the title block below it); under that it lives in
+      // the menu. Both slots exist in every page that renders the element.
+      const menuSlot = document.querySelector<HTMLElement>('[data-aq-switcher-slot]');
+      const headerSlot = this.parentElement;
+      const wideScreen = window.matchMedia('(min-width: 37.5rem)');
+      const settle = () => {
+        const target = wideScreen.matches ? headerSlot : menuSlot;
+        if (!target || this.parentElement === target) return;
+        if (panel.matches(':popover-open')) panel.hidePopover();
+        this.dataset.variant = wideScreen.matches ? 'header' : 'menu';
+        target.append(this);
+      };
+      settle();
+      wideScreen.addEventListener('change', settle);
     }
   }
   if (!customElements.get('aq-plugin-switcher')) customElements.define('aq-plugin-switcher', PluginSwitcher);
@@ -252,6 +268,12 @@ const sections = [
   aq-plugin-switcher[data-variant='menu'] .trigger {
     display: flex;
     width: 100%;
+  }
+  /* One width on every page, so the search next to it does not move when the plugin changes. 14 rem fits the longest
+     name ("Waves framework", 127 px + 86 px of icon, gaps and chevron); a narrower header gets a share of the viewport
+     and the name is cut with an ellipsis. */
+  aq-plugin-switcher[data-variant='header'] .trigger {
+    width: min(14rem, 24vw);
   }
   .trigger .name {
     flex: 1;

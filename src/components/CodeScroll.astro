@@ -1,0 +1,21 @@
+---
+// A code block wider than a phone scrolls sideways, and a scrollbar is not visible there: the script marks the block
+// that still has code beyond its right (or left) edge, and theme.css paints a bar on that edge.
+---
+
+<script>
+  const mark = (pre: HTMLElement) => {
+    const room = pre.scrollWidth - pre.clientWidth;
+    pre.toggleAttribute('data-more-right', room > 1 && pre.scrollLeft < room - 1);
+    pre.toggleAttribute('data-more-left', pre.scrollLeft > 1);
+  };
+  const resized = new ResizeObserver((entries) => entries.forEach((entry) => mark(entry.target as HTMLElement)));
+  const blocks = document.querySelectorAll<HTMLElement>('.expressive-code pre');
+  blocks.forEach((pre) => {
+    mark(pre);
+    pre.addEventListener('scroll', () => mark(pre), { passive: true });
+    resized.observe(pre);
+  });
+  // A web font that arrives later widens the code without resizing the block, so the observer does not fire.
+  document.fonts.ready.then(() => blocks.forEach(mark));
+</script>

@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { checkContent, MAX_IMAGE_BYTES, MAX_SVG_BYTES } from './check-content.mjs';
+import { tree } from './lib/tree.mjs';
+
+const doc = (front) => `---\n${front}\n---\n\nBody\n`;
+
+test('a page with title and description passes', () => {
+  const root = tree({ 'src/content/docs/a.mdx': doc('title: A\ndescription: About A') });
+  assert.deepEqual(checkContent(root), []);
+});
+
+test('a missing description names the file', () => {
+  const root = tree({ 'src/content/docs/plugins/a.mdx': doc('title: A') });
+  assert.deepEqual(checkContent(root), ['src/content/docs/plugins/a.mdx: the frontmatter has no description']);
+});
+
+test('an empty title and a page without frontmatter both fail', () => {
+  const root = tree({ 'src/content/docs/a.md': doc('title: ""\ndescription: x'), 'src/content/docs/b.md': 'no frontmatter' });
+  assert.deepEqual(checkContent(root).sort(), ['src/content/docs/a.md: the frontmatter has no title', 'src/content/docs/b.md: no frontmatter']);
+});
+
+test('a folded description counts, a legacy page needs none', () => {
+  const root = tree({
+    'src/content/docs/a.mdx': doc('title: A\ndescription: >\n  folded text'),
+    'src/content/docs/plugins/crates/legacy/b.mdx': doc('title: B'),
+  });
+  assert.deepEqual(checkContent(root), []);
+});
+
+test('an image over the limit fails, one at the limit does not; SVG has its own limit', () => {
+  const root = tree({
+    'public/ok.png': Buffer.alloc(MAX_IMAGE_BYTES),
+    'public/big.png': Buffer.alloc(MAX_IMAGE_BYTES + 1),
+    'src/assets/ok.svg': Buffer.alloc(MAX_SVG_BYTES),
+    'src/assets/big.svg': Buffer.alloc(MAX_SVG_BYTES + 1),
+  });
+  const errors = checkContent(root);
+  assert.equal(errors.length, 2);
+  assert.match(errors.join('\n'), /public\/big\.png: 250 KB is over the 250 KB image limit|public\/big\.png: \d+ KB is over the 250 KB/);
+  assert.match(errors.join('\n'), /src\/assets\/big\.svg: \d+ KB is over the 100 KB/);
+});

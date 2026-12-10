@@ -1,0 +1,60 @@
+name: External links
+
+# Weekly check that the external links of the built site still resolve. A failure opens (or updates) one issue.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Check external links
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check external links
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # Only http(s) links: internal ones are the build's job. Rate limits and bot walls answer 429/403, not a dead link.
+          args: >-
+            --no-progress --scheme http --scheme https --root-dir ${{ github.workspace }}/dist
+            --max-retries 3 --retry-wait-time 5 --timeout 30 --accept '100..=103,200..=299,403,429'
+            --exclude-all-private --exclude '^https://docs\.aquatic\.gg'
+            'dist/**/*.html'
+          output: lychee-report.md
+          fail: false
+          jobSummary: true
+      - name: Open an issue when links are dead
+        if: steps.lychee.outputs.exit_code != '0'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const title = 'Broken external links';
+            const report = fs.existsSync('lychee-report.md') ? fs.readFileSync('lychee-report.md', 'utf8') : 'No report was written; see the workflow run.';
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `The scheduled link check found dead external links ([run](${run})).\n\n${report.slice(0, 60000)}`;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'link-check' });
+            const existing = open.find((issue) => issue.title === title);
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body, labels: ['link-check'] });
+            }
+      - name: Fail the run when links are dead
+        if: steps.lychee.outputs.exit_code != '0'
+        run: exit 1

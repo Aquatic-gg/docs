@@ -1,0 +1,103 @@
+---
+import { heroPlugins, heroVideo } from '../data/hero.mjs';
+import { pluginIconOf, pluginName } from '../data/plugins.mjs';
+
+const tiles = heroPlugins.flatMap((slug) => {
+  const icon = pluginIconOf(slug);
+  return icon ? [{ icon, name: pluginName(slug) ?? slug }] : [];
+});
+---
+
+<figure class="aq-hv" aria-label={heroVideo ? heroVideo.label : undefined} aria-hidden={heroVideo ? undefined : 'true'}>
+  <div class="frame">
+    {
+      heroVideo ? (
+        <video src={heroVideo.src} poster={heroVideo.poster} muted loop playsinline preload="none" data-aq-hero-video />
+      ) : (
+        <ul class="tiles">
+          {tiles.map((tile) => (
+            <li>
+              <img src={tile.icon} alt="" width="24" height="21" />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</figure>
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('[data-aq-hero-video]');
+  if (video) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    new IntersectionObserver((entries) => {
+      const visible = entries.at(-1)?.isIntersecting ?? false;
+      if (visible && !reduced.matches) void video.play().catch(() => {});
+      else video.pause();
+    }).observe(video);
+  }
+</script>
+
+<style is:global>
+  /* A pixel-notched frame: the outer layer is the border colour, the inner one the picture. 3 px steps, no curves. */
+  .aq-hv {
+    --n: 3px;
+    --notch: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px;
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 16 / 10;
+    background: #1d4fc4;
+    clip-path: var(--notch);
+  }
+  .aq-hv .frame {
+    box-sizing: border-box;
+    height: 100%;
+    background: #0a2440;
+    clip-path: var(--notch);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .aq-hv video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .aq-hv .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .aq-hv .tiles li {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 12px;
+    background: #12467a;
+    clip-path: var(--notch);
+  }
+  /* Whole multiples of the 24 x 21 icon, so every pixel stays one square. */
+  .aq-hv .tiles img {
+    width: 48px;
+    height: 42px;
+    image-rendering: pixelated;
+  }
+  @media (min-width: 40rem) {
+    .aq-hv .tiles img {
+      width: 72px;
+      height: 63px;
+    }
+  }
+  @media (min-width: 80rem) {
+    .aq-hv .tiles img {
+      width: 96px;
+      height: 84px;
+    }
+  }
+</style>

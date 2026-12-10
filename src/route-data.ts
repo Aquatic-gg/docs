@@ -1,6 +1,6 @@
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { structuredData } from './structured-data';
-import { isNoindexStatus } from './data/noindex.mjs';
+import { isNoindexStatus } from './data/status.mjs';
 
 type Entry = StarlightRouteData['sidebar'][number];
 type Link = Extract<Entry, { type: 'link' }>;
@@ -28,7 +28,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
   const own = top.type === 'group' && route.id.startsWith('plugins/') ? (top.entries.find(hasCurrent) ?? top) : top;
   route.sidebar = [own];
 
-  // A plugin whose docs are not written yet is kept out of search engines until its index page is `available`.
+  // A plugin whose docs are not written yet (status soon) is kept out of search engines.
   const status = route.entry.data.status;
   if (isNoindexStatus(status)) route.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } });
 

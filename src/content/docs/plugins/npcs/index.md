@@ -1,11 +1,7 @@
 ---
 title: NPCs
 description: "Packet NPCs with click actions."
-status: planned
+status: soon
+planned:
+  - "Packet NPCs with click actions"
 ---
-
-## What is planned
-
-- Packet NPCs with click actions
-
-The pages of this section appear here when the plugin is released.

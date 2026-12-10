@@ -1,0 +1,132 @@
+---
+// The page of a plugin whose status is `soon`: what it is for, what is planned (frontmatter `planned`), and where to
+// follow it. It replaces the one-sentence placeholder; the pages of the plugin appear when its status changes.
+import StatusChip from './StatusChip.astro';
+import { discord } from '../data/links.mjs';
+
+interface Props {
+  name: string;
+  icon?: string | null;
+  planned?: string[];
+}
+
+const { name, icon, planned = [] } = Astro.props;
+---
+
+<section class="aq-soon" aria-labelledby="aq-soon-title">
+  <div class="inner">
+    <div class="head">
+      {icon && <img src={icon} alt="" width="72" height="63" />}
+      <div>
+        <StatusChip status="soon" />
+        <h2 id="aq-soon-title">Documentation coming</h2>
+      </div>
+    </div>
+    <p class="lead">{name} is still in development. Its documentation appears here once it is released.</p>
+    {
+      planned.length > 0 && (
+        <div class="planned">
+          <p class="label">What is planned</p>
+          <ul>
+            {planned.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+    <div class="actions">
+      <a class="primary" href={discord}>Get notified on Discord</a>
+      <a href="/waves/">How Waves works</a>
+      <a href="/#plugins">All plugins</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* A flat pixel frame: a 3 px border with notched corners, no shadow. */
+  .aq-soon {
+    --n: 3px;
+    margin: 28px 0 8px;
+    padding: var(--n);
+    background: var(--aq-ac);
+    clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  }
+  .inner {
+    padding: 24px 28px 28px;
+    background: var(--aq-note);
+    clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+  .head img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+  h2 {
+    margin: 8px 0 0;
+    font-family: var(--aq-df);
+    font-size: var(--aq-d2);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+    color: var(--aq-tx);
+  }
+  .lead {
+    margin: 16px 0 0;
+    max-width: 52ch;
+    font-size: 17px;
+    color: var(--aq-tx);
+  }
+  .label {
+    margin: 24px 0 8px;
+    font: 500 12px var(--aq-mf);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--aq-mu);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    padding: 4px 0 4px 24px;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0.85em;
+    width: 6px;
+    height: 6px;
+    background: var(--aq-ac);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 28px;
+  }
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--aq-ac);
+  }
+  .actions a.primary {
+    padding: 0 20px;
+    background: var(--aq-on);
+    color: var(--aq-ontx);
+    border: 2px solid var(--aq-ac);
+    border-radius: 4px;
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,188 @@
+---
+// The waterline: one pixel canvas (3 px cells) that closes the header and separates the landing hero from the water
+// below it. A two-layer stepped wave; on the landing bubbles rise from below and pop at the crest. It sits on the lower
+// edge of its positioned parent, `base` rows above that edge. Static under prefers-reduced-motion, stopped off screen
+// and on a hidden tab, ~10 frames per second otherwise.
+interface Props {
+  /** Fill of the cells above the crest (the header colour), or none when the page behind shows through. */
+  above?: string;
+  /** Fill of the cells below the crest (the water), or none when the page behind shows through. */
+  below?: string;
+  animated?: boolean;
+  bubbles?: boolean;
+  rows?: number;
+  base?: number;
+}
+
+const { above = '', below = '', animated = false, bubbles = false, rows = 9, base = 4 } = Astro.props;
+---
+
+<div class="aq-wl" style={`--wl-rows:${rows};--wl-base:${base}`} aria-hidden="true">
+  <canvas data-aq-waterline data-above={above} data-below={below} data-animated={animated} data-bubbles={bubbles} data-rows={rows} data-base={base}></canvas>
+</div>
+
+<script>
+  const CELL = 3;
+  const FRAME_MS = 100;
+  const MAX_BUBBLES = 9;
+  const CREST = '#7fdffe';
+  const SHADE = '#3f9cc7';
+  const FOAM = '#d9f6ff';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  interface Bubble { x: number; y: number; v: number; big: boolean; sway: number; pop: number }
+
+  class Waterline {
+    private ctx: CanvasRenderingContext2D;
+    private cols = 0;
+    private t = 0;
+    private bubbles: Bubble[] = [];
+    private onScreen = false;
+    private timer = 0;
+    private rows: number;
+    private base: number;
+    private above: string;
+    private below: string;
+    private animated: boolean;
+    private withBubbles: boolean;
+
+    constructor(private canvas: HTMLCanvasElement) {
+      const d = canvas.dataset;
+      this.ctx = canvas.getContext('2d')!;
+      this.rows = Number(d.rows);
+      this.base = Number(d.base);
+      this.above = d.above ?? '';
+      this.below = d.below ?? '';
+      this.animated = d.animated === 'true';
+      this.withBubbles = d.bubbles === 'true' && this.below !== '';
+      canvas.height = this.rows;
+      new ResizeObserver(() => this.resize()).observe(canvas);
+      if (this.animated) {
+        new IntersectionObserver((entries) => {
+          this.onScreen = entries.at(-1)?.isIntersecting ?? false;
+          this.update();
+        }).observe(canvas);
+        document.addEventListener('visibilitychange', () => this.update());
+      }
+      reduced.addEventListener('change', () => {
+        this.update();
+        this.draw();
+      });
+    }
+
+    private get moving() {
+      return this.animated && this.onScreen && !document.hidden && !reduced.matches;
+    }
+
+    private update() {
+      if (this.moving && !this.timer) this.timer = window.setInterval(() => this.step(), FRAME_MS);
+      if (!this.moving && this.timer) {
+        clearInterval(this.timer);
+        this.timer = 0;
+      }
+    }
+
+    private resize() {
+      this.cols = Math.max(1, Math.ceil(this.canvas.clientWidth / CELL));
+      this.canvas.width = this.cols;
+      this.draw();
+    }
+
+    private crest(x: number, phase: number) {
+      return this.base + Math.round(1.6 * Math.sin(x * 0.22 - phase) + 0.9 * Math.sin(x * 0.51 - phase * 1.7));
+    }
+
+    private step() {
+      this.t += 0.1;
+      if (this.withBubbles) {
+        if (this.bubbles.length < MAX_BUBBLES && Math.random() < 0.18) {
+          this.bubbles.push({ x: Math.floor(Math.random() * this.cols), y: this.rows - 1, v: 0.25 + Math.random() * 0.35, big: Math.random() < 0.4, sway: Math.random() * 6, pop: 0 });
+        }
+        this.bubbles = this.bubbles.filter((b) => {
+          b.y -= b.v;
+          b.x += Math.round(Math.sin(b.y * 0.4 + b.sway) * 0.4);
+          if (b.y <= this.crest(b.x, this.t * 0.9) + 2) {
+            b.pop++;
+            return b.pop < 3;
+          }
+          return true;
+        });
+      }
+      this.draw();
+    }
+
+    private cell(x: number, y: number, w: number, h: number, color: string) {
+      this.ctx.fillStyle = color;
+      this.ctx.fillRect(x, y, w, h);
+    }
+
+    private draw() {
+      const { cols, rows } = this;
+      if (!cols) return;
+      this.ctx.clearRect(0, 0, cols, rows);
+      const phase = this.animated && !reduced.matches ? this.t * 0.9 : 0.6;
+      for (let x = 0; x < cols; x++) {
+        const y = this.crest(x, phase);
+        if (this.above) this.cell(x, 0, 1, y - 1, this.above);
+        this.cell(x, y - 1, 1, 2, CREST);
+        this.cell(x, y + 1, 1, 1, SHADE);
+        if (this.below) this.cell(x, y + 2, 1, Math.max(0, rows - y - 2), this.below);
+        if (this.above && (x * 7 + Math.floor(phase * 2)) % 11 === 0) this.cell(x, y - 2, 1, 1, FOAM);
+      }
+      if (this.withBubbles) this.drawBubbles(phase);
+      this.canvas.dataset.ready = '';
+    }
+
+    private drawBubbles(phase: number) {
+      const still = !this.animated || reduced.matches;
+      const list: Bubble[] = still
+        ? [0.08, 0.23, 0.41, 0.58, 0.72, 0.9].map((f, i) => ({ x: Math.floor(this.cols * f), y: this.base + 5 + ((i * 3) % 7), v: 0, big: i % 2 === 0, sway: 0, pop: 0 }))
+        : this.bubbles;
+      for (const b of list) {
+        const x = Math.min(b.x, this.cols - 2);
+        const y = Math.round(b.y);
+        if (b.pop > 0) {
+          const top = this.crest(x, phase);
+          this.cell(x - 1, top - 2, 1, 1, FOAM);
+          this.cell(x + 2, top - 2, 1, 1, FOAM);
+          this.cell(x, top - 3, 2, 1, '#ffffff');
+        } else if (b.big) {
+          this.cell(x, y, 2, 2, '#4a86d9');
+          this.cell(x, y, 1, 1, '#b9e6ff');
+        } else {
+          this.cell(x, y, 1, 1, '#7fb8e8');
+        }
+      }
+    }
+  }
+
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-aq-waterline]').forEach((canvas) => new Waterline(canvas));
+</script>
+
+<style is:global>
+  .aq-wl {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% - var(--wl-base) * 3px);
+    height: calc(var(--wl-rows) * 3px);
+    pointer-events: none;
+  }
+  /* Without script the line stays the flat 3 px it was. */
+  .aq-wl::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--wl-base) * 3px - 3px);
+    height: 3px;
+    background: var(--aq-wl);
+  }
+  .aq-wl:has(canvas[data-ready])::before {
+    display: none;
+  }
+  .aq-wl canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+</style>

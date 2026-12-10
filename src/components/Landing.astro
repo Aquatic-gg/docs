@@ -2,8 +2,16 @@
 import Search from '@astrojs/starlight/components/Search.astro';
 import { categories } from '../data/plugins.mjs';
 import { discord, githubDocs } from '../data/links.mjs';
+import { statusOrder, statusInfo } from '../data/status.mjs';
+import { pluginStatuses } from '../data/pluginStatus';
+import HeroVisual from './HeroVisual.astro';
+import StatusChip from './StatusChip.astro';
+import Waterline from './Waterline.astro';
 
-// The plugin list lives in src/data/plugins.mjs; the header switcher is built from the same list.
+// The plugin list lives in src/data/plugins.mjs; the header switcher is built from the same list. The status of each
+// plugin comes from the frontmatter of its index page.
+const statuses = await pluginStatuses();
+const badges = ['Spigot', 'Paper', 'Minecraft 26.1+', 'Java 25'];
 ---
 
 <div class="aq-landing not-content">
@@ -11,17 +19,23 @@ import { discord, githubDocs } from '../data/links.mjs';
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="tag blue">docs.aquatic.gg</p>
-        <h1 id="_top">Start at the surface.<br />Go as deep as you need.</h1>
+        <h1 id="_top">Minecraft plugins<br />from scratch.</h1>
         <p class="lead">
-          Config guides for server owners sit on top. The Waves API for plugin developers sits at the bottom. Every
-          Aquatic plugin lives in between.
+          One framework and the plugins on top of it: crates, holograms, menus, weather, cinematics and more. Every
+          option is a documented YAML key, and developers extend it through the Waves API.
         </p>
+        <ul class="badges" aria-label="Supported platforms">
+          {badges.map((badge) => <li>{badge}</li>)}
+        </ul>
+        <div class="cta">
+          <a href="/getting-started/installation/" class="btn primary-btn">Installation guide</a>
+          <a href="#plugins" class="btn outline-btn">Browse plugins</a>
+        </div>
         <div class="search"><Search /></div>
       </div>
-      <div class="hero-icon">
-        <img src="/waves.svg" alt="" width="240" height="210" />
-      </div>
+      <div class="hero-visual"><HeroVisual /></div>
     </div>
+    <Waterline below="#12467a" animated bubbles rows={16} base={4} />
   </section>
 
   <nav class="depths" aria-label="Depth">
@@ -87,6 +101,16 @@ import { discord, githubDocs } from '../data/links.mjs';
     <div class="wrap">
       <p class="tag">20 m / the plugins</p>
       <h2>One framework, and everything built on it</h2>
+      <dl class="legend">
+        {
+          statusOrder.map((status) => (
+            <div>
+              <dt><StatusChip status={status} /></dt>
+              <dd>{statusInfo[status].text}</dd>
+            </div>
+          ))
+        }
+      </dl>
       <a href="/waves/" class="waves-card">
         <img src="/waves.svg" alt="" width="96" height="84" />
         <div class="waves-text">
@@ -108,7 +132,7 @@ import { discord, githubDocs } from '../data/links.mjs';
                   <img class="row-icon" src={plugin.icon} alt="" width="24" height="21" />
                   <b class="hf">{plugin.name}</b>
                   <span>{plugin.blurb}</span>
-                  <i class="chip">{plugin.chip}</i>
+                  <StatusChip status={statuses.get(plugin.slug) ?? 'soon'} />
                 </a>
               ))}
             </div>
@@ -177,6 +201,10 @@ import { discord, githubDocs } from '../data/links.mjs';
   /* Landing: full-bleed flat bands inside the splash page */
   .aq-landing {
     --wl: #7fdffe;
+    /* The bands are always dark, so the status chips keep the dark theme's colours in both themes. */
+    --aq-st-available: #b9f5c9;
+    --aq-st-beta: #ffc98a;
+    --aq-st-soon: #7fdffe;
     margin-inline: calc(50% - 50vw);
     font-family: var(--aq-bf);
     line-height: 1.6;
@@ -272,33 +300,91 @@ import { discord, githubDocs } from '../data/links.mjs';
 
   /* Hero: always the light band, closed by the depth strip */
   .aq-landing .hero {
+    position: relative;
     background: #eaf6fd;
     color: #0b2238;
   }
   .aq-landing .hero-grid {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 24px 48px;
+    display: grid;
+    gap: 32px 48px;
     padding-top: 40px;
+    padding-bottom: 72px;
   }
-  .aq-landing .hero-copy {
-    flex: 999 1 520px;
+  .aq-landing .hero-copy,
+  .aq-landing .hero-visual {
     min-width: 0;
-    padding-bottom: 56px;
   }
+  /* Side by side from 64rem, where the 45 px title and the picture still fit; stacked before that. */
+  @media (min-width: 64rem) {
+    .aq-landing .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      align-items: center;
+    }
+  }
+  @media (min-width: 80rem) {
+    .aq-landing .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 400px;
+    }
+  }
+  /* The title steps in whole multiples of Monocraft's 9 px grid: 27, 36, 45, 54. */
   .aq-landing .hero h1 {
     margin: 12px 0 18px;
-    font-size: var(--aq-d1);
-    line-height: 1.25;
+    font-size: 27px;
+    line-height: 1.3;
     color: #0b2238;
   }
+  @media (min-width: 40rem) {
+    .aq-landing .hero h1 {
+      font-size: 36px;
+    }
+  }
+  @media (min-width: 64rem) {
+    .aq-landing .hero h1 {
+      font-size: 45px;
+    }
+  }
+  @media (min-width: 80rem) {
+    .aq-landing .hero h1 {
+      font-size: 54px;
+    }
+  }
   .aq-landing .hero .lead {
-    margin: 0 0 28px;
+    margin: 0 0 20px;
     max-width: 560px;
     font-size: 19px;
     line-height: 1.55;
     color: #33506b;
+  }
+  .aq-landing .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+  }
+  .aq-landing .badges li {
+    margin: 0;
+    padding: 2px 10px;
+    border: 2px solid #0b2238;
+    background: #fff;
+    font: 600 13px/1.5 var(--aq-mf);
+    color: #0b2238;
+  }
+  .aq-landing .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .aq-landing .primary-btn {
+    background: #0b2238;
+    color: #fff;
+    border: 2px solid #0b2238;
+  }
+  .aq-landing .outline-btn {
+    border: 2px solid #0b2238;
+    color: #0b2238;
   }
   .aq-landing .search {
     max-width: 560px;
@@ -336,19 +422,6 @@ import { discord, githubDocs } from '../data/links.mjs';
     color: #33506b;
     background: transparent;
   }
-  .aq-landing .hero-icon {
-    flex: 1 1 240px;
-    display: flex;
-    justify-content: center;
-    position: relative;
-    z-index: 1;
-    margin-bottom: -63px;
-  }
-  .aq-landing .hero-icon img {
-    flex: none;
-    image-rendering: pixelated;
-    filter: drop-shadow(0 0 1px rgba(16, 48, 63, 0.45));
-  }
   .aq-landing .hero :focus-visible {
     outline-color: #1d4fc4;
   }
@@ -359,9 +432,11 @@ import { discord, githubDocs } from '../data/links.mjs';
   /* Depth strip */
   .aq-landing .depths {
     background: #12467a;
-    border-top: 3px solid var(--wl);
   }
+  /* Above the waterline canvas, which reaches down from the hero into this strip. */
   .aq-landing .depths-row {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
   }
@@ -587,15 +662,32 @@ import { discord, githubDocs } from '../data/links.mjs';
     font-size: 14px;
     line-height: 1.4;
   }
-  .aq-landing .chip {
-    flex: none;
-    border: 1px solid #47698c;
-    border-radius: 4px;
-    padding: 1px 7px;
-    font-family: var(--aq-mf);
-    font-size: 12px;
-    font-style: normal;
+  .aq-landing .aq-chip[data-status] {
+    border-color: #47698c;
     color: #d6e4f0;
+  }
+  .aq-landing .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    margin: 0 0 32px;
+  }
+  .aq-landing .legend div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    flex: 1 1 260px;
+  }
+  .aq-landing .legend dt,
+  .aq-landing .legend dd {
+    margin: 0;
+  }
+  .aq-landing .legend dd {
+    flex: 1 1 160px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #b5c7d9;
   }
 
   /* Deep band and footer */
@@ -644,20 +736,9 @@ import { discord, githubDocs } from '../data/links.mjs';
     .aq-landing .depths a {
       padding-right: 0;
     }
-    .aq-landing .hero-icon {
-      margin-bottom: 0;
-      justify-content: flex-start;
-      order: -1;
-    }
-    .aq-landing .hero-icon img {
-      width: 96px;
-      height: 84px;
-    }
     .aq-landing .hero-grid {
       padding-top: 24px;
-    }
-    .aq-landing .hero-copy {
-      padding-bottom: 40px;
+      padding-bottom: 56px;
     }
   }
 </style>

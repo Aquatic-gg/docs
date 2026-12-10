@@ -42,8 +42,8 @@ Two levels: the header holds a plugin switcher (one wide panel: a rail of guides
 
 ## Add a plugin section
 
-1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title` and `description` in the frontmatter. An index of a plugin that is not released yet also sets `status: planned` or `status: soon` (`available` once it has pages): the page then shows a status box with a Discord link and carries `noindex` and stays out of the sitemap (`src/data/noindex.mjs`) until the status is `available` or removed.
-2. Add one entry (`name`, `slug` = the folder name, `blurb`, `chip`, `icon` = `/icons/<slug>.svg` (see "Plugin icons") and an optional `tagline`, a shorter line for the switcher) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
+1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title`, a `description` and a `status` in the frontmatter (see "Plugin status").
+2. Add one entry (`name`, `slug` = the folder name, `blurb`, `icon` = `/icons/<slug>.svg` (see "Plugin icons") and an optional `tagline`, a shorter line for the switcher) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
 3. Add more pages in the same folder; they appear in the sidebar automatically. For plugins with a legacy folder (see `legacyDirs` in `astro.config.mjs`) new pages show before the collapsed Legacy group.
 4. Draw its icon (next section), run `npm run build` and fix any broken link before opening a pull request.
 
@@ -56,6 +56,20 @@ Every plugin has a pixel icon, shown in the switcher, the landing grid and above
 3. Shade with the palette ramps (4 to 7 tones, light to dark: `a`-`z` blue, `f`-`i` gold, `j`-`m` wood, `n`-`q` silver, `r`-`u` red, `v`-`y` green, `A`-`D` purple, `E`-`H` skin, `I`-`L` teal, `M`-`P` orange, `Q`-`T` cream, `U`-`X` pink). One light direction for all icons: **top left**, so highlights sit top left and the dark tones bottom right. Use a few colours, no anti-aliasing and no single-pixel noise, and give the silhouette a shape that reads at 24 x 21.
 4. `npm run icons` writes `public/icons/<slug>.svg` and the review page `public/icons/review.html` (every icon at 16 px, 1x, 32 px, 2x and 4x on the dark and the light background; not linked from the site, `noindex`). Judge the icon there on both backgrounds.
 5. Show the icons only at whole multiples of 24 x 21 with `image-rendering: pixelated`. `npm run build` fails when the committed SVGs are out of date with the `.txt` sources.
+
+## Plugin status
+
+Every plugin index page states its stage in the frontmatter, and the build fails when it is missing. The one status shows as a chip in the header switcher, the landing grid and the plugin page.
+
+| `status` | Meaning | The plugin page |
+| --- | --- | --- |
+| `available` | Released; the pages document the current version. | A chip and a one-line note above the content. |
+| `beta` | Usable, but options and behaviour may still change. | A note with a link to report problems on Discord. |
+| `soon` | In development, no documentation yet. | The "Documentation coming" panel, which lists the `planned` frontmatter bullets (`planned: ["..."]`), links Discord for news and has no other content. The page carries `noindex` and stays out of the sitemap (`src/data/noindex.mjs`). |
+
+The vocabulary and its texts live in `src/data/status.mjs`. Change the `status` when the plugin ships; moving from `soon` to `beta` or `available` also means adding its pages.
+
+The landing hero's picture is a still of six plugin icons. To play the crate-opening video there instead, set `heroVideo` in `src/data/hero.mjs`.
 
 ## Legacy pages and redirects
 

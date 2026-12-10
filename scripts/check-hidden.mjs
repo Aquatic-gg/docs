@@ -1,7 +1,8 @@
 // Fails the build when the repository or the built site (dist/) names a plugin that is not public yet.
 // The repository is public, so the deny-list holds SHA-256 hashes of lowercase names, never the names: a word is
-// hashed before it is compared. A name is found inside longer words too. Words are runs of letters and digits, and two words separated by one space, hyphen
-// or underscore are joined too, so "Foo Bar", "foo-bar" and "FooBar" all hash like "foobar".
+// hashed before it is compared. A name is found inside longer words too. Words are runs of letters and digits, and
+// two words separated by one space, hyphen or underscore are joined too, so "Foo Bar", "foo-bar" and "FooBar" all
+// hash like "foobar".
 // Add a name:  node scripts/check-hidden.mjs --hash <name>   and paste the printed line into HIDDEN.
 // This is a safety net, not a secret: a short word list can be guessed from its hashes. It keeps names out of
 // grep, of the search index and of a careless commit; git history still holds what was committed before.
@@ -12,10 +13,14 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const sha = (word) => crypto.createHash('sha256').update(word).digest('hex');
+// A name is looked up as a substring of a word, so only names of this length can be matched.
+const MIN_NAME = 5;
+const MAX_NAME = 16;
 
 if (process.argv[2] === '--hash') {
   const word = (process.argv[3] ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (!word) throw new Error('usage: node scripts/check-hidden.mjs --hash <name>');
+  if (word.length < MIN_NAME || word.length > MAX_NAME) throw new Error(`a name must be ${MIN_NAME}-${MAX_NAME} characters, got ${word.length}`);
   console.log(`  '${sha(word)}',`);
   process.exit(0);
 }
@@ -52,7 +57,7 @@ function holdsName(word) {
   let found = memo.get(word);
   if (found === undefined) {
     found = false;
-    for (let length = 5; length <= 16 && !found; length++) {
+    for (let length = MIN_NAME; length <= MAX_NAME && !found; length++) {
       for (let start = 0; start + length <= word.length && !found; start++) found = HIDDEN.has(sha(word.slice(start, start + length)));
     }
     memo.set(word, found);

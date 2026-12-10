@@ -484,14 +484,15 @@ header.header kbd {
     scrollbar-width: thin;
     scrollbar-color: var(--aq-sb-thumb) transparent;
   }
-  .right-sidebar {
-    scrollbar-width: thin;
-  }
 }
-/* Code blocks stay dark in both themes: their thumb does not follow the light token */
-.expressive-code {
-  --aq-sb-thumb: #5a7d9f;
-  --aq-sb-hover: #7fdffe;
+/* Expressive Code pads its own thumb with a 4 px transparent border, which leaves nothing inside an 8 px bar.
+   Its colours come from styleOverrides in astro.config.mjs (code blocks stay dark in both themes). */
+@supports selector(::-webkit-scrollbar) {
+  .expressive-code pre::-webkit-scrollbar-thumb {
+    border: 0;
+    border-radius: 4px;
+    background-clip: border-box;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

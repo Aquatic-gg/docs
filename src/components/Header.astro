@@ -79,4 +79,15 @@ const isLanding = Astro.url.pathname === '/';
       display: none;
     }
   }
+  /* Logo, 144 px wordmark, Plugins and GitHub need about 365 px: below 24rem only the logo stays visible and the
+     name stays for screen readers. */
+  @media (max-width: 24rem) {
+    .aq-landing-header .site-title span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
 </style>

@@ -214,10 +214,7 @@ header.header :focus-visible {
   outline-color: var(--aq-hd-wl);
 }
 .expressive-code :focus-visible {
-  outline-color: #7fdffe;
-}
-:root[data-theme='light'] .expressive-code :focus-visible {
-  outline-color: #1d4fc4;
+  outline-color: var(--aq-ac);
 }
 header.header site-search button[data-open-modal],
 header.header starlight-theme-select select {
@@ -467,6 +464,7 @@ header.header kbd {
   }
 }
 .sl-markdown-content :is(th, td) {
+  overflow-wrap: anywhere;
   padding: 10px 14px;
   border: 0;
   border-top: 1px solid var(--aq-ln);
@@ -489,14 +487,10 @@ header.header kbd {
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
   color: var(--aq-mu);
 }
 .sl-markdown-content tr:nth-child(even) {
   background: transparent;
-}
-.sl-markdown-content td code {
-  overflow-wrap: anywhere;
 }
 
 /* Asides: four variants, each with its own colour and a pixel icon of its own shape (circle, bulb, triangle,
@@ -549,6 +543,12 @@ header.header kbd {
   -webkit-mask: var(--aq-as-icon) center / contain no-repeat;
   mask: var(--aq-as-icon) center / contain no-repeat;
   image-rendering: pixelated;
+}
+
+@media (forced-colors: active) {
+  .starlight-aside__title::before {
+    background: CanvasText;
+  }
 }
 
 /* Previous / next */
@@ -672,7 +672,7 @@ header.header kbd {
   }
 }
 /* Expressive Code pads its own thumb with a 4 px transparent border, which leaves nothing inside an 8 px bar.
-   Its colours come from styleOverrides in astro.config.mjs (code blocks stay dark in both themes). */
+   Its colours come from styleOverrides in astro.config.mjs (code blocks follow the page theme). */
 @supports selector(::-webkit-scrollbar) {
   .expressive-code pre::-webkit-scrollbar-thumb {
     border: 0;
@@ -725,7 +725,7 @@ header.header kbd {
     display: none !important;
   }
   .main-frame {
-    padding-inline: 0 !important;
+    padding: 0 !important;
   }
   .main-pane {
     width: 100% !important;

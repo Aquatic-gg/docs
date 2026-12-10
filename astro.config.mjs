@@ -94,6 +94,8 @@ export default defineConfig({
       favicon: '/favicon.svg',
       head,
       customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
+      // Paper is light: print always in the light theme, then put the reader's theme back.
+      head: [{ tag: 'script', content: "let t;addEventListener('beforeprint',()=>{t=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light'});addEventListener('afterprint',()=>{if(t)document.documentElement.dataset.theme=t})" }],
       components: {
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',

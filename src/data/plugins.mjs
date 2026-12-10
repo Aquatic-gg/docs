@@ -6,7 +6,8 @@
 //   tagline optional shorter line for the switcher panel; falls back to the blurb
 //   chip   'legacy' (documents the released plugin) or 'soon' (the recode is not released)
 //   icon   path of the pixel icon in public/icons/ (24 x 21, generated from scripts/icons/<slug>.txt; see README, "Plugin icons");
-//          shown in the switcher, the landing grid and the plugin page title; without one the switcher slot shows a neutral placeholder
+//          required for a plugin (npm run icons fails otherwise); shown in the switcher, the landing grid and the plugin page title.
+//          Guides may carry one; without it the switcher slot shows a neutral placeholder
 export const categories = [
   {
     title: 'Economy and rewards',

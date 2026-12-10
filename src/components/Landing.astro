@@ -11,7 +11,6 @@ import Waterline from './Waterline.astro';
 // The plugin list lives in src/data/plugins.mjs; the header switcher is built from the same list. The status of each
 // plugin comes from the frontmatter of its index page.
 const statuses = await pluginStatuses();
-const badges = ['Spigot', 'Paper', 'Minecraft 26.1+', 'Java 25'];
 // The hero colour is the one source for the band and for the waterline cells above the crest, so no dark strip shows
 // through where the wave dips below the hero's lower edge.
 const heroBg = '#eaf6fd';
@@ -27,9 +26,6 @@ const heroBg = '#eaf6fd';
           One framework and the plugins on top of it: crates, currencies, holograms, menus and NPCs. Every
           option is a documented YAML key, and developers extend it through the Waves API.
         </p>
-        <ul class="badges" aria-label="Supported platforms">
-          {badges.map((badge) => <li>{badge}</li>)}
-        </ul>
         <div class="cta">
           <a href="/getting-started/installation/" class="btn primary-btn">Installation guide</a>
           <a href="#plugins" class="btn outline-btn">Browse plugins</a>
@@ -352,27 +348,11 @@ const heroBg = '#eaf6fd';
     }
   }
   .aq-landing .hero .lead {
-    margin: 0 0 20px;
+    margin: 0 0 28px;
     max-width: 560px;
     font-size: 19px;
     line-height: 1.55;
     color: #33506b;
-  }
-  .aq-landing .badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 24px;
-    padding: 0;
-    list-style: none;
-  }
-  .aq-landing .badges li {
-    margin: 0;
-    padding: 2px 10px;
-    border: 2px solid #0b2238;
-    background: #fff;
-    font: 600 13px/1.5 var(--aq-mf);
-    color: #0b2238;
   }
   .aq-landing .cta {
     display: flex;

@@ -1,7 +1,119 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { categories } from '../data/plugins.mjs';
+import { discord } from '../data/links.mjs';
+
+const frontmatter = {
+  title: 'Page not found',
+  description: 'This page does not exist in the Aquatic documentation.',
+  template: 'splash' as const,
+  head: [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }],
+};
 ---
 
-<StarlightPage frontmatter={{ title: 'Page not found', description: 'This page does not exist in the Aquatic documentation.', template: 'splash', head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }] }}>
-  <p>The page you are looking for does not exist. Go back to the <a href="/">start page</a> or use the search.</p>
+<StarlightPage frontmatter={frontmatter}>
+  <div class="lost">
+    <p>It may have moved. Search the docs, pick a plugin below, or ask on Discord.</p>
+    <p class="actions">
+      <button type="button" class="primary" data-open-search>Search the docs</button>
+      <a class="secondary" href="/">Start page</a>
+      <a class="secondary" href={discord}>Ask on Discord</a>
+    </p>
+
+    <h2 id="plugins">Plugins</h2>
+    <div class="columns">
+      {
+        categories.map((category) => (
+          <section aria-labelledby={`cat-${category.title.toLowerCase().replace(/\W+/g, '-')}`}>
+            <h3 id={`cat-${category.title.toLowerCase().replace(/\W+/g, '-')}`}>{category.title}</h3>
+            <ul>
+              {category.plugins.map((plugin) => (
+                <li>
+                  <a href={`/plugins/${plugin.slug}/`}>
+                    <img src={plugin.icon} alt="" width="24" height="21" />
+                    <span>{plugin.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
 </StarlightPage>
+
+<script>
+  // The search lives in the header; the button opens its dialog instead of repeating a second search field.
+  // Deferred a tick: Starlight closes the dialog on any click outside it, which includes this one while it bubbles.
+  document.querySelector('[data-open-search]')?.addEventListener('click', () => {
+    setTimeout(() => document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click());
+  });
+</script>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-block: 20px 32px;
+  }
+  .primary,
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--aq-ln);
+    border-radius: 8px;
+    font: 600 15px var(--aq-hf);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .primary {
+    border-color: var(--aq-on);
+    background: var(--aq-on);
+    color: var(--aq-ontx);
+  }
+  .secondary {
+    background: var(--aq-sf);
+    color: var(--aq-tx);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 8px 24px;
+  }
+  .columns > section {
+    margin-top: 0;
+  }
+  h3 {
+    margin: 16px 0 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--aq-ln);
+    font: 400 12px var(--aq-mf);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--aq-mu);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--aq-tx);
+    text-decoration: none;
+  }
+  li a:hover {
+    color: var(--aq-ac);
+  }
+  img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+</style>

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/build-icons.mjs --check && astro check && astro build && node scripts/check-redirects.mjs && node scripts/check-hidden.mjs",
+    "build": "node scripts/check-content.mjs && node scripts/build-icons.mjs --check && astro check && astro build && node scripts/check-redirects.mjs && node scripts/check-hidden.mjs && node scripts/check-links.mjs && node scripts/check-markup.mjs",
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "check:a11y": "node scripts/check-a11y.mjs",
     "icons": "node scripts/build-icons.mjs",
     "preview": "astro preview",
     "check": "astro check",
@@ -24,5 +26,8 @@
   },
   "engines": {
     "node": ">=22.22.0"
+  },
+  "devDependencies": {
+    "lighthouse": "13.8.0"
   }
 }

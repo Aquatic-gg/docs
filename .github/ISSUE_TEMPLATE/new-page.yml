@@ -1,0 +1,30 @@
+name: New page request
+description: Ask for a page or a section that the documentation does not have yet.
+labels: [content, enhancement]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: What the page should explain.
+    validations:
+      required: true
+  - type: dropdown
+    id: section
+    attributes:
+      label: Where it belongs
+      options:
+        - Getting started
+        - A plugin
+        - Waves framework
+        - Developer API
+        - Contributing
+    validations:
+      required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Who needs it and why
+      description: Server owner, developer or contributor, and what they are trying to do.
+    validations:
+      required: true

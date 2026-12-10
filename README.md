@@ -36,12 +36,12 @@ src/route-data.ts     narrows the sidebar to the current plugin
 
 ## Navigation
 
-Two levels: the header holds a plugin switcher (a panel grouped by category with a type-to-filter field; the same control sits at the top of the mobile menu), and the sidebar lists only the pages of the current plugin or guide. The sidebar is narrowed by a Starlight route middleware (`src/route-data.ts`), so the Starlight sidebar component itself is not copied.
+Two levels: the header holds a plugin switcher (one wide panel: a rail of guides on the left, one column per plugin category next to it, a type-to-filter field on top; the same groups stacked in one column sit at the top of the mobile menu), and the sidebar lists only the pages of the current plugin or guide. The sidebar is narrowed by a Starlight route middleware (`src/route-data.ts`), so the Starlight sidebar component itself is not copied.
 
 ## Add a plugin section
 
 1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title` and `description` in the frontmatter.
-2. Add one entry (`name`, `slug` = the folder name, `blurb`, `chip`, optional `icon`) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
+2. Add one entry (`name`, `slug` = the folder name, `blurb`, `chip`, optional `tagline` (a shorter line for the switcher) and `icon`) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
 3. Add more pages in the same folder; they appear in the sidebar automatically. For plugins with a legacy folder (see `legacyDirs` in `astro.config.mjs`) new pages show before the collapsed Legacy group.
 4. Run `npm run build` and fix any broken link before opening a pull request.
 

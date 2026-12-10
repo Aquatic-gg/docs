@@ -1,7 +1,8 @@
 ---
-// Level one of the navigation: pick a plugin (or a guide) from a panel grouped by category, filtered by typing.
-// Level two is the sidebar, which lists only the pages of the chosen one (src/route-data.ts).
-// Rendered twice: in the header on wide screens and at the top of the mobile menu; one script serves both.
+// Level one of the navigation: pick a plugin (or a guide) from one wide panel that shows every category at once,
+// filtered by typing. Level two is the sidebar, which lists only the pages of the chosen one (src/route-data.ts).
+// Rendered twice: in the header on wide screens (rail of guides + one column per category) and at the top of the
+// mobile menu (the same groups stacked in one column); one script serves both.
 import { currentEntry, switcherGroups } from '../data/plugins.mjs';
 
 interface Props {
@@ -11,6 +12,10 @@ interface Props {
 const { variant } = Astro.props;
 const current = currentEntry(Astro.locals.starlightRoute.id);
 const uid = `aq-sw-${variant}`;
+const sections = [
+  { key: 'rail', groups: switcherGroups.slice(0, 1), offset: 0, slot: false },
+  { key: 'cols', groups: switcherGroups.slice(1), offset: 1, slot: true },
+];
 ---
 
 {
@@ -37,29 +42,45 @@ const uid = `aq-sw-${variant}`;
           spellcheck="false"
           enterkeyhint="go"
         />
-        <div id={`${uid}-list`} class="list" role="listbox" aria-label="Plugins and guides">
-          {switcherGroups.map((group, g) => (
-            <div class="group" role="group" aria-labelledby={`${uid}-g${g}`}>
-              <div class="group-title" id={`${uid}-g${g}`}>{group.title}</div>
-              {group.items.map((item, i) => (
-                <a
-                  class="option"
-                  role="option"
-                  tabindex="-1"
-                  id={`${uid}-o${g}-${i}`}
-                  href={item.href}
-                  aria-selected="false"
-                  aria-current={item.key === current.key ? 'page' : undefined}
-                  data-search={`${item.name} ${item.blurb} ${group.title}`.toLowerCase()}
-                >
-                  {item.icon && <img class="icon" src={item.icon} alt="" width="20" height="20" />}
-                  <span class="text">
-                    <b translate="no">{item.name}</b>
-                    <span class="blurb">{item.blurb}</span>
-                  </span>
-                  {item.chip && <i class="chip">{item.chip}</i>}
-                </a>
-              ))}
+        <div id={`${uid}-list`} class="body" role="listbox" aria-label="Plugins and guides">
+          {sections.map((section) => (
+            <div class={section.key} role="presentation">
+              {section.groups.map((group, n) => {
+                const g = section.offset + n;
+                return (
+                  <div class="group" role="group" aria-labelledby={`${uid}-g${g}`}>
+                    <div class="group-head">
+                      <span class="group-title" id={`${uid}-g${g}`}>{group.title}</span>
+                      {section.slot && <span class="count" aria-hidden="true">{group.items.length}</span>}
+                    </div>
+                    {group.items.map((item, i) => (
+                      <a
+                        class="option"
+                        role="option"
+                        tabindex="-1"
+                        id={`${uid}-o${g}-${i}`}
+                        href={item.href}
+                        aria-selected="false"
+                        aria-current={item.key === current.key ? 'page' : undefined}
+                        data-search={`${item.name} ${item.tagline ?? item.blurb} ${group.title}`.toLowerCase()}
+                      >
+                        {section.slot && (
+                          <span class="slot" aria-hidden="true">
+                            {item.icon && <img class="icon" src={item.icon} alt="" width="32" height="32" />}
+                          </span>
+                        )}
+                        <span class="text">
+                          <span class="line">
+                            <b translate="no">{item.name}</b>
+                            {item.chip && <i class="chip">{item.chip}</i>}
+                          </span>
+                          <span class="tagline">{item.tagline ?? item.blurb}</span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           ))}
         </div>
@@ -80,6 +101,7 @@ const uid = `aq-sw-${variant}`;
       const groups = [...this.querySelectorAll<HTMLElement>('.group')];
       const empty = this.querySelector<HTMLElement>('.empty')!;
       const status = this.querySelector<HTMLElement>('[role=status]')!;
+      const wide = this.dataset.variant === 'header';
       let active: HTMLAnchorElement | null = null;
 
       const visible = () => options.filter((option) => !option.hidden);
@@ -104,7 +126,11 @@ const uid = `aq-sw-${variant}`;
           const text = option.dataset.search ?? '';
           option.hidden = !words.every((word) => text.includes(word));
         });
-        groups.forEach((group) => (group.hidden = !group.querySelector('.option:not([hidden])')));
+        groups.forEach((group) => {
+          const shown = group.querySelectorAll('.option:not([hidden])').length;
+          group.hidden = shown === 0;
+          group.querySelector('.count')?.replaceChildren(String(shown));
+        });
         const shown = visible();
         empty.hidden = shown.length > 0;
         status.textContent = shown.length === 0 ? 'No results' : shown.length + (shown.length === 1 ? ' result' : ' results');
@@ -114,10 +140,21 @@ const uid = `aq-sw-${variant}`;
       const place = () => {
         const rect = trigger.getBoundingClientRect();
         panel.style.top = `${Math.round(rect.bottom + 8)}px`;
-        if (this.dataset.variant === 'header') {
+        if (wide) {
           const width = panel.offsetWidth;
           panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
         }
+      };
+
+      // Left and right jump to the same row of the neighbouring group (a column in the wide panel).
+      const sideways = (step: number) => {
+        const shown = groups.filter((group) => !group.hidden);
+        const rowsOf = (group?: HTMLElement) => [...(group?.querySelectorAll<HTMLAnchorElement>('.option:not([hidden])') ?? [])];
+        const from = shown.findIndex((group) => active && group.contains(active));
+        const rows = rowsOf(shown[from + step]);
+        if (from < 0 || rows.length === 0) return false;
+        setActive(rows[Math.min(rowsOf(shown[from]).indexOf(active!), rows.length - 1)] ?? null);
+        return true;
       };
 
       panel.addEventListener('toggle', (event) => {
@@ -138,11 +175,15 @@ const uid = `aq-sw-${variant}`;
       input.addEventListener('keydown', (event) => {
         const shown = visible();
         const index = active ? shown.indexOf(active) : -1;
+        const atStart = input.selectionStart === 0 && input.selectionEnd === 0;
+        const atEnd = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
           if (shown.length === 0) return;
           const step = event.key === 'ArrowDown' ? 1 : -1;
           setActive(shown[(index + step + shown.length) % shown.length] ?? null);
+        } else if (wide && ((event.key === 'ArrowRight' && atEnd) || (event.key === 'ArrowLeft' && atStart))) {
+          if (sideways(event.key === 'ArrowRight' ? 1 : -1)) event.preventDefault();
         } else if (event.key === 'Home' && event.ctrlKey) {
           event.preventDefault();
           setActive(shown[0] ?? null);
@@ -161,7 +202,11 @@ const uid = `aq-sw-${variant}`;
           panel.showPopover();
         }
       });
-      options.forEach((option) => option.addEventListener('pointermove', () => active !== option && setActive(option)));
+      options.forEach((option) => {
+        option.addEventListener('pointermove', () => active !== option && setActive(option));
+        // A link to a page that is already open (the hash of the same page) must not leave the panel hanging.
+        option.addEventListener('click', () => panel.hidePopover());
+      });
       // Tab out of the panel closes it; the popover itself only closes on Escape and outside clicks.
       panel.addEventListener('focusout', (event) => {
         const to = (event as FocusEvent).relatedTarget as Node | null;
@@ -229,8 +274,8 @@ const uid = `aq-sw-${variant}`;
     position: fixed;
     inset: auto;
     margin: 0;
-    width: min(26rem, calc(100vw - 16px));
-    max-height: min(32rem, calc(100dvh - 6rem));
+    width: min(78rem, calc(100vw - 16px));
+    max-height: calc(100dvh - 6rem);
     padding: 0;
     flex-direction: column;
     overflow: hidden;
@@ -273,22 +318,76 @@ const uid = `aq-sw-${variant}`;
   .filter:focus-visible {
     outline-offset: -3px;
   }
-  .list {
+
+  /* The listbox: a rail of guides on the left, one column per category next to it. It scrolls only when the
+     viewport is too short for the whole list. */
+  .body {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: 8px;
+  }
+  aq-plugin-switcher[data-variant='header'] .body {
+    display: flex;
+    padding-bottom: 0;
+  }
+  aq-plugin-switcher[data-variant='header'] .rail {
+    flex: none;
+    width: 13rem;
+    padding-bottom: 8px;
+    border-inline-end: 1px solid var(--aq-ln);
+    background: var(--aq-side);
+  }
+  aq-plugin-switcher[data-variant='header'] .cols {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    align-content: start;
+    padding-bottom: 8px;
+  }
+  /* Narrower than the full panel: the rail lies across the top instead of beside the columns. */
+  @media (max-width: 62rem) {
+    aq-plugin-switcher[data-variant='header'] .body {
+      flex-direction: column;
+    }
+    aq-plugin-switcher[data-variant='header'] .rail {
+      width: auto;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--aq-ln);
+    }
+    aq-plugin-switcher[data-variant='header'] .rail .group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
+    aq-plugin-switcher[data-variant='header'] .rail .group-head {
+      grid-column: 1 / -1;
+    }
   }
   .group[hidden],
   .option[hidden],
   .empty[hidden] {
     display: none;
   }
-  .group-title {
-    padding: 14px 16px 6px;
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 16px;
+    padding: 14px 0 6px;
+    border-bottom: 1px solid var(--aq-ln);
     font: 400 12px var(--aq-mf);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--aq-mu);
+  }
+  .group-title {
+    min-width: 0;
+  }
+  .count {
+    flex: none;
   }
   .option {
     display: flex;
@@ -299,32 +398,83 @@ const uid = `aq-sw-${variant}`;
     color: var(--aq-tx);
     text-decoration: none;
   }
+  .group-head + .option {
+    margin-top: 4px;
+  }
+  .slot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    box-sizing: border-box;
+    border: 1px solid var(--aq-ln);
+    border-radius: 6px;
+    background: var(--aq-side);
+  }
+  /* Neutral placeholder until the plugin has a pixel icon. */
+  .slot:empty::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    box-sizing: border-box;
+    border: 2px solid var(--aq-ln);
+  }
+  .slot .icon {
+    width: 100%;
+    height: 100%;
+  }
   .option .text {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-width: 0;
   }
+  .option .line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
   .option b {
     font: 600 16px var(--aq-hf);
   }
-  .option .blurb {
+  .option .tagline {
+    overflow: hidden;
     font-size: 13px;
     color: var(--aq-mu);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .option .chip {
     flex: none;
-    padding: 1px 7px;
+    padding: 0 6px;
     border: 1px solid var(--aq-ln);
     border-radius: 4px;
-    font: normal 12px var(--aq-mf);
+    font: normal 11px var(--aq-mf);
     color: var(--aq-mu);
+  }
+  /* The rail is a plain list of links: the tagline stays for screen readers only. */
+  aq-plugin-switcher[data-variant='header'] .rail .tagline {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  aq-plugin-switcher[data-variant='header'] .rail .option {
+    min-height: 40px;
   }
   .option.active {
     background: var(--aq-on);
     color: var(--aq-ontx);
     outline: 2px solid var(--aq-ac);
     outline-offset: -2px;
+  }
+  .option.active .tagline,
+  .option.active .chip {
+    color: inherit;
   }
   .option[aria-current='page'] {
     box-shadow: inset 3px 0 0 var(--aq-ac);

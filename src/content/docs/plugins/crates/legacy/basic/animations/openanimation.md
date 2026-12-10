@@ -2,6 +2,9 @@
 title: "Open Animations"
 sidebar:
   order: 1
+tableOfContents:
+  minHeadingLevel: 2
+  maxHeadingLevel: 5
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

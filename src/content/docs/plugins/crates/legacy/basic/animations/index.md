@@ -8,7 +8,7 @@ In AquaticCrates there are 3 different types of general animations.
 Those are:
 - [Open Animations](#open-animations)
 - [Fail Animations](#fail-animations)
-- [Idle Animations](#open-animations)
+- [Idle Animations](#idle-animations)
 
 Using those animations you can completely modify overall crate behavior to your likings!
 

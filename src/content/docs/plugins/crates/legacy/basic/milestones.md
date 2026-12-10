@@ -1,6 +1,5 @@
 ---
 title: "Milestones"
-description: "Regular and repeatable milestones that give rewards once a player reaches an opening count, with config examples."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

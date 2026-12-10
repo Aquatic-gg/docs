@@ -12,8 +12,15 @@ const links = (entries: Entry[]): Link[] =>
 
 // The sidebar shows only the section the page belongs to; for the "Plugins" group that is one plugin.
 // The plugin switcher in the header (and the mobile menu) is the way to another plugin.
+// Legacy pages (folders `legacy` and `legacy-<name>`) are migrated as they were and are not being developed further.
+const isLegacy = (id: string) => /(^|\/)legacy(-[^/]+)?(\/|$)/.test(id);
+
 export const onRequest = defineRouteMiddleware(async (context) => {
   const route = context.locals.starlightRoute;
+  // The description is the search result and link preview text: a page without one fails the build.
+  if (!route.entry.data.description?.trim() && !isLegacy(route.id)) {
+    throw new Error(`${route.id}: the frontmatter has no description`);
+  }
   if (context.site && route.id !== '404') route.head.push(...(await structuredData(route, context.site, context.url.pathname)));
   const top = route.sidebar.find(hasCurrent);
   if (!top) return;

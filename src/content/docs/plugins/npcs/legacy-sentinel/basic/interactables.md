@@ -1,6 +1,5 @@
 ---
 title: "Interactables"
-description: "Global and per-player interactables in Sentinel, with a ModelEngine model example."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

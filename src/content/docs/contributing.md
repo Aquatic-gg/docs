@@ -16,7 +16,7 @@ The documentation lives in the [Aquatic-gg/Docs](https://github.com/Aquatic-gg/D
 
 - Describe what the released plugin does today. Do not document planned features.
 - Keep pages short and put each topic on its own page.
-- Give every page a `title` and a `description`.
+- Give every page a `title` and a one-sentence `description` (the build fails without one, except under `legacy` folders; it is the search result and link preview text).
 - Link to other pages with absolute paths such as `/waves/`.
 
 ## Add a plugin section

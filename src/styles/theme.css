@@ -13,6 +13,7 @@
   --sl-text-h3: 1.25rem;
   --sl-content-width: 46.25rem;
   --sl-sidebar-width: 16rem;
+  --aq-toc-width: 15rem;
   --sl-nav-height: 4rem;
   --sl-nav-pad-y: 0.625rem;
 
@@ -424,6 +425,73 @@ header.header kbd {
   align-items: center;
   min-height: 44px;
   color: var(--aq-ac);
+}
+
+/* Wide viewports (A2-Docs artboards): the content column sits left against the sidebar, and "On this page"
+   is pinned to the right edge instead of floating in the middle of the leftover space. */
+@media (min-width: 72rem) {
+  [data-has-sidebar][data-has-toc] .right-sidebar-container {
+    width: var(--aq-toc-width);
+  }
+  [data-has-sidebar][data-has-toc] .right-sidebar {
+    width: var(--aq-toc-width);
+    inset-inline-end: 0;
+  }
+  [data-has-sidebar][data-has-toc] .right-sidebar .sl-container {
+    width: auto;
+    max-width: none;
+  }
+  [data-has-sidebar][data-has-toc] .main-pane {
+    --sl-content-margin-inline: 0 auto;
+    --sl-content-pad-x: 3rem;
+    width: calc(100% - var(--aq-toc-width));
+  }
+}
+
+/* Scrollbars: thin deep-sea thumb on a transparent track, brightening on hover. The thumb stays at least 3:1
+   against every surface it can sit on (sidebar, page, code block). Starlight hides the TOC scrollbar; it stays. */
+:root {
+  --aq-sb-thumb: #5a7d9f;
+  --aq-sb-hover: #7fdffe;
+}
+:root[data-theme='light'] {
+  --aq-sb-thumb: #5d7791;
+  --aq-sb-hover: #1d4fc4;
+}
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--aq-sb-thumb);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--aq-sb-hover);
+  }
+  .right-sidebar {
+    scrollbar-width: auto;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--aq-sb-thumb) transparent;
+  }
+  .right-sidebar {
+    scrollbar-width: thin;
+  }
+}
+/* Code blocks stay dark in both themes: their thumb does not follow the light token */
+.expressive-code {
+  --aq-sb-thumb: #5a7d9f;
+  --aq-sb-hover: #7fdffe;
 }
 
 @media (prefers-reduced-motion: reduce) {

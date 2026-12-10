@@ -77,6 +77,8 @@ export default defineConfig({
         styleOverrides: {
           borderRadius: '8px',
           borderColor: '#27435f',
+          scrollbarThumbColor: '#5a7d9f',
+          scrollbarThumbHoverColor: '#7fdffe',
           codeFontFamily: "'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace",
           codeFontSize: '14px',
           codeLineHeight: '1.75',

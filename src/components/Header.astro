@@ -1,7 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/Header.astro';
 import SiteTitle from './SiteTitle.astro';
-import Waterline from './Waterline.astro';
 import { discord, githubDocs } from '../data/links.mjs';
 
 const isLanding = Astro.url.pathname === '/';
@@ -20,10 +19,7 @@ const isLanding = Astro.url.pathname === '/';
       </nav>
     </div>
   ) : (
-    <>
-      <Default {...Astro.props}><slot /></Default>
-      <Waterline above="var(--aq-hd-bg)" crest="var(--aq-hd-wl)" />
-    </>
+    <Default {...Astro.props}><slot /></Default>
   )
 }
 

@@ -188,11 +188,11 @@ h4,
 }
 
 
-/* Header: deep navy in dark and pale water in light, closed by the waterline (the pixel canvas of Waterline.astro; the
-   transparent border keeps its 3 px of height; the flat line without scripts is drawn by Waterline.astro) */
+/* Header: deep navy in dark and pale water in light, closed by the calm flat 3 px line in --aq-hd-wl; the animated
+   waterline lives on the landing hero only */
 header.header {
   background: var(--aq-hd-bg);
-  border-bottom: 3px solid transparent;
+  border-bottom: 3px solid var(--aq-hd-wl);
   color: var(--aq-hd-tx);
 }
 /* Dark only: the Starlight tokens inside the header keep their dark values, the light theme uses its own */

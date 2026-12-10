@@ -1,10 +1,10 @@
 ---
-// The waterline: one pixel canvas (3 px cells) that closes the header and separates the landing hero from the water
+// The waterline: one pixel canvas (3 px cells) that separates the landing hero from the water
 // below it. A two-layer stepped wave; on the landing bubbles rise from below and pop at the crest. It sits on the lower
 // edge of its positioned parent, `base` rows above that edge. Static under prefers-reduced-motion, stopped off screen
 // and on a hidden tab, ~10 frames per second otherwise.
 interface Props {
-  /** Fill of the cells above the crest (the header colour), or none when the page behind shows through. A `var(--token)` follows the theme. */
+  /** Fill of the cells above the crest (the hero colour), or none when the page behind shows through. A `var(--token)` follows the theme. */
   above?: string;
   /** Colour of the crest line; a `var(--token)` follows the theme. */
   crest?: string;
@@ -34,7 +34,7 @@ const { above = '', crest = '#7fdffe', below = '', foam = '#d9f6ff', animated = 
 
   interface Bubble { x: number; y: number; v: number; big: boolean; pop: number }
 
-  /** `var(--name)` reads the theme token, so the canvas follows the header colour. */
+  /** `var(--name)` reads the theme token, so a canvas can follow a theme colour. */
   function resolveColor(value: string): string {
     const name = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
     return name ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : value;

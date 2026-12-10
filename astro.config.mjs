@@ -3,6 +3,7 @@ import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const plugins = [
   'Crates',
@@ -21,7 +22,7 @@ const plugins = [
   'Gliders',
 ];
 
-const docsRoot = path.resolve('src/content/docs');
+const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
 const legacyDirs = {
   crates: ['legacy', 'Legacy'],
   dialogues: ['legacy', 'Legacy'],
@@ -34,8 +35,8 @@ const titleCase = (name) => name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => 
 const pageOrder = (file) => Number(/^sidebar:\s*\r?\n\s+order:\s*(\d+)/m.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? Infinity);
 
 // Migrated legacy pages: index first, then pages by sidebar.order and name, then sub-folders as labelled groups.
-function legacyItems(dir, slugPrefix) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
+function legacyItems(dir, slugPrefix, skipDir = null) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.name !== skipDir);
   const pages = entries
     .filter((e) => e.isFile() && e.name.endsWith('.md'))
     .map((e) => e.name.slice(0, -3))
@@ -59,11 +60,14 @@ function pluginGroup(name) {
   const legacy = legacyDirs[key];
   if (!legacy) return { label: name, items: [{ autogenerate: { directory: 'plugins/' + key } }] };
   const [folder, label] = legacy;
+  const pluginDir = path.join(docsRoot, 'plugins', key);
+  const legacyDir = path.join(pluginDir, folder);
+  if (!fs.existsSync(legacyDir)) return { label: name, items: [{ autogenerate: { directory: 'plugins/' + key } }] };
   return {
     label: name,
     items: [
-      { slug: 'plugins/' + key },
-      { label, collapsed: true, items: legacyItems(path.join(docsRoot, 'plugins', key, folder), 'plugins/' + key + '/' + folder) },
+      ...legacyItems(pluginDir, 'plugins/' + key, folder),
+      { label, collapsed: true, items: legacyItems(legacyDir, 'plugins/' + key + '/' + folder) },
     ],
   };
 }

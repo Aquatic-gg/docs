@@ -36,7 +36,7 @@ astro.config.mjs      title, sidebar, plugins
 
 1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title` and `description` in the frontmatter.
 2. Add the plugin name to the `plugins` list at the top of `astro.config.mjs`. The sidebar entry is generated from the folder.
-3. Add more pages in the same folder; they appear in the sidebar automatically.
+3. Add more pages in the same folder; they appear in the sidebar automatically. For plugins with a legacy folder (see `legacyDirs` in `astro.config.mjs`) new pages show before the collapsed Legacy group.
 4. Run `npm run build` and fix any broken link before opening a pull request.
 
 ## Legacy pages and redirects

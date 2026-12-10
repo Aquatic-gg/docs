@@ -42,7 +42,7 @@ const isLanding = Astro.url.pathname === '/';
   }
   .aq-landing-header .site-title {
     color: #0b2238;
-    font-size: 20px;
+    font-size: var(--aq-d3);
     filter: drop-shadow(0 0 1px rgba(16, 48, 63, 0.45));
   }
   .aq-landing-header .links {
@@ -70,7 +70,6 @@ const isLanding = Astro.url.pathname === '/';
       gap: 8px;
     }
     .aq-landing-header .site-title {
-      font-size: 17px;
       gap: 8px;
     }
     .aq-landing-header .links {
@@ -78,6 +77,17 @@ const isLanding = Astro.url.pathname === '/';
     }
     .aq-landing-header .links .hide-narrow {
       display: none;
+    }
+  }
+  /* Logo, 144 px wordmark, Plugins and GitHub need about 365 px: below 24rem only the logo stays visible and the
+     name stays for screen readers. */
+  @media (max-width: 24rem) {
+    .aq-landing-header .site-title span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 </style>

@@ -4,12 +4,18 @@
   --aq-hf: 'Space Grotesk Variable', 'Space Grotesk Fallback', system-ui, sans-serif;
   --aq-bf: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
   --aq-mf: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
+  /* Display face for the logo text, H1/H2 and the landing labels only. Monocraft draws on 9 px per em: stay on whole
+     multiples (18, 27, 36 px) so the pixels keep their size. */
+  --aq-df: 'Monocraft', 'Monocraft Fallback', var(--aq-hf);
+  --aq-d1: 36px;
+  --aq-d2: 27px;
+  --aq-d3: 18px;
   --sl-font: var(--aq-bf);
   --sl-font-mono: var(--aq-mf);
 
   --sl-line-height: 1.65;
-  --sl-text-h1: 2.75rem;
-  --sl-text-h2: 1.625rem;
+  --sl-text-h1: var(--aq-d1);
+  --sl-text-h2: var(--aq-d2);
   --sl-text-h3: 1.25rem;
   --sl-content-width: 46.25rem;
   --sl-sidebar-width: 16rem;
@@ -111,9 +117,12 @@ h4,
   letter-spacing: -0.01em;
 }
 .sl-markdown-content h2 {
+  font-family: var(--aq-df);
   font-size: var(--sl-text-h2);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 .sl-markdown-content h3 {
   font-size: var(--sl-text-h3);
@@ -281,11 +290,12 @@ header.header kbd {
 }
 .aq-title {
   margin: 0;
-  font-family: var(--aq-hf);
-  font-weight: 700;
+  font-family: var(--aq-df);
+  font-weight: 400;
   font-size: var(--sl-text-h1);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
   color: var(--aq-tx);
 }
 .aq-lead {
@@ -502,5 +512,12 @@ header.header kbd {
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* One pixel step down for the page title on phones: a 36 px title would run out of its 328 px column. */
+@media (max-width: 30rem) {
+  :root {
+    --aq-d1: var(--aq-d2);
   }
 }

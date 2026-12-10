@@ -13,7 +13,7 @@ Nothing in these cases stops the server. Waves or the plugin that failed is disa
 | `Waves libraries unavailable: Waves is not installed` | [Waves missing](#waves-missing) |
 | `Waves libraries unavailable: ...` with another reason | [Waves failed to start](#waves-failed-to-start) |
 | `downloading ... failed`, `took longer than` or `cannot load library` | [Library download failed or offline server](#library-download-failed-or-offline-server) |
-| `Unsupported API version 26.1` or `Minecraft ... is not supported` | [Wrong Minecraft version](#wrong-minecraft-version) |
+| `Unsupported API version 26.1`, `Minecraft ... is not supported`, `... is newer than the versions Waves is tested on` or `... could not be read as a Minecraft version` | [Wrong Minecraft version](#wrong-minecraft-version) |
 
 ## Java version
 
@@ -54,13 +54,13 @@ download-timeout-seconds: 60
 remove-unused-after-days: 30
 ```
 
-4. **Remove a bad mirror.** A mirror that serves files with a different checksum makes the start fail; it can never change what is loaded.
+4. **Remove a bad mirror.** A mirror that serves a file with a different checksum is logged as a warning and Waves tries the next repository, Maven Central included. The start fails only when no repository delivers a file that matches; a bad mirror can never change what is loaded.
 
 ### Starting without internet
 
 After one successful start the cache holds everything and a start needs no network. To prepare an offline server, start it once online, or copy `plugins/Waves/libraries` from a server on the same versions.
 
-Libraries unused for `remove-unused-after-days` (30 by default) are deleted on start. A server that stays stopped longer than that and must then start offline needs `remove-unused-after-days: 0`, which keeps every entry. This matters most when several servers share one `libraries` folder.
+Libraries unused for `remove-unused-after-days` (30 by default) are deleted on start. Entries the starting server needs are kept. Setting `remove-unused-after-days: 0` keeps every entry, which matters when several servers share one `libraries` folder and one of them stays stopped for longer than that.
 
 ## Wrong Minecraft version
 

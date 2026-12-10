@@ -13,14 +13,14 @@ Waves keeps its files in `plugins/Waves`. Every other Aquatic plugin keeps its o
 
 Restart the server after every change.
 
-- `config.yml`, `loader.yml` and `storage.yml` are read at start. Each of them says so in its own header comment.
+- `config.yml`, `loader.yml` and `storage.yml` are read at start.
 - Waves has no command that reloads its files, and `/reload` is not supported (see [Requirements](/getting-started/requirements/)).
 
 :::caution[Planned]
 Reloading a single file without a restart is not offered by Waves today. This page will describe it when a command exists.
 :::
 
-A mistake in `config.yml` does not stop the server. Waves logs a warning that names the file, the line and the key, and uses the default for what it cannot read. YAML is read strictly there: invalid UTF-8, duplicate keys and anchors or aliases make the whole file fall back to its defaults. A broken `storage.yml` stops only the storage module, not the server.
+A mistake in `config.yml` does not stop the server. An unknown key only logs a warning. A wrong value, invalid UTF-8, a duplicate key or an anchor or alias is an error: Waves logs it with the file, line and key, and the whole file falls back to its defaults, so a setting you changed elsewhere in the file, such as `allow-untested-version`, is back at its default too. A broken `storage.yml` stops only the storage module, not the server.
 
 ## The settings a server owner usually changes
 
@@ -55,6 +55,6 @@ Messages come from `plugins/Waves/lang/en.yml`. Edit the texts there, or add ano
 | `/block`, `/unblock` | `waves.command.block` | Only when `blocks.commands` is `true`. Everyone has it by default. |
 | none | `waves.stats.boards.hidden` | Keeps a player off every ranked board. Nobody has it by default. |
 
-"Nobody has it by default" means only an explicit grant counts; operator status does not give the permission. Use your permissions plugin, for example LuckPerms, to grant it.
+"Nobody has it by default" means only an explicit grant counts; operator status does not give the permission. Use your permissions plugin, for example LuckPerms, to grant it to players. The server console can always run the `/waves storage` commands.
 
 Other Waves features bring their own commands and permissions, which are documented with the feature.

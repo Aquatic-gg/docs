@@ -14,28 +14,14 @@ export const categories = [
     plugins: [
       { name: 'Crates', slug: 'crates', icon: '/icons/crates.svg', blurb: 'Virtual and physical keys, cinematic openings', tagline: 'Virtual and physical keys' },
       { name: 'Currencies', slug: 'currencies', icon: '/icons/currencies.svg', blurb: 'Virtual and physical money' },
-      { name: 'EventsMania', slug: 'eventsmania', icon: '/icons/eventsmania.svg', blurb: 'Server events with rewards' },
     ],
   },
   {
-    title: 'World and visuals',
+    title: 'Players and interface',
     plugins: [
-      { name: 'Weather', slug: 'weather', icon: '/icons/weather.svg', blurb: 'Acid rain, meteors, tornadoes, fog' },
       { name: 'Holograms', slug: 'holograms', icon: '/icons/holograms.svg', blurb: 'Packet holograms with animations' },
-      { name: 'Cinematics', slug: 'cinematics', icon: '/icons/cinematics.svg', blurb: 'In-game camera editor and timeline' },
-      { name: 'ParticleEmitter', slug: 'particleemitter', icon: '/icons/particleemitter.svg', blurb: 'Config-defined particle emitters' },
-      { name: 'Nametags', slug: 'nametags', icon: '/icons/nametags.svg', blurb: 'Packet-based player nametags' },
-    ],
-  },
-  {
-    title: 'Players and movement',
-    plugins: [
       { name: 'Menus', slug: 'menus', icon: '/icons/menus.svg', blurb: 'Packet menus players build themselves' },
-      { name: 'PlayerHolograms', slug: 'playerholograms', icon: '/icons/playerholograms.svg', blurb: 'Unlockable lines and text animations' },
-      { name: 'Dialogues', slug: 'dialogues', icon: '/icons/dialogues.svg', blurb: 'Conversations with players' },
       { name: 'NPCs', slug: 'npcs', icon: '/icons/npcs.svg', blurb: 'Packet NPCs with click actions' },
-      { name: 'Hoverboards', slug: 'hoverboards', icon: '/icons/hoverboards.svg', blurb: 'Rideable boards steered by input' },
-      { name: 'Gliders', slug: 'gliders', icon: '/icons/gliders.svg', blurb: 'Flight physics, upgrades, skins' },
     ],
   },
 ];

@@ -17,8 +17,9 @@ const links = (entries: Entry[]): Link[] =>
 const isLegacy = (id: string) => /(^|\/)legacy(-[^/]+)?(\/|$)/.test(id);
 
 // The web fonts the first screen of every page is set in (body, headings). Monocraft is small enough for Vite to inline it into
-// the CSS (no request, nothing to preload) and the mono face sits in code blocks below the fold. A font request is always
-// anonymous CORS, even from the same origin, hence the crossorigin attribute.
+// the CSS (no request, nothing to preload). The mono face is only small UI text (kbd, labels, breadcrumbs, code): with swap and
+// its metric-matched fallback it neither shifts the layout nor decides the largest paint, so it stays on demand. A font request
+// is always anonymous CORS, even from the same origin, hence the crossorigin attribute.
 const preloadFonts = [inter, spaceGrotesk].map((href) => ({
   tag: 'link' as const,
   attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: '' },

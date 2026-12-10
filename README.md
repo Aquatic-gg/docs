@@ -39,6 +39,12 @@ astro.config.mjs      title, sidebar, plugins
 3. Add more pages in the same folder; they appear in the sidebar automatically.
 4. Run `npm run build` and fix any broken link before opening a pull request.
 
+## Legacy pages and redirects
+
+The pages of the former Docusaurus site that still describe a kept plugin live in a `legacy/` folder of that plugin (Crates, Dialogues, EventsMania) or in `plugins/npcs/legacy-sentinel/` (Sentinel, the earlier NPC plugin). Each carries a banner saying it documents the previous release, not the recode.
+
+`public/_redirects` sends every old docs.aquatic.gg URL to its migrated page, or to the nearest section for dropped pages. `scripts/legacy-urls.txt` lists the old public URLs; `npm run build` ends with `scripts/check-redirects.mjs`, which fails when a listed URL has no redirect (with and without trailing slash) or a redirect target is not in `dist/`.
+
 ## Deployment
 
 `.github/workflows/docs.yml` builds on every push to `main` and on pull requests into it, then deploys the `dist` folder to the Cloudflare Pages project `aquatic-docs`. A push publishes the production deployment, a pull request from this repository gets a preview URL posted as a comment. Pull requests from forks only build.

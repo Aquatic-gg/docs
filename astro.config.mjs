@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
-import { plugins } from './src/data/plugins.mjs';
+import { plugins, sectionDepth } from './src/data/plugins.mjs';
 import deepSea from './src/styles/deep-sea.theme.json' with { type: 'json' };
 
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
@@ -41,16 +41,18 @@ function legacyItems(dir, slugPrefix, skipDir = null) {
   return [...pages.map((name) => ({ slug: name === 'index' ? slugPrefix : slugPrefix + '/' + name })), ...groups];
 }
 
+const pluginDepth = sectionDepth('plugins');
+
 function pluginGroup({ name, slug: key }) {
   const legacy = legacyDirs[key];
-  if (!legacy) return { label: name, badge: '20 m', items: [{ autogenerate: { directory: 'plugins/' + key } }] };
+  if (!legacy) return { label: name, badge: pluginDepth, items: [{ autogenerate: { directory: 'plugins/' + key } }] };
   const [folder, label] = legacy;
   const pluginDir = path.join(docsRoot, 'plugins', key);
   const legacyDir = path.join(pluginDir, folder);
-  if (!fs.existsSync(legacyDir)) return { label: name, badge: '20 m', items: [{ autogenerate: { directory: 'plugins/' + key } }] };
+  if (!fs.existsSync(legacyDir)) return { label: name, badge: pluginDepth, items: [{ autogenerate: { directory: 'plugins/' + key } }] };
   return {
     label: name,
-    badge: '20 m',
+    badge: pluginDepth,
     items: [
       ...legacyItems(pluginDir, 'plugins/' + key, folder),
       { label, collapsed: true, items: legacyItems(legacyDir, 'plugins/' + key + '/' + folder) },
@@ -110,7 +112,7 @@ export default defineConfig({
         { label: 'Getting started', badge: '0 m', items: [{ autogenerate: { directory: 'getting-started' } }] },
         {
           label: 'Plugins',
-          badge: '20 m',
+          badge: pluginDepth,
           items: plugins.map(pluginGroup),
         },
         { label: 'Waves', badge: '200 m', items: [{ autogenerate: { directory: 'waves' } }] },

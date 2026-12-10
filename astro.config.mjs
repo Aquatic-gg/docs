@@ -27,7 +27,7 @@ export default defineConfig({
       logo: { src: './src/assets/logo.png', alt: 'Aquatic' },
       favicon: '/favicon.ico',
       disable404Route: true,
-      editLink: { baseUrl: 'https://github.com/Aquatic-gg/Docs/edit/starlight/' },
+      editLink: { baseUrl: 'https://github.com/Aquatic-gg/Docs/edit/main/' },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Aquatic-gg' }],
       plugins: [starlightLinksValidator()],
       sidebar: [

@@ -225,9 +225,9 @@ const sections = [
 <style>
   aq-plugin-switcher {
     display: block;
-    --sw-border: #47698c;
-    --sw-bg: #06121f;
-    --sw-fg: #fff;
+    --sw-border: var(--aq-hd-bd, #47698c);
+    --sw-bg: var(--aq-hd-field, #06121f);
+    --sw-fg: var(--aq-hd-tx, #fff);
   }
   aq-plugin-switcher[data-variant='menu'] {
     --sw-border: var(--aq-ln);
@@ -267,7 +267,7 @@ const sections = [
     border-color: var(--aq-ac);
   }
   aq-plugin-switcher[data-variant='header'] .trigger[aria-expanded='true'] {
-    border-color: var(--aq-wl);
+    border-color: var(--aq-hd-wl);
   }
   .icon {
     flex: none;

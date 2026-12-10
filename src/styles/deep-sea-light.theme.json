@@ -1,0 +1,16 @@
+{
+  "name": "aquatic-deep-sea-light",
+  "type": "light",
+  "colors": {
+    "editor.background": "#e8f2fa",
+    "editor.foreground": "#0b2238"
+  },
+  "tokenColors": [
+    { "scope": ["keyword", "storage", "entity.name.tag", "support.type.property-name", "meta.object-literal.key", "entity.name.tag.yaml"], "settings": { "foreground": "#0a4fa8" } },
+    { "scope": ["string", "string.quoted", "string.unquoted"], "settings": { "foreground": "#1a6a35" } },
+    { "scope": ["comment", "punctuation.definition.comment"], "settings": { "foreground": "#526d86" } },
+    { "scope": ["constant", "constant.numeric", "entity.name.function", "support.function", "variable.parameter"], "settings": { "foreground": "#8a4200" } },
+    { "scope": ["entity.name.type", "support.class", "support.type"], "settings": { "foreground": "#8a4200" } },
+    { "scope": ["punctuation", "meta.brace"], "settings": { "foreground": "#3d566e" } }
+  ]
+}

@@ -4,8 +4,10 @@
 // edge of its positioned parent, `base` rows above that edge. Static under prefers-reduced-motion, stopped off screen
 // and on a hidden tab, ~10 frames per second otherwise.
 interface Props {
-  /** Fill of the cells above the crest (the header colour), or none when the page behind shows through. */
+  /** Fill of the cells above the crest (the header colour), or none when the page behind shows through. A `var(--token)` follows the theme. */
   above?: string;
+  /** Colour of the crest line; a `var(--token)` follows the theme. */
+  crest?: string;
   /** Fill of the cells below the crest (the water), or none when the page behind shows through. */
   below?: string;
   animated?: boolean;
@@ -14,19 +16,17 @@ interface Props {
   base?: number;
 }
 
-const { above = '', below = '', animated = false, bubbles = false, rows = 9, base = 4 } = Astro.props;
+const { above = '', crest = '#7fdffe', below = '', animated = false, bubbles = false, rows = 9, base = 4 } = Astro.props;
 ---
 
-<div class="aq-wl" style={`--wl-rows:${rows};--wl-base:${base}`} aria-hidden="true">
-  <canvas data-aq-waterline data-above={above} data-below={below} data-animated={animated} data-bubbles={bubbles} data-rows={rows} data-base={base}></canvas>
+<div class="aq-wl" style={`--wl-rows:${rows};--wl-base:${base};--wl-line:${crest}`} aria-hidden="true">
+  <canvas data-aq-waterline data-above={above} data-crest={crest} data-below={below} data-animated={animated} data-bubbles={bubbles} data-rows={rows} data-base={base}></canvas>
 </div>
 
 <script>
   const CELL = 3;
   const FRAME_MS = 100;
   const MAX_BUBBLES = 9;
-  const css = getComputedStyle(document.documentElement);
-  const CREST = css.getPropertyValue('--aq-wl').trim() || '#7fdffe';
   const SHADE = '#3f9cc7';
   const FOAM = '#d9f6ff';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,8 +35,8 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
 
   /** `var(--name)` reads the theme token, so the canvas follows the header colour. */
   function resolveColor(value: string): string {
-    const name = /^var((--[w-]+))$/.exec(value)?.[1];
-    return name ? css.getPropertyValue(name).trim() : value;
+    const name = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
+    return name ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() : value;
   }
 
   class Waterline {
@@ -48,7 +48,8 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
     private timer = 0;
     private rows: number;
     private base: number;
-    private above: string;
+    private above = '';
+    private crestColor = '';
     private below: string;
     private animated: boolean;
     private withBubbles: boolean;
@@ -58,7 +59,12 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
       this.ctx = canvas.getContext('2d')!;
       this.rows = Number(d.rows);
       this.base = Number(d.base);
-      this.above = resolveColor(d.above ?? '');
+      this.refreshColors();
+      // The theme switch changes the tokens; the static frame has to be drawn again.
+      new MutationObserver(() => {
+        this.refreshColors();
+        this.draw();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       this.below = d.below ?? '';
       this.animated = d.animated === 'true';
       this.withBubbles = d.bubbles === 'true' && this.below !== '';
@@ -75,6 +81,11 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
         this.update();
         this.draw();
       });
+    }
+
+    private refreshColors() {
+      this.above = resolveColor(this.canvas.dataset.above ?? '');
+      this.crestColor = resolveColor(this.canvas.dataset.crest ?? '') || '#7fdffe';
     }
 
     private get moving() {
@@ -130,7 +141,7 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
       for (let x = 0; x < cols; x++) {
         const y = this.crest(x, phase);
         if (this.above) this.cell(x, 0, 1, y - 1, this.above);
-        this.cell(x, y - 1, 1, 2, CREST);
+        this.cell(x, y - 1, 1, 2, this.crestColor);
         this.cell(x, y + 1, 1, 1, SHADE);
         if (this.below) this.cell(x, y + 2, 1, Math.max(0, rows - y - 2), this.below);
         if (this.above && (x * 7 + Math.floor(phase * 2)) % 11 === 0) this.cell(x, y - 2, 1, 1, FOAM);
@@ -180,7 +191,7 @@ const { above = '', below = '', animated = false, bubbles = false, rows = 9, bas
     inset-inline: 0;
     top: calc(var(--wl-base) * 3px - 3px);
     height: 3px;
-    background: var(--aq-wl);
+    background: var(--wl-line);
   }
   .aq-wl:has(canvas[data-ready])::before {
     display: none;

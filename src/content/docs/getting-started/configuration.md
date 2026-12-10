@@ -57,4 +57,4 @@ Messages come from `plugins/Waves/lang/en.yml`. Edit the texts there, or add ano
 
 "Nobody has it by default" means only an explicit grant counts; operator status does not give the permission. Use your permissions plugin, for example LuckPerms, to grant it.
 
-Other Waves features, such as `/deliveries` and `/boosters`, bring their own commands and permissions, which are documented with the feature.
+Other Waves features bring their own commands and permissions, which are documented with the feature.

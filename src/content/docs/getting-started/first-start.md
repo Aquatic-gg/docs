@@ -33,7 +33,7 @@ All of them are in `plugins/Waves`.
 | `libraries/` | The downloaded and relocated libraries |
 | `lang/en.yml` | Waves' own messages in English, installed from the jar when missing |
 
-Other Waves modules read their own files from the same folder, such as `currencies.yml`, `deliveries.yml` or `boosters.yml`. Those files and their options are described with the feature that uses them.
+Other Waves modules read their own files from the same folder. Those files and their options are described with the feature that uses them.
 
 ## Check that it works
 

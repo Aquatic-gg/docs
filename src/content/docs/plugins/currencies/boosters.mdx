@@ -1,0 +1,137 @@
+---
+title: Boosters
+description: Boost what plugins pay in a currency with Waves boosters - multipliers and bonus amounts, caps, boost records and how players see them.
+sidebar:
+  order: 12
+---
+import CommandTable from '~/components/CommandTable.astro';
+
+A booster raises what a player is paid for earning a currency: a multiplier (`x2`) or a bonus amount (`+5`), granted for a time. The booster engine belongs to [Waves](/waves/); Currencies connects it to your currencies.
+
+| Waves does | Currencies does |
+|---|---|
+| Stores boosters (per player, world, permission, group or everyone), expires them, keeps servers sharing a database in step | Registers one booster kind per currency, `currency:<key>` (for `coins`: `currency:coins`) |
+| Stacks the boosters of a kind into one multiplier and one bonus amount | Sets how far the multiplier may stack (`max-multiplier`) and caps one credit (`cap-per-credit`) |
+| Provides `/waves boosters`, `/boosters` and the `<boosters:...>` placeholders | Applies the boost to credits, rounds the result, writes a boost record, shows the boost in `/balance`, the wallet menu and the history |
+
+Boosters only work when Waves' boosters module is running. Without it Currencies starts anyway, logs one warning and pays every credit unboosted.
+
+## What gets boosted
+
+Only credits made through the `Earnings` service are boosted. That is the call other plugins use to pay a player for earning something (a reward, a payout). Everything Currencies does itself is paid exactly the amount asked:
+
+- payments between players and payment requests
+- exchanges and vouchers
+- refunds, rollbacks, restores and imports
+- inactivity decay and economy jobs
+
+A credit is refused as invalid, before any booster is read, when the currency is not a virtual currency of Currencies, when the paying plugin names a source in the namespace `currencies` (reserved for the plugin's own payments), or when the base amount is not above zero at the currency's scale.
+
+### Plugin authors
+
+A plugin that pays players names Currencies in `depend` and calls the service from a coroutine:
+
+```kotlin
+val earnings = context.service(Earnings.SERVICE)
+val cause = TransactionCause(Key("myplugin", "quest"), "daily quest")
+when (val result = earnings.credit(player.uniqueId, "coins", BigDecimal("10"), cause)) {
+    is CreditResult.Credited -> result.amount   // what was added to the balance
+    is CreditResult.Refused -> result.result    // why the deposit was refused
+    else -> Unit                                // more outcomes may be added later
+}
+```
+
+`CreditResult.Credited` also carries the base amount, the multiplier, the bonus amount, the boosters that took part, the balance before and after, and the credit id of the boost record.
+
+## Configuring a currency
+
+The `boosters:` block sits at the top level of a currency file. The whole block is optional and a currency without it uses the defaults, so boosters are on for every currency.
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+boosters:
+  enabled: true
+  max-multiplier: "10"
+  cap-per-credit: "5000"
+```
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | boolean | `true` | Registers the currency's booster kind and reads the player's boosters on every credit. When `false` the currency's credits are never boosted. |
+| `max-multiplier` | quoted decimal | `"10"` | The largest multiplier boosters may stack to. Above 0 and at most 100, a plain decimal with up to 18 decimals (`"2.5"`). |
+| `cap-per-credit` | quoted decimal | `""` (no cap) | The most one boosted credit may pay. Above 0, a plain decimal; empty for no cap. |
+
+Write decimals in quotes so YAML keeps them as written. A value outside its range is reported under the currency file's name, by the console and `/currency reload`.
+
+A reload applies a changed block to credits at once and updates the booster kind. Waves cannot remove a booster kind, so a currency whose boosters you switch off (or whose file you delete) keeps a neutral kind: boosters already stored stay in Waves, but they apply nothing. Switching `enabled` back on restores the kind with the configured `max-multiplier`.
+
+:::note
+Boost records and the boost lines in the history need the currency's transaction log. Set `log: true` under `currency:` in the currency file; its default is `false`. Without the log a boosted credit is still paid boosted, it just leaves no record.
+:::
+
+## How a credit is boosted
+
+1. The base amount is cut to the currency's scale (extra decimals are dropped). A base that is zero at that scale is refused, so an additive booster never turns it into money.
+2. Waves stacks the boosters of the kind `currency:<key>` that apply to the player now. Currencies uses the stacking rule `SUM`: the multiplier is `1 + (m1 - 1) + (m2 - 1) + ...`, so two `x2` boosters give `x3`. Bonus amounts add up. The result never exceeds `max-multiplier`.
+3. The amount is `base * multiplier + bonus`, rounded down once to the currency's scale.
+4. `cap-per-credit` bounds it. The cap never lowers a credit below its base amount: with a base of 8000 and a cap of 5000 the credit stays 8000. A multiplier below 1 can still pay less than the base.
+5. The boost record is written (when the currency logs and a booster applied), then the whole amount is deposited as one transaction. A rollback of that transaction takes back the whole boosted amount.
+
+A boosted amount that would take the balance above the currency's `max` is paid as the plain base amount instead. Any other refusal (a freeze or a lockdown, for example) is final and nothing is paid. When no booster applies the credit is a plain deposit of the base amount.
+
+## Boost records
+
+When a boosted credit is deposited on a logged currency, Currencies stores a boost record in the table `currencies_boost_record` of Waves' shared database and starts the reason of the history row with `boost:<id>`. Every server of the network reads the same records.
+
+| Field | Content |
+|---|---|
+| id | The credit id from the `boost:<id>` tag (26 characters) |
+| currency, player | The currency key and the player |
+| base, multiplier, bonus, amount | What was asked, the stacked multiplier, the stacked bonus amount, the amount paid |
+| boosters | Up to 16 boosters that took part (id, multiplies or adds, value, source), with the count of any further ones |
+| time | When the credit was made |
+
+A record is removed when its deposit was refused for certain. It is kept when the deposit failed in a way that may still have landed. If the record cannot be written, the credit is paid without it and the console warns.
+
+Records are deleted once the transaction log rows they explain are gone: after the currency's `log-retention-days` plus one day, by a job that runs hourly on one server of the network.
+
+A history row only shows a record when it is a deposit to the record's own player and currency and its amount equals the record's amount. A transfer or memo that merely copies a `boost:<id>` text shows as an ordinary row.
+
+## Where players and staff see boosts
+
+| Where | What is shown |
+|---|---|
+| `/balance [currency]` | An extra line with the multiplier, a bonus amount and the time left, while a booster applies. For `/balance <player>` it shows that player's boost. |
+| Wallet menu | The entry arguments `<arg:boosted>` (`true` or `false`), `<arg:multiplier>` (`1` without a booster), `<arg:additive>` (`+n`, blank without one) and `<arg:boost-remaining>` (time until the first booster ends, `-` when none or permanent). The default `menus/wallet.yml` shows them in the entry lore; delete that line to hide it. |
+| `/transactions`, `/currency history`, `/currency info`, history menu | A row linked to a record shows base, multiplier, bonus and the boosters. The history menu entries get the arguments `<arg:base>`, `<arg:multiplier>`, `<arg:additive>`, `<arg:boosters>` and `<arg:boost-note>`, only on such a row. `/currency info` also shows the raw reason. |
+
+The texts are in the language files: `balance.boosted` and `balance.boosted-permanent` in `lang/<language>.yml` (values `<arg:multiplier>`, `<arg:additive>`, `<arg:remaining>`), and `history.line-boosted` and `info.boost` in `safety/lang/<language>.yml`. Booster time is shown as `0m`, `45m`, `3h` or `12d`. `<arg:boost-note>` is `-` unless a limit left a note on the record.
+
+Currencies adds no placeholders of its own for boosters. Waves provides them for every kind, so for a currency `coins`:
+
+```text
+<boosters:multiplier:currency:coins>   the stacked multiplier (1 when none)
+<boosters:remaining:currency:coins>    seconds to the nearest end (0 when none, -1 when only permanent ones apply)
+<boosters:count>                       how many boosters apply to the viewer, of every kind
+```
+
+## Granting boosters
+
+Boosters are granted with Waves' commands. A kind outside the `waves` namespace is typed in quotes, so for Currencies it is always `"currency:<key>"`.
+
+<CommandTable commands={[
+  { command: '/waves boosters grant player', arguments: '<player> <kind> <multiply|add> <value> <duration> [source]', permission: 'waves.boosters.admin and waves.boosters.admin.grant', description: 'Grants a personal booster to a player, online or not.' },
+  { command: '/waves boosters grant global', arguments: '<kind> <multiply|add> <value> <duration> [source]', permission: 'waves.boosters.admin and waves.boosters.admin.grant', description: 'Grants a booster to every player. world, permission and group scopes take a target name before the kind.' },
+  { command: '/waves boosters list', arguments: '[player <player>]', permission: 'waves.boosters.admin and waves.boosters.admin.list', description: 'Lists running boosters with their ids.' },
+  { command: '/waves boosters remove', arguments: '<id>', permission: 'waves.boosters.admin and waves.boosters.admin.remove', description: 'Removes one booster.' },
+  { command: '/waves boosters clear', arguments: 'player <player> [kind] | shared [kind]', permission: 'waves.boosters.admin and waves.boosters.admin.clear', description: 'Removes the boosters of a player or the shared ones, optionally of one kind.' },
+  { command: '/boosters', permission: 'waves.boosters.view', description: 'Shows a player their own running boosters.' },
+]} />
+
+```text
+/waves boosters grant player Steve "currency:coins" multiply 2 1h
+/waves boosters grant player Steve "currency:coins" add 5 30m vip
+```
+
+Waves bounds a booster: a multiplier above 0 and at most 100, a bonus amount from 0 to 1,000,000,000, a duration from 1 second to 365 days, and 64 boosters stored per player and 256 shared ones running at once (configurable in Waves' `boosters.yml`). Waves also offers `grant-booster` and `remove-booster` actions and a `has-booster` condition for menus and other action lists; see the [Waves documentation](/waves/).
+
+Currencies registers no permission nodes for boosters. The `waves.boosters.*` nodes above are Waves'.

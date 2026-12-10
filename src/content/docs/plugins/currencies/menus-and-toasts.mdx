@@ -1,0 +1,215 @@
+---
+title: Menus and toasts
+description: The /wallet menus (wallet, baltop, pay, history), their chat and Bedrock fallbacks, and the balance toasts players see when money moves.
+sidebar:
+  order: 14
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+Currencies ships four item menus behind `/wallet`: a wallet, a leaderboard, a pay flow and a transaction history. Each one is a plain YAML file in `plugins/Currencies/menus/` that you can restyle. When a currency changes, the player also sees a short **balance toast**, a single line that sums up the change.
+
+## Commands
+
+<CommandTable
+  commands={[
+    {
+      command: '/wallet',
+      arguments: '[baltop|pay|history]',
+      permission: 'aquatic.currencies.menu.wallet',
+      description: 'Opens the wallet menu, one item per currency you may read. Also needs aquatic.currencies.balance; aquatic.currencies.balance.<currency> decides which currencies are listed.',
+    },
+    {
+      command: '/wallet baltop',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.menu.baltop',
+      description: 'Opens the leaderboard menu. Also needs aquatic.currencies.baltop, and aquatic.currencies.baltop.<currency> when you name a currency.',
+    },
+    {
+      command: '/wallet pay',
+      permission: 'aquatic.currencies.menu.pay',
+      description: 'Opens the pay menu. Also needs aquatic.currencies.pay.',
+    },
+    {
+      command: '/wallet history',
+      permission: 'aquatic.currencies.menu.history',
+      description: 'Opens your transaction history. Also needs aquatic.currencies.transactions.',
+    },
+    {
+      command: '/toasts',
+      permission: 'aquatic.currencies.toasts',
+      description: 'Opens the menu where you choose how balance toasts reach you (chat, action bar, title, toast or hidden). Without a menu service it names your current choice.',
+    },
+    {
+      command: '/toasts hidden',
+      permission: 'aquatic.currencies.toasts',
+      description: 'Hides your balance toasts.',
+    },
+    {
+      command: '/toasts reset',
+      permission: 'aquatic.currencies.toasts',
+      description: 'Returns to the default channel, the action bar.',
+    },
+    {
+      command: '/toasts reload',
+      permission: 'aquatic.currencies.toasts-reload',
+      description: 'Re-reads the toast settings of the loaded currencies and reports how many problems it found.',
+    },
+  ]}
+/>
+
+All the `menu.*` nodes and `aquatic.currencies.toasts` are held by everyone by default; `aquatic.currencies.toasts-reload` is for operators. The full list is on [Permissions](/plugins/currencies/permissions/).
+
+A failed check on `/wallet` itself answers with the `menu.no-permission` message. `/wallet history` takes no currency; to open a history for one currency, give that currency its own wallet command (below).
+
+A currency file can add a command that opens the menus for one currency only: set `commands.wallet` in the currency file (label, aliases, permission, description; off until you turn it on). That command passes its currency to the menu as the `currency` variable, so the wallet lists only that currency. See [Currency files](/plugins/currencies/currency-files/).
+
+## The menus
+
+| Menu file | Opened by | What it shows |
+| --- | --- | --- |
+| `wallet.yml` | `/wallet` | One item per currency with the balance and any active booster. Left-click withdraws that currency as items (you type the amount in chat). Buttons open the other three menus. |
+| `baltop.yml` | `/wallet baltop`, the wallet button | The ranking of one currency, plus your own rank. A row of currency items switches the ranking. |
+| `pay.yml` | `/wallet pay`, the wallet button | A step-by-step payment: currency, player, amount, review, and a second confirmation when the payment needs one. |
+| `history.yml` | `/wallet history`, the wallet button | Your transactions, newest first, with a currency filter. |
+
+The menus open as `currencies:wallet`, `currencies:baltop`, `currencies:pay` and `currencies:history`, so any other menu of yours can open one with an `open-menu` action. The payment confirmation is a stage of `pay.yml`, not a separate menu.
+
+Missing files are written from the bundled defaults when the plugin loads, so you can delete a file to get the original back. Menus use the config-menu engine of [Waves](/waves/); the structure below is what a server owner edits.
+
+### Wallet
+
+The window is a 6-row chest. A grey filler covers slots 0 to 53, the currency list sits on slots 9 to 44 and refreshes every 5 seconds while the menu is open, and the buttons sit on slots 45 to 53 (previous page 45, pay 47, baltop 49, history 51, next page 53). The pay, baltop and history buttons only show to players who hold the matching `aquatic.currencies.menu.*` node.
+
+The list item can use these arguments: `<arg:currency>` (display name), `<arg:key>`, `<arg:symbol>`, `<arg:balance>` (formatted, `?` when it cannot be read right now), `<arg:plain>`, `<arg:boosted>`, `<arg:multiplier>`, `<arg:additive>` and `<arg:boost-remaining>`. The list entry id is the currency key, written `<menu:entry>`.
+
+```yaml title="plugins/Currencies/menus/wallet.yml" {2,3}
+balances:
+  type: paged-list
+  source: "currencies:wallet"
+  slots: "9-44"
+  filters: [currency]
+  refresh:
+    every: 100
+  item:
+    material: gold_ingot
+    name: "<gold><arg:currency>"
+    lore:
+      - "<gray>Balance: <white><arg:balance>"
+```
+
+`refresh.every` is in ticks. The `currency` variable at the top of the file is blank to list every currency; a per-currency wallet command fills it in.
+
+### Baltop
+
+The ranking is a paged list on slots 0 to 35 that refreshes every 10 seconds. It reads the leaderboard Currencies already holds in memory, so opening it does not query the database. Row arguments are `<arg:rank>`, `<arg:player>`, `<arg:amount>` and `<arg:currency>`, plus `<arg:own-rank>` and `<arg:self>` for your own line. Slots 36 to 44 list the currencies to switch to (they run `set-menu-variable` on `currency`), slot 45 and 53 turn pages and slot 49 goes back to the previous menu.
+
+### Pay
+
+`pay.yml` is one menu with a `stage` variable. Each stage is a `section` shown only while `<menu:stage>` has its value:
+
+1. **currency**: pick a currency (at most 9 shown).
+2. **player**: pick an online player, or type a name in chat for someone offline.
+3. **amount**: type the amount in chat.
+4. **review**: shows what will be paid and asks to confirm.
+5. **confirm-again**: a second confirmation for payments above the currency's `confirm-above`. Confirm is on slot 40, and Cancel runs `currencies:pay-cancel`.
+6. **done** or **refused**: ends the flow with the result or the reason.
+
+Every check of [Payments](/plugins/currencies/payments/) (limits, cooldown, toggle, tax, treasury) applies to a menu payment exactly as to `/pay`.
+
+### History
+
+Rows are on slots 0 to 35, newest first. Slot 36 clears the currency filter, slots 37 to 44 hold up to 8 currency items, and the arrow buttons turn pages. Row arguments are `<arg:time>`, `<arg:ago>`, `<arg:currency>`, `<arg:operation>`, `<arg:delta>`, `<arg:balance>`, `<arg:source>`, `<arg:reason>`, `<arg:actor>`, `<arg:id>` and `<arg:short>`.
+
+- It needs `aquatic.currencies.transactions`.
+- A currency with `log: false` in its file has no rows.
+- Each page is one database query read from a cursor. The last page a player can reach is `history.max-page` in `safety.yml` (1 to 1000, default 100).
+
+## Menu actions
+
+The menus use the actions of the menu engine plus these, which Currencies adds. They do nothing when the engine's input module is missing.
+
+| Action | Keys | What it does |
+| --- | --- | --- |
+| `currencies:enter-amount` | `kind` (`chat` or `anvil`, default `chat`), `then` | Prompts the viewer for an amount and runs `then` with `<arg:value>`. A cancelled or timed-out prompt (30 seconds) runs nothing. |
+| `currencies:enter-player` | `kind`, `then`, `offline` | Prompts for a player name. `then` gets `<arg:target>` (UUID) and `<arg:player>`; `offline` runs when no such player is known and gets the text as typed. |
+| `currencies:resolve-player` | `target`, `then`, `offline` | Resolves a player from a template (for example a list entry) without a prompt. |
+| `currencies:pay` | `currency`, `target`, `amount`, `memo`, `paid`, `confirm`, `refused` | Pays like `/pay`. `paid` runs on success (`<arg:amount>`, `<arg:fee>`), `confirm` when a second confirmation is needed (`<arg:seconds>`, `<arg:fee>`), `refused` with a `<arg:reason>`. |
+| `currencies:pay-cancel` | none | Drops a payment that is waiting for confirmation. |
+| `currencies:withdraw` | `currency`, `amount`, `done`, `refused` | Withdraws a physical currency as items. |
+| `currencies:exchange` | `from`, `to`, `amount`, `token`, `done`, `preview`, `refused` | Starts an exchange. The shipped menus do not use it. |
+
+A rendered text value must be 1 to 64 characters (memos up to 256), or the action is refused. A payment target must be a lowercase canonical UUID. The reasons a `pay` or `withdraw` can be refused with include `invalid-input`, `unknown-currency`, `no-permission`, `cooldown`, `daily-limit`, `too-small`, `too-large`, `toggled` and `treasury-full`; `pay.yml` lists a message for each in its `refused` section.
+
+### Data sources
+
+List components read these sources: `currencies:wallet` (currencies the viewer may read), `currencies:baltop`, `currencies:history`, and `currencies:online-players`.
+
+## When menus are off
+
+Set `menus.enabled: false` and the same commands answer in chat. They also fall back to chat, by themselves, when Waves has no config menus, or when a menu file fails to load or compile. A mistake in a menu file (every key is checked, so a misspelt one is reported with its line) makes only that menu fall back. After `/currency reload` a file that no longer loads keeps the menu it had; a file that never loaded keeps answering in chat.
+
+| Command | Chat answer |
+| --- | --- |
+| `/wallet` | Your balance of every currency you may read, one line each, like `/balance`. |
+| `/wallet baltop` | The `/baltop` output. |
+| `/wallet pay` | A hint that you pay with `/pay <player> <amount>`. |
+| `/wallet history` | The transactions command output, or `menu.unavailable`. |
+
+```yaml title="plugins/Currencies/config.yml"
+menus:
+  enabled: true
+  bedrock-forms: true
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `menus.enabled` | boolean | `true` | `false` makes the commands above answer in chat instead of opening a menu. |
+| `menus.bedrock-forms` | boolean | `true` | Bedrock players get native forms for the wallet, pay and history menus. `false` gives them the item menus. Read at every open, so a reload applies it. |
+
+## Bedrock forms
+
+A Bedrock player (Geyser with Floodgate) gets a native form instead of an item menu for the wallet, pay and history. The leaderboard and any `open-menu` action always open the item menu.
+
+The wallet form shows a button only for what the player may use: Pay needs `aquatic.currencies.pay` and `aquatic.currencies.menu.pay`, History needs `aquatic.currencies.transactions` and `aquatic.currencies.menu.history`, and Exchange needs `aquatic.currencies.exchange` plus at least one enabled exchange direction. The form itself needs `aquatic.currencies.balance`. Form texts are in the `form:` section of the language files.
+
+## Balance toasts
+
+When a balance changes, the player sees one line such as `+120 Coins (Exchange)`. Changes of one player and one currency that arrive within a short window are summed and shown once, so a mass payout does not flood the screen.
+
+- A toast is shown only to online players.
+- The sum decides the type: greater than 0 is a gain, otherwise a loss. A sum of 0, or one below the `threshold`, shows nothing.
+- The label in brackets comes from the **source** of the change (for example `currencies:exchange`), never from the free-text reason. When the sources inside one window differ it reads `multiple`; a source without a label reads `Other`.
+
+### The `toasts` block
+
+Each currency file can carry a `toasts:` block. A currency without one gets the defaults below.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | `false` turns toasts off for this currency. |
+| `window` | duration | `1500ms` | How long changes are collected before the toast is sent. 100 ms to 10 s (`1500ms`, `2s`). |
+| `threshold` | number | `"0"` | The smallest absolute sum worth showing; a smaller change is not shown. At least 0. Quote it. |
+| `labels` | map | empty | Maps a change source to the word shown in brackets. Keys are `namespace:value`, values non-blank text. |
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+toasts:
+  window: 3s
+  threshold: "5"
+  labels:
+    "currencies:exchange": Exchange
+```
+
+A bad `window`, a bad `threshold`, or a label with an invalid key or blank text is dropped and replaced by the default, and the problem is logged as a warning naming the file. The plugin does not stop. The shipped `gems.yml` uses the block above; `coins.yml` carries it commented out.
+
+### The message
+
+The toast text is the `balance-toast` message of the language files (`gain` and `loss`, plus `label.default` and `label.multiple`). It receives `<arg:amount>` (formatted with the currency format), `<arg:sign>` (`+` or `-`), `<arg:currency>` and `<arg:label>`. The shipped messages show it on the action bar in green or red and play the experience-orb sound, quieter and lower for a loss. Edit them in `lang/`, per language.
+
+### Player choice
+
+`/toasts` lets each player choose where toasts go: chat, action bar, title, the toast popup, or hidden. The default is the action bar. Gains and losses share one choice. Everyone holds `aquatic.currencies.toasts` by default.
+
+### Reload
+
+`/currency reload` re-reads the currency files and then the toast blocks. `/toasts reload` (`aquatic.currencies.toasts-reload`) re-applies the toast blocks of the currencies already loaded, without re-reading them, and answers with the number of problems found. There is no plugin-wide toast setting in `config.yml`.

@@ -1,0 +1,86 @@
+---
+title: Installation
+description: Install Currencies next to Waves on a Spigot, Paper or Folia server, which optional plugins it uses, and what the first start creates.
+sidebar:
+  order: 3
+---
+
+Currencies needs [Waves](/waves/) and cannot start without it. Install Waves first, as described in the general [installation steps](/getting-started/installation/); this page covers what is specific to Currencies.
+
+:::caution[Currencies has no release yet]
+The repository builds version `0.1.0-SNAPSHOT` and there is no download to link. The file name below follows the repository's build, and this page will link a download when the first release exists.
+:::
+
+## Requirements
+
+| Requirement | Value |
+| --- | --- |
+| Minecraft | 26.1 up to 26.3.x, the range [Waves supports](/getting-started/requirements/). The plugin declares `api-version: '26.1'`. |
+| Java | 25 |
+| Server software | Spigot, Paper or Folia |
+| Required plugin | [Waves](/waves/) (`depend` in the plugin's `plugin.yml`) |
+| Optional plugins | Vault (a currency as the server economy), PlaceholderAPI (placeholders) |
+
+Optional features use other plugins that Waves knows. Bedrock players get forms when Floodgate is installed, and a server without it shows them the chest menus.
+
+## Steps
+
+1. Stop the server.
+2. Put the Waves jar and the Currencies jar into `plugins/`.
+3. Start the server. Waves downloads its libraries on its first start, so the server needs internet access then.
+4. Read the console. Currencies logs every file it created or refused, with the file name and line.
+5. Join and run `/balance`. A new player holds the `starting` amount of the currency.
+
+```text title="Folder layout before the first start"
+server/
+└── plugins/
+    ├── Waves-<version>.jar
+    └── Currencies-<version>.jar
+```
+
+Do not use `/reload` or a plugin reloader. Restart the server to load a new jar. Changes to the files of Currencies are read by `/currency reload`, see [Reloading](/plugins/currencies/configuration/#reloading).
+
+## What the first start creates
+
+Currencies writes its files from commented copies bundled in the jar into `plugins/Currencies/`:
+
+```text title="plugins/Currencies/"
+Currencies/
+├── config.yml
+├── currencies/
+│   └── coins.yml
+├── lang/
+│   ├── en.yml
+│   └── cs.yml
+├── exchange.yml
+├── safety.yml
+├── http.yml
+├── migration.yml
+└── menus/
+    ├── wallet.yml
+    ├── baltop.yml
+    ├── pay.yml
+    └── history.yml
+```
+
+Language and menu sub-folders for safety and migration are written next to their files. The table of every file is on [Configuration](/plugins/currencies/configuration/#files-in-the-plugin-folder).
+
+The one currency it starts with is `coins`: two decimals, a starting balance of `100`, no transaction log. The second sample, `gems.yml`, is not installed; copy it from the plugin's resources when you want to see a fuller currency.
+
+## The database
+
+Balances live in the database Waves manages, set in `plugins/Waves/storage.yml`. SQLite is the default and needs nothing; MySQL, MariaDB and PostgreSQL work for several servers that share players. Currencies creates and migrates its own tables on start. Back the database up before you update the plugin and never run an older plugin version against a database a newer one has migrated. See [Database](/plugins/currencies/configuration/#database).
+
+## Switching on optional features
+
+Several features are off until you set them up:
+
+- A **second currency**: add a file to `currencies/`, see [Currency files](/plugins/currencies/currency-files/).
+- **Exchange**: list a direction in `exchange.yml`, see [Exchange](/plugins/currencies/exchange/).
+- **Vault**: set `vault` in `config.yml`, see [Vault](/plugins/currencies/configuration/#vault).
+- **Metrics endpoint**: `http.yml` ships with `enabled: false`, see [Insights and metrics](/plugins/currencies/insights-and-metrics/).
+- **Discord alerts**: `alerts` in `config.yml`, see [Guard and alerts](/plugins/currencies/guard-and-alerts/).
+
+## Permissions on a new server
+
+Player commands such as `/balance` and `/pay` are on for players by default, the admin commands are for operators. Give a group the nodes it needs on [Permissions](/plugins/currencies/permissions/). A currency has its own nodes too, so players can be allowed to pay `coins` and not `gems`.

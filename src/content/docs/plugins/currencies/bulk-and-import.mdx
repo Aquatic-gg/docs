@@ -1,0 +1,329 @@
+---
+title: Bulk changes and import
+description: Change one balance or many with /currency give, take, set and reset, preview bulk runs before they start, and import balances from another economy plugin.
+sidebar:
+  order: 17
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+This page covers the admin tools that change balances: single-player changes, bulk changes over a group of players, and importing balances from another economy plugin. Every command here belongs to the `/currency` root, which needs `aquatic.currencies.admin`. The treasury admin command is described on [Payments](/plugins/currencies/payments/).
+
+## Changing one player
+
+`give`, `take`, `set` and `reset` change the balance of a player who has joined the server before, online or not. The change applies immediately.
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency give',
+      arguments: '<player> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.give',
+      description: 'Adds the amount to the balance.',
+    },
+    {
+      command: '/currency take',
+      arguments: '<player> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.take',
+      description: 'Removes the amount. Refused when the balance cannot cover it.',
+    },
+    {
+      command: '/currency set',
+      arguments: '<player> <amount> [currency]',
+      permission: 'aquatic.currencies.admin.set',
+      description: 'Sets the balance to the amount.',
+    },
+    {
+      command: '/currency reset',
+      arguments: '<player> [currency]',
+      permission: 'aquatic.currencies.admin.reset',
+      description: 'Sets the balance to the currency starting amount.',
+    },
+  ]}
+/>
+
+- `[currency]` defaults to `default-currency` from [config.yml](/plugins/currencies/configuration/).
+- Each command also checks `aquatic.currencies.admin.<operation>.<currency key>`, for example `aquatic.currencies.admin.give.gems`. Grant it to allow an admin one currency only. All of these nodes default to operators.
+- Each change is one atomic operation. When the currency logs transactions, the entry names the admin as the actor and `admin/give`, `admin/take`, `admin/set` or `admin/reset` as the cause.
+- `reset` writes the starting amount of the currency, it does not write zero. `set` cannot write zero either, because an amount must be at least one unit; use `take` or `reset` for that.
+
+### Amount format
+
+An amount is digits with an optional decimal point, such as `250` or `12.5`. The decimal separator of the currency is accepted too.
+
+- Compact suffixes are accepted, case-insensitive: `k`, `m`, `b`, `t`, `q`. `1.5k` is 1500.
+- At most 19 digits before the point, 18 after it, 32 characters in total. No sign and no exponent.
+- More decimals than the currency keeps are refused, not rounded.
+- The amount must be at least one unit and within the currency limits.
+
+### Per-currency admin command
+
+A currency file can expose its own admin command, for example `/gems give`. It is off by default; see [Currency files](/plugins/currencies/currency-files/) for the `commands.admin` section. It offers `give`, `take`, `set`, `reset` and `treasury`. It has no `reload`, `confirm`, `cancel` or `status`: bulk previews started from it are confirmed with `/currency confirm`.
+
+## Bulk changes
+
+Put a selector in place of the player and the same `give`, `take`, `set` and `reset` commands change many balances in one run. A bulk run never starts straight away: the command shows a preview, and nothing changes until you confirm it.
+
+### Selectors
+
+| Selector | Targets |
+| --- | --- |
+| `+all` | Every player online now. |
+| `+group.<name>` | Online players who hold the permission `group.<name>`. The name is 1 to 32 characters of `a-z`, `0-9`, `_` and `-`. |
+| `+stored` | Every stored balance of the currency, online or not. |
+| any other word | One player, changed immediately as in the previous section. |
+
+- `"*"` and `"@a"` (quoted) mean the same as `+all`, and `"@g:<name>"` the same as `+group.<name>`. Prefer the `+` forms: an unquoted word stops at `@`, `*` and `:`.
+- A word that starts with `+` is first tried as an exact, case-sensitive player name, and used as a selector otherwise.
+- A selection with nobody in it starts no run and replies with a message that nobody was selected.
+- Selectors work for virtual currencies only.
+
+### Preview, confirm, cancel
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency give|take|set|reset',
+      arguments: '<selector> <amount> [currency]',
+      permission: 'aquatic.currencies.bulk.<operation>',
+      description: 'Counts the selection without changing anything and prints a preview with a confirmation token. Also needs the matching aquatic.currencies.admin.<operation> permission.',
+    },
+    {
+      command: '/currency confirm',
+      arguments: '<token>',
+      permission: 'aquatic.currencies.bulk.control',
+      description: 'Starts exactly the previewed run. The bulk permission of the operation is checked again.',
+    },
+    {
+      command: '/currency cancel',
+      permission: 'aquatic.currencies.bulk.control',
+      description: 'Stops every running bulk run before its next chunk.',
+    },
+    {
+      command: '/currency status',
+      permission: 'aquatic.currencies.bulk.control',
+      description: 'Lists the running bulk runs with processed and total players.',
+    },
+  ]}
+/>
+
+1. Run for example `/currency give +all 500 gems`. The preview shows how many players were selected, how many balances would change, how many would be skipped, the net change, an estimated duration in seconds, and a token.
+2. Run `/currency confirm <token>` within 60 seconds. The token is single-use. An unknown, expired or already used token is refused, and the run does not start.
+3. The sender who confirmed gets progress messages every 10 percent or every 5 seconds, whichever comes first, and a summary at the end.
+
+Good to know:
+
+- Each sender holds one pending preview; a new preview replaces it. The console, RCON and command blocks share one owner.
+- Only one bulk run per currency at a time. A second confirmation for the same currency is refused as busy.
+- `cancel` keeps what was already applied. Players the run did not reach are not changed.
+- When the plugin is disabled, running bulk runs are stopped and pending previews are dropped.
+
+### Limits and speed
+
+- A run covers at most 1,000,000 players. Larger selections need to be split.
+- Balances are written in chunks of 250 players per database transaction. A chunk applies as a unit, and the summary counts the players of a failed chunk as failed.
+- A bulk run does not post transaction events and shows no toasts, so players are not spammed. The transaction log still carries the cause, such as `give @a`, when the currency logs.
+- Other servers on the same database drop their cached balances within about a second after a chunk.
+- Each player is decided once per run. A run id is kept for 30 days, so a run that was interrupted and repeated cannot pay anyone twice.
+
+### What the summary reports
+
+| Field | Meaning |
+| --- | --- |
+| applied | Balances that changed. |
+| skipped | Players left as they were: balance already equal, `take` the balance cannot cover, `give` that would pass the maximum, invalid rows, duplicates and rows already done. |
+| failed | Players of a chunk that could not be written. |
+| net | The total change of all balances. |
+
+A `take` that a balance cannot cover is skipped, never clamped to zero. A `give` that would pass the currency maximum is skipped. `reset` writes the starting amount of the currency.
+
+A cancelled run says that the players not reached were not changed. A run interrupted by a shutdown says so, and a failed run shows a short reason; the full cause is in the server log. The texts live in the `bulk:` section of the plugin language file.
+
+### Permissions
+
+| Node | Default | Description |
+| --- | --- | --- |
+| `aquatic.currencies.admin` | op | The `/currency` admin root. |
+| `aquatic.currencies.bulk.give` | op | Preview and run bulk `give`. |
+| `aquatic.currencies.bulk.take` | op | Preview and run bulk `take`. |
+| `aquatic.currencies.bulk.set` | op | Preview and run bulk `set`. |
+| `aquatic.currencies.bulk.reset` | op | Preview and run bulk `reset`. |
+| `aquatic.currencies.bulk.control` | op | `confirm`, `cancel` and `status`. |
+
+The full list is on [Permissions](/plugins/currencies/permissions/).
+
+## Importing balances
+
+`/currency import <source> [--dry-run]` copies balances from another economy plugin into a virtual currency of Currencies. It runs from the console or in game.
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency import',
+      arguments: '<source> [--dry-run]',
+      permission: 'aquatic.currencies.import',
+      description: 'Imports the balances of a source. With --dry-run it only reads and reports. Also needs aquatic.currencies.admin.',
+    },
+    {
+      command: '/currency restore',
+      arguments: '<file> [--dry-run]',
+      permission: 'aquatic.currencies.admin.restore',
+      description: 'Restores a balance backup, including the one an import writes before it starts.',
+    },
+  ]}
+/>
+
+Always dry-run first. A dry run goes through the same checks and reads the same data, but writes nothing: no backup, no ledger entry and no report file.
+
+### Supported sources
+
+| Source | Reads | Needs |
+| --- | --- | --- |
+| `essentials` | The `<uuid>.yml` account files of EssentialsX in `Essentials/userdata`. | Essentials disabled. |
+| `vault` | Balances of every player the server knows, asked from whichever economy plugin serves Vault. | A foreign Vault economy installed, and Currencies not serving Vault itself. |
+| `tokenmanager` | `TokenManager/data.yml`, or its database table `tokenmanager`. | TokenManager disabled. `source-currency` must stay unset. |
+| `gemseconomy` | `GemsEconomy/data.yml`, or its database tables. | GemsEconomy disabled. `source-currency` picks the currency when there are several. |
+| `playerpoints` | The `playerpoints_points` table, the SQLite file `PlayerPoints/playerpoints.db` by default. | PlayerPoints disabled. `source-currency` must stay unset. |
+| `cmi` | The `CMI_users` table. | A `database` section, CMI disabled. `source-currency` must stay unset. |
+| `coinsengine` | The users table of CoinsEngine or ExcellentEconomy. | `database`, `table` and `source-currency`, both plugins disabled. |
+| `beasttokens` | A balance column of the BeastTokens database. | `database`, `table` and `source-currency`, BeastTokens disabled. |
+| `ultraeconomy` | A balance column of the Ultra Economy database. | `database`, `table` and `source-currency`, UltraEconomy disabled. |
+
+Notes per source:
+
+- **Essentials.** Files whose name is not a player UUID, files over 1 MiB, files that are not valid YAML or have no readable `money`, and NPC accounts are counted and skipped, never imported.
+- **Vault.** Vault has no way to tell whether an account exists, so a balance of exactly 0 is skipped as "zero or no account" and the player keeps their balance in Currencies. The Vault bridge already rounds to two decimals (half-even) before the `rounding` key applies. The import is refused when no foreign economy answers.
+- **TokenManager.** Keys of `Players` are UUIDs, or player names in offline mode. A name counts only when exactly one known player carries it.
+- **GemsEconomy.** `source-currency` is a currency UUID, or its singular or plural name, case-insensitive. Unset is accepted only when the storage holds exactly one currency. For the database, set `table-prefix`: the tables are `<prefix>_currencies` and `<prefix>_accounts`.
+- **PlayerPoints.** The old layout keyed by player name cannot be mapped to players and is refused.
+- **CMI.** The location of its SQLite file is not guessed, so `database` is required.
+- **CoinsEngine.** `source-currency` is the name of the currency column in the users table; when it is unset or is no column, the import is refused and lists the columns it found.
+- **BeastTokens and Ultra Economy.** The table layout of these two is not verified, so nothing is guessed: name the table and the balance column (`source-currency`) as they are in your database. The player column must be exactly one of `uuid`, `player_uuid`, `owner_uuid` or `player` and hold UUIDs. Only database storage is read; convert file storage with the plugin first.
+
+Plugin-based sources are refused while the foreign plugin is enabled, because it may still write to its storage. A refusal names the plugin. Use the `plugins` key to change which plugin names are checked.
+
+### migration.yml
+
+The file is read once when the plugin starts, so restart the server after editing it; `/currency reload` does not re-read it. A value that does not fit disables every source and the console names the line. An unknown key only logs a warning.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `version` | number | `1` | Format version of the file. |
+| `sources.<id>` | section | per source | Settings of one source. A source without a section cannot be imported. |
+| `target` | text | `money` | Key of the virtual currency the balances go into. An unknown or item currency is refused. |
+| `rounding` | text | `floor` | How an amount with more decimals than the currency is rounded: `floor`, `down`, `up`, `ceiling`, `half-up`, `half-down` or `half-even`. `floor` never raises a balance; `down` cuts toward zero, so a debt shrinks. |
+| `mode` | text | `set` | `set` makes the balance equal to the imported amount and is safe to repeat. `add` adds the amount on top. |
+| `source-currency` | text | unset | Which currency or column of the source to read. Rules differ per source, see the table above. |
+| `path` | text | per source | File or folder to read, relative to the plugins folder. It may not leave that folder. |
+| `table` | text | per source | Table name, letters, digits and `_` only. |
+| `table-prefix` | text | unset | Prefix of the tables of GemsEconomy. |
+| `plugins` | list | the source plugin | Names of the plugins that must be disabled before the import, 1 to 8 names. Replaces the default names of the source. |
+| `database` | section | per source | Where to read a database from. |
+| `vault.per-tick` | number | `50` | `vault` only: balances asked from the foreign economy per server tick, 1 to 500. |
+
+The `database` section of a source takes the same keys as the database section of Waves, but only `sqlite` and `mysql` can be read:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | text | `sqlite` | `sqlite` or `mysql`. |
+| `file` | text | none | SQLite only: the file, relative to the plugins folder. It must exist, and it is never read while a journal or WAL file exists. |
+| `host` | text | `localhost` | MySQL only. |
+| `port` | number | `3306` | MySQL only. |
+| `database` | text | none | MySQL only: the database name. Set it, the built-in default is not your database. |
+| `username` | text | empty | MySQL only. |
+| `password` | text | empty | MySQL only. |
+
+The database is opened read-only. MySQL is read as one consistent snapshot, but writes by another server to the same database cannot be detected. A whole table is read into memory, so a table with 1,000,000 rows or more is refused.
+
+The shipped file has the sources that have a usable default switched on, and the rest as commented examples:
+
+```yaml title="plugins/Currencies/migration.yml"
+version: 1
+sources:
+  essentials:
+    target: money
+    rounding: floor
+    mode: set
+    path: Essentials/userdata
+  vault:
+    target: money
+    rounding: floor
+    mode: set
+    vault:
+      per-tick: 50
+  tokenmanager:
+    target: money
+    rounding: floor
+    mode: set
+    path: TokenManager/data.yml
+  gemseconomy:
+    target: money
+    rounding: floor
+    mode: set
+    path: GemsEconomy/data.yml
+  playerpoints:
+    target: money
+    rounding: floor
+    mode: set
+```
+
+A source that reads a MySQL database and a second currency from the same plugin:
+
+```yaml title="plugins/Currencies/migration.yml"
+version: 1
+sources:
+  gemseconomy:
+    target: gems
+    mode: set
+    source-currency: Gems
+    table-prefix: gemseconomy
+    database:
+      type: mysql
+      host: localhost
+      database: survival
+      username: gems
+      password: ""
+  cmi:
+    target: money
+    database:
+      type: sqlite
+      file: CMI/cmi.sqlite.db
+```
+
+Keep the password out of version control, as with any config that holds one.
+
+### What an import does
+
+1. **Preflight.** The source settings, the files or tables and the foreign plugin state are checked. A refusal prints the reason and the key to fix; a warning, such as the Vault rounding, is printed and the run goes on.
+2. **Read.** Every row is turned into an amount and judged in this order: corrupt, unknown player, duplicate (the first row wins), above the currency maximum, below its minimum, otherwise rounded and accepted. Players the server has never seen are skipped, they are never created. A negative balance is imported only in `set` mode where the currency minimum allows it; in `add` mode it counts as invalid.
+3. **Backup.** A real run first writes a CSV of the whole target currency to `plugins/Currencies/backups/import.<source>-<currency>-<date>-<time>.csv`. If the backup fails, nothing is imported.
+4. **Write.** The accepted rows go through the bulk engine described above, so the same chunking, cancel and speed rules apply. `mode: set` sets the balance, `mode: add` deposits.
+5. **Report.** A summary is printed to the sender and written to `plugins/Currencies/migration/reports/<run>-<date>-<time>.yml`.
+
+Only one import runs at a time, and over 1,000,000 rows nothing is imported. Rows are written under the cause `import <source>` in the transaction log.
+
+### Repeating an import
+
+The run id is `import.<source>.<currency>`. When a real run completes, it is recorded in `plugins/Currencies/migration/ledger.yml`, and a second real run for the same source and currency is refused. To import again on purpose, remove that entry from the ledger first. A dry run is always allowed.
+
+A run that was cancelled, interrupted by a shutdown or failed is not recorded as finished. Run the same command again: players already decided are not paid twice, and the rest are completed. In `set` mode a repeated import writes the same balances anyway; in `add` mode this protection is what keeps the balances from doubling.
+
+To undo an import, restore the backup file with `/currency restore`.
+
+### Reading the report
+
+The summary lines look like this:
+
+```text title="Dry run output"
+Dry run import.essentials.money into money
+Read 1842: applied 1790, unchanged 31, already done 0
+Skipped: corrupt 3, unknown players 12, npc accounts 2, duplicates 4, zero or no account 0
+Out of bounds: above max 0, below min 0; rejected by Waves: invalid 0, insufficient 0
+Rounded 214 rows, total change 18452.30
+```
+
+A real run starts with `Import` instead of `Dry run`, and cancelled, interrupted and failed runs add a line of their own. `Rounded` counts the rows whose amount lost decimals, and `total change` is the net change of all balances.
+
+### Language file
+
+The messages of the import live in their own file, `plugins/Currencies/migration/lang/en_us.yml`, which ships with the plugin. It holds the report lines, the refusals (`unknown-source`, `no-settings`, `unknown-currency`, `already-finished`, `too-many-rows`, `backup-failed`, `busy` and others) and the preflight reasons. To translate, copy it to another locale file name, for example `cs_cz.yml`, and edit the text. The texts are MiniMessage, and the `<arg:...>` values are filled in by the import, so keep them. Every key also has a built-in English default.

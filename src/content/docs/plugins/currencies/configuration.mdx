@@ -1,0 +1,176 @@
+---
+title: Configuration
+description: The files Currencies writes on first start, every key of config.yml, language files and overrides, Vault, PlaceholderAPI, storage and what /currency reload re-reads.
+sidebar:
+  order: 4
+---
+
+Currencies keeps its settings in `plugins/Currencies/`. Every file is written from a commented copy bundled with the plugin the first time it is needed, so you edit a file that already explains itself. An unknown key is an error that names the file, the line and the keys that are allowed, and the file is not used until it is fixed.
+
+## Files in the plugin folder
+
+| File or folder | Written on first start | Purpose |
+| --- | --- | --- |
+| `config.yml` | yes | Plugin-wide settings, described below. |
+| `currencies/coins.yml` | only when the `currencies/` folder does not exist | One file per currency; see [Currency files](/plugins/currencies/currency-files/). |
+| `lang/en.yml`, `lang/cs.yml` | yes, each when missing | Player messages, see [Language files](#language-files). |
+| `exchange.yml` | yes | Exchange directions and rates, see [Exchange](/plugins/currencies/exchange/). |
+| `safety.yml`, `safety/lang/` | yes | Transaction history and safety settings, see [History and safety](/plugins/currencies/history-and-safety/). |
+| `http.yml` | yes, with `enabled: false` | The metrics endpoint, see [Insights and metrics](/plugins/currencies/insights-and-metrics/). |
+| `migration.yml`, `migration/lang/` | yes | Importing balances from other plugins, see [Bulk and import](/plugins/currencies/bulk-and-import/). |
+| `menus/wallet.yml`, `baltop.yml`, `pay.yml`, `history.yml` | yes, while `menus.enabled` is `true` | The menus, see [Menus and toasts](/plugins/currencies/menus-and-toasts/). |
+
+A missing file is created byte for byte from the bundled copy, comments included. Delete a file to get the default back. The sample `gems.yml` is never installed for you; [Currency files](/plugins/currencies/currency-files/) explains how to use it.
+
+Files of a plugin that is older than the installed version are migrated when they load, and the original is kept next to it as `config.yml.v1-<date>-<time>.bak`. A file written by a newer version than the plugin knows is refused and left untouched.
+
+## config.yml
+
+The shipped file, in short:
+
+```yaml title="plugins/Currencies/config.yml"
+config-version: 1
+default-currency: ""
+confirm-seconds: 30
+vault: ""
+menus:
+  enabled: true
+  bedrock-forms: true
+```
+
+`config-version` is managed by the plugin; leave it alone.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `default-currency` | currency key | `""` | The currency a command uses when the player names none. Empty, or a key that is not loaded, means the first loaded currency by key; a key that is not loaded is reported as a warning. |
+| `confirm-seconds` | integer | `30` | Seconds a player has to confirm a payment that asks for confirmation. Allowed `5` to `300`. |
+| `vault` | currency key | `""` | The currency Vault plugins see as the server economy. Empty serves none. See [Vault](#vault). |
+| `defaults` | block | commented out | Limits for every currency that does not set its own, see [Defaults and requests](#defaults-and-requests). |
+| `requests` | block | commented out | Payment requests between players, see [Defaults and requests](#defaults-and-requests). |
+| `alerts` | block | commented out | Webhook alerts, see [Guard and alerts](/plugins/currencies/guard-and-alerts/). |
+| `menus.enabled` | boolean | `true` | `false` loads no menu file and the commands answer in chat. |
+| `menus.bedrock-forms` | boolean | `true` | Bedrock players get a form instead of a chest menu. Read each time a menu opens. |
+
+A currency key is 1 to 32 characters of `a-z`, `0-9` and `-`.
+
+### Defaults and requests
+
+The `defaults` and `requests` blocks ship commented out, so the values below are the built-in ones. Remove the `#` to change them.
+
+```yaml title="plugins/Currencies/config.yml"
+defaults:
+  cooldown-seconds: 5
+requests:
+  enabled: true
+  expiry-seconds: 300
+```
+
+`defaults` takes the same keys as the `limits:` block of a currency file; a currency that sets a key itself overrides it.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaults.min-pay` | amount | unset | Smallest payment. Must not exceed `max-pay`. |
+| `defaults.max-pay` | amount | unset | Largest payment. |
+| `defaults.daily-limit` | amount | unset | Daily payment limit per player, see [Payments](/plugins/currencies/payments/). |
+| `defaults.cooldown-seconds` | integer | `5` in the shipped file | Seconds between two payments, `0` to `3600`. |
+| `defaults.pay-tax` | block | unset | A tax taken from each payment. |
+
+Amounts are plain decimals such as `10` or `2.5`, written in quotes when you want every digit kept. The meaning of each limit is on [Payments](/plugins/currencies/payments/).
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `requests.enabled` | boolean | `true` | `false` switches payment requests off. |
+| `requests.expiry-seconds` | integer | `300` | How long a request stays open, `30` to `86400`. |
+| `requests.max-open-per-player` | integer | `5` | Open requests one player may have sent, `1` to `50`. |
+| `requests.max-open-per-target` | integer | `10` | Open requests one player may have received, `1` to `100`. |
+| `requests.memo-length` | integer | `64` | Longest note on a request, `0` to `100`. |
+| `requests.cooldown-seconds` | integer | `5` | Seconds between two requests, `0` to `3600`. |
+
+A currency can override the `requests:` block too. How requests and payments behave is on [Payments](/plugins/currencies/payments/).
+
+### Alerts
+
+The `alerts:` block configures where alerts are delivered. Its keys are `enabled`, `webhook`, `batch-seconds` (`1` to `300`), `max-per-message` (`1` to `25`), `queue-capacity` (`16` to `10000`) and a `retry` block. They are documented with the rules that raise alerts on [Guard and alerts](/plugins/currencies/guard-and-alerts/).
+
+:::caution[The webhook URL is a secret]
+Treat the webhook address like a password: do not paste it into issues or screenshots.
+:::
+
+## Language files
+
+Player messages live in `lang/<locale>.yml`. The plugin installs `en.yml` and `cs.yml` when they are missing. Any other `lang/<locale>.yml` you add is read as well; a file whose name is not a locale id is ignored with a warning.
+
+For every message the plugin tries, in order, the player's exact locale (`cs_cz`), the language of that locale (`cs`), the default locale `en_us`, and finally the text built into the plugin. Keys missing from the default locale file are added to it with the built-in text, so a new version never leaves a message empty. Edit a message by editing its entry; a file with errors is reported and the previous version stays active.
+
+Messages are nested by topic. A message is written in MiniMessage and receives values named `<arg:...>`:
+
+```yaml title="plugins/Currencies/lang/en.yml"
+pay:
+  sent: "<gray>You paid <green><arg:amount></green> to <white><arg:player></white>."
+```
+
+Which `<arg:...>` values a message gets is visible in the shipped text of that message, so keep the ones you need when you reword it.
+
+A single currency can replace a message for itself in its `messages:` block, see [Currency files](/plugins/currencies/currency-files/#messages). The safety module and the import module have their own `safety/lang/` and `migration/lang/` folders.
+
+## Vault
+
+Set `vault` to the key of one currency and Vault plugins see that currency as the server economy. A key that is not loaded, or Vault not being installed, is reported in the console and nothing is served. Changing `vault` and running `/currency reload` switches the economy at once, and an empty value ends it.
+
+Plugins that look the economy up once, when they enable, only find it if Waves knows the currency by then. Name the same key in Waves' own file and restart:
+
+```yaml title="plugins/Waves/currencies.yml"
+vault:
+  serve: coins
+```
+
+A currency also has to opt in to be visible to VaultUnlocked-aware plugins, see the `currency.vault` key on [Currency files](/plugins/currencies/currency-files/#the-currency-section). Classic Vault plugins only ever see the one currency named by `vault`.
+
+## PlaceholderAPI
+
+With PlaceholderAPI installed, Waves registers one expansion named `waves`. Two spellings work. Without a colon the request is split at each `_`, with a colon it is read as written:
+
+| Placeholder | Reads |
+| --- | --- |
+| `%waves_currency_coins_balance%` | the balance of `coins` of the player |
+| `%waves_currency_coins_rank%` | the rank of the player on the `coins` leaderboard |
+| `%waves_currency-top_coins_1_name%` | the name of the player in first place |
+| `%waves_currencies:board:coins:earned:top:1:name%` | a board place, see [Currency files](/plugins/currencies/currency-files/#placeholders) |
+
+The full list is under [Placeholders](/plugins/currencies/currency-files/#placeholders). The same names work in any Waves text as `<currency:coins:balance>`.
+
+## Database
+
+Balances are stored through Waves' database, configured in `plugins/Waves/storage.yml`: `database.type` is `sqlite` (the default, a `waves.db` file), `mysql`, `mariadb` or `postgresql`, with a connection pool. Changing the database needs a restart. Currencies creates and migrates its own tables when it starts; there is nothing to set up by hand. Back up the database before you update the plugin, and do not run an older plugin version against a database a newer one has migrated.
+
+## Reloading
+
+`/currency reload` re-reads, without a restart:
+
+- `config.yml` and the language files;
+- every file in `currencies/`, registering new currencies, replacing changed ones and removing deleted ones (balances of a removed currency are kept);
+- the command labels of the currency files;
+- `exchange.yml`, `safety.yml` and the menu files;
+- the toast blocks of the currency files;
+- the `vault` setting.
+
+A file that fails to load keeps the version that was loaded and is reported in the console and in the reload answer, which lists the first ten problems. Fix the file and reload again.
+
+These need a restart:
+
+- `http.yml` and `alerts.queue-capacity`;
+- the database in `plugins/Waves/storage.yml`;
+- `plugins/Waves/currencies.yml`;
+- a change of `scale` for a currency that already has balances, which is refused.
+
+Reload also reports a missing Vault, a currency named in `vault` that is not loaded, and registered command labels another plugin already holds.
+
+## Other files
+
+| File | What it configures |
+| --- | --- |
+| `exchange.yml` | [Exchange](/plugins/currencies/exchange/) |
+| `safety.yml` | [History and safety](/plugins/currencies/history-and-safety/) |
+| `http.yml` | [Insights and metrics](/plugins/currencies/insights-and-metrics/) |
+| `migration.yml` | [Bulk and import](/plugins/currencies/bulk-and-import/) |
+| `menus/*.yml` | [Menus and toasts](/plugins/currencies/menus-and-toasts/) |

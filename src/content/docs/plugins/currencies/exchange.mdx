@@ -1,0 +1,163 @@
+---
+title: Exchange
+description: Let players convert one virtual currency into another at rates, fees and limits you set in exchange.yml, with a confirmation step and safeguards against loops.
+sidebar:
+  order: 10
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+Players convert one virtual currency into another with `/exchange`. Everything is controlled by `exchange.yml`: you list the directions you allow, each with a rate, an optional fee, limits and a cooldown. Nothing is exchangeable until you list a direction. Item (physical) currencies are never exchanged here.
+
+## Commands
+
+<CommandTable
+  commands={[
+    {
+      command: '/exchange <from> <to> <amount>',
+      arguments: 'from: currency key, to: currency key, amount: amount of from',
+      permission: 'aquatic.currencies.exchange',
+      description: 'Shows a preview and asks for confirmation, or exchanges at once when confirm is false. Players only.',
+    },
+    {
+      command: '/exchange confirm <token>',
+      arguments: 'token: word, up to 16 characters',
+      permission: 'aquatic.currencies.exchange',
+      description: 'Commits the preview that carries this token. Players only.',
+    },
+    {
+      command: '/exchange reload',
+      permission: 'aquatic.currencies.exchange-reload',
+      description: 'Reads exchange.yml again. Works from the console.',
+    },
+  ]}
+/>
+
+`aquatic.currencies.exchange` is granted to everyone by default, `aquatic.currencies.exchange-reload` to operators. There are no per-currency exchange permissions: a player who holds the node may use every listed direction.
+
+Tab completion offers the currencies that have a usable direction, then the targets of the chosen one. The amount is read like every amount of the plugin: `12`, `0.5`, `1.5k`, `2M`. It must be positive and may not have more decimals than the currency you give up keeps.
+
+A preview looks like this (the texts are in `lang/en.yml`):
+
+```text
+Exchange 1,000 coins for 9 gems (rate 0.01, fee 5%). Confirm within 30s with /exchange confirm k3x9q2.
+```
+
+The token works once, only for the player who got it, and is dropped when that player leaves. A confirmation checks everything again at that moment: the limits, the cooldown, the balances and the rates in force. If `exchange.yml` was reloaded in between (or the registered currencies changed), the confirmation is refused with "the rates changed" and the player runs the exchange again.
+
+The two balances change together or not at all. The receipt shows what the balances really moved. Each exchange is a transaction with the source `currencies:exchange` and the direction (`coins->gems`) as its reason, so it appears in the history of a currency that logs its changes, and a currency's `toasts` labels may name it.
+
+## exchange.yml
+
+The plugin writes the file to `plugins/Currencies/exchange.yml` on the first start. Rates, fees and limits are written as text (in quotes) so every digit is kept.
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | `false` refuses every exchange with "Exchanges are switched off". |
+| `confirm` | boolean | `true` | `true` asks for `/exchange confirm <token>`, `false` exchanges at once. |
+| `confirm-ttl` | duration | `30s` | How long a preview can be confirmed, `5s` to `10m`. Any other value is reported and `30s` is used. |
+| `directions` | list | `[]` | The allowed directions, at most 512 are read; the rest are named in the console and left out. |
+
+Each entry of `directions`:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `from` | currency key | required | The currency given up. A virtual currency; it may not equal `to`. |
+| `to` | currency key | required | The currency received. A virtual currency. |
+| `rate` | number as text | required | Units of `to` paid for one unit of `from`. Greater than 0, at most 18 significant digits, plain digits with an optional point (no exponent). |
+| `fee` | number as text | `"0"` | Fraction taken from the payout, from `"0"` up to but not including `"1"`: `"0.05"` is 5%. The fee is destroyed, not paid to anyone. |
+| `min` | number as text | unset | Least amount of `from` in one exchange. Greater than 0. |
+| `max` | number as text | unset | Most amount of `from` in one exchange. Greater than 0 and not below `min`. |
+| `cooldown` | duration | `0s` | Wait between two exchanges of one player in this direction, up to `7d`. |
+| `enabled` | boolean | `true` | `false` keeps the entry in the file but switches the direction off. |
+
+`min` and `max` may not have more decimals than `from` keeps. A `min` that would pay less than one unit of `to` is refused: with a `to` currency that keeps no decimals, `min` must be large enough to pay at least 1.
+
+Durations are a whole number and a unit: `500ms`, `30s`, `5m`, `2h`, `1d`. A bare `0` is zero. The cooldown starts only after an exchange went through, runs per player and direction, and is not kept over a restart.
+
+```yaml title="plugins/Currencies/exchange.yml" {7-8}
+enabled: true
+confirm: true
+confirm-ttl: 30s
+directions:
+  - from: coins
+    to: gems
+    rate: "0.01"
+    fee: "0.05"
+    min: "200"
+    max: "100000"
+    cooldown: 30s
+  - from: gems
+    to: coins
+    rate: "80"
+    enabled: false
+```
+
+Here 1 coin buys 0.01 gems before the fee, so the effective rate is `0.01 * 0.95 = 0.0095`. If `gems` keeps no decimals, 1000 coins pay 9 gems (`9.5` cut down). The second direction is listed but switched off.
+
+### How the payout is rounded
+
+Every step rounds down, so neither the fee nor a currency's decimals create value. The effective rate is `rate * (1 - fee)` cut to 18 significant digits, and the payout is the amount times that rate, cut to the decimals of the currency received. An amount that would pay nothing is refused.
+
+### Loops that would print money
+
+If a pair of directions, or a ring of any number of currencies (coins to gems to tokens to coins), returns more than 1 per unit after the fees, every direction of that loop is switched off and the loop is named in the console. A loop that returns exactly 1 is kept. Only enabled directions count, and the check judges the configured rates whether or not the currencies are registered yet.
+
+The check has a fixed work budget. A file that exceeds it (for example one with hundreds of directions chained with rates above 1) uses no direction at all and the console says the check could not finish.
+
+### Mistakes in the file
+
+A direction with a mistake is switched off and named in the console as `exchange.yml coins->gems: <reason>; direction disabled`; the other directions keep working. Reported reasons include: a key that is not a valid currency key, `from` equal to `to`, a rate, fee, min or max that is not a number or is out of range, `min` above `max`, a cooldown over `7d`, a direction listed twice, a currency that is not registered, a currency that is physical, limits with more decimals than the currency keeps, and a `min` that pays nothing. Currencies registered later by another plugin are matched automatically: the directions are bound again the next time someone uses `/exchange`.
+
+A file that cannot be read at all keeps the rates in force and logs the report.
+
+## Reloading
+
+`/exchange reload` reads `exchange.yml` again and answers with the number of usable directions and of problems; the problem details go to the console. `/currency reload` reloads the files of the plugin, `exchange.yml` included, and lists the problems in its reply; it needs the `/currency` node `aquatic.currencies.admin` and `aquatic.currencies.reload` (operators by default).
+
+## Why an exchange is refused
+
+Every refusal is a message, so you can reword it. Nothing is taken from the player for any of these, except that a database failure may leave the balances changed: the player is told to check them.
+
+| Message key | Shown when |
+| --- | --- |
+| `exchange.disabled` | `enabled: false` in the file. |
+| `exchange.unknown-currency` | A typed currency does not exist. |
+| `exchange.physical` | One of the currencies is an item currency. |
+| `exchange.direction-disabled` | The direction is not listed, is switched off, or was dropped because of a mistake or a loop. |
+| `exchange.invalid-amount` | Not positive, too many decimals, or absurdly large. |
+| `exchange.below-min`, `exchange.above-max` | Outside `min` or `max` of the direction. |
+| `exchange.zero-credit` | The amount pays less than one unit of the target. |
+| `exchange.cooldown` | The direction's cooldown for this player is still running. |
+| `exchange.insufficient` | The player does not have the amount. |
+| `exchange.above-balance-max` | The payout would take the balance above the maximum of the target currency. |
+| `exchange.cancelled` | Another plugin cancelled the transaction. |
+| `exchange.unavailable` | A currency is not served right now. |
+| `exchange.confirm-unknown` | The token is unknown, expired, used, or belongs to another player. |
+| `exchange.rates-changed` | The rates were reloaded after the preview. |
+| `exchange.busy` | The player's previous exchange is still running. |
+| `exchange.failed` | The database failed. |
+
+## Messages
+
+All texts live under `exchange:` in `lang/en.yml` and `lang/cs.yml` (the language of each player is used). Besides the keys above:
+
+| Key | Arguments |
+| --- | --- |
+| `exchange.preview` | `from-amount`, `to-amount`, `rate`, `fee`, `seconds`, `token` |
+| `exchange.receipt` | `from-amount`, `to-amount` |
+| `exchange.below-min`, `exchange.above-max` | `min`, `max` |
+| `exchange.cooldown` | `time` |
+| `exchange.reloaded` | `directions`, `problems` |
+
+The shipped `exchange.receipt` is a block of two lines plus a sound, as an example of a reply with actions. A currency file can replace any `exchange.*` reply for exchanges that give up that currency with its `messages:` section; the text then also receives `<arg:symbol>`.
+
+## Other entry points
+
+Menus can run the same exchange with the `currencies:exchange` action, and Bedrock players get an exchange form from the wallet form. Both use the same checks, confirmation and cooldown as the command; the shipped menus do not contain an exchange button. See [Menus and toasts](/plugins/currencies/menus-and-toasts/).
+
+Other plugins can read the rates through the `ExchangeRates` service of Currencies: the rate of a direction and a quote for an amount, or nothing when the exchange would be refused.
+
+:::note[Planned]
+A currency file accepts `exchange` under `commands:`, but no command is registered from it: the reload reports "no exchange feature in this build, skipped". Use `/exchange` instead.
+:::

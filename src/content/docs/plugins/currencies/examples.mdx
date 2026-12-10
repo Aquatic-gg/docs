@@ -1,0 +1,190 @@
+---
+title: Examples
+description: "Copy-and-paste setups for Currencies: a coins and gems economy, exchange, a Vault economy, inactivity decay and staff alerts."
+sidebar:
+  order: 19
+---
+
+Each example is a complete file or a block you add to a file shown on its own page. Paste it, run `/currency reload`, and read the console: a file with a mistake is reported with its name and line and the previous version stays active.
+
+## A coins and gems economy
+
+Two currencies: `coins` is earned in play and `gems` is the premium currency. `coins` is the shipped `coins.yml` with a pay limit added, and `gems` is the shipped sample.
+
+Start with the server-wide settings:
+
+```yaml title="plugins/Currencies/config.yml"
+config-version: 1
+default-currency: coins
+confirm-seconds: 30
+```
+
+Add a pay cooldown and limits to `coins`:
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+config-version: 1
+symbol: "$"
+aliases: []
+
+pay:
+  enabled: true
+  confirm-above: 5000
+
+currency:
+  display-name: Coins
+  scale: 2
+  rounding: half-even
+  min: 0
+  max: 1000000000
+  starting: 100
+  format:
+    suffix: " coins"
+    grouping: true
+    compact: false
+  log: true
+  leaderboard:
+    enabled: true
+    size: 100
+    refresh-seconds: 60
+
+limits:
+  min-pay: 1
+  max-pay: 50000
+  daily-limit: 100000
+  cooldown-seconds: 5
+  pay-tax:
+    rate: 0.02
+    rounding: down
+    treasury: main
+```
+
+`log: true` is needed for `daily-limit`: the total is summed from the transaction log. A payment above `5000` has to be repeated within `confirm-seconds`. The 2% tax goes to the treasury `main`, which you can read with `/currency treasury main`. See [Payments](/plugins/currencies/payments/).
+
+`gems` is the sample file the plugin ships and does not install. Save it as `currencies/gems.yml`:
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+config-version: 1
+symbol: "*"
+aliases: [gem]
+
+pay:
+  enabled: true
+  confirm-above: 500
+
+currency:
+  display-name: Gems
+  scale: 0
+  min: 0
+  starting: 0
+  format:
+    suffix: " gems"
+    grouping: true
+  leaderboard:
+    enabled: true
+    size: 100
+    refresh-seconds: 60
+
+limits:
+  min-pay: 5
+  max-pay: 10000
+  cooldown-seconds: 10
+  pay-tax:
+    rate: 0.05
+    rounding: down
+
+commands:
+  balance:
+    enabled: true
+    label: gems
+    aliases: [gembal]
+  pay:
+    enabled: true
+    label: paygems
+  top:
+    enabled: true
+    label: gemtop
+```
+
+This also gives players `/gems`, `/paygems` and `/gemtop`. Every command and permission is listed on [Commands](/plugins/currencies/commands/) and [Permissions](/plugins/currencies/permissions/).
+
+## Let players exchange coins for gems
+
+Nothing is exchangeable until a direction is listed in `exchange.yml`. One direction, with a 5% fee that is destroyed, a minimum, a maximum and a cooldown:
+
+```yaml title="plugins/Currencies/exchange.yml"
+enabled: true
+confirm: true
+confirm-ttl: 30s
+directions:
+  - from: coins
+    to: gems
+    rate: "0.01"
+    fee: "0.05"
+    min: "200"
+    max: "100000"
+    cooldown: 30s
+```
+
+1 coin buys `0.01 * 0.95 = 0.0095` gems, and every step is cut down, so `1000` coins pay `9` gems. The minimum is `200` because `gems` keeps no decimals: a smaller amount would pay nothing and the direction would be refused as a whole. A player runs `/exchange coins gems 1000`, sees the preview and confirms it. More on [Exchange](/plugins/currencies/exchange/), including the check that switches off a loop of directions that would print money.
+
+## Serve coins as the Vault economy
+
+Shops and other Vault plugins pay and charge in the currency you name:
+
+```yaml title="plugins/Currencies/config.yml"
+config-version: 1
+default-currency: coins
+confirm-seconds: 30
+vault: coins
+```
+
+Plugins that look the economy up once, when they enable, only find it if Waves knows the currency already. Name the same key in Waves' own file and restart the server:
+
+```yaml title="plugins/Waves/currencies.yml"
+vault:
+  serve: coins
+```
+
+Without Vault installed the `vault` key is only reported. See [Vault](/plugins/currencies/configuration/#vault).
+
+## Take a share from inactive players
+
+Decay charges players who have been away for a while and sends it to a treasury. Add it to the currency file:
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+decay:
+  enabled: true
+  after-days: 30
+  rate: "0.01"
+  floor: "100"
+  schedule: {period-hours: 24, hour: 3, zone: UTC, max-catch-up: 1}
+  exempt: aquatic.currencies.decay.exempt
+  destination: treasury
+  treasury: decay
+```
+
+Every day at 03:00 UTC, a player who has not been on for 30 days loses 1% of everything above 100 gems, and it moves to the treasury `decay`. A player who holds `aquatic.currencies.decay.exempt` is never charged. Decay needs a permission provider such as LuckPerms while `exempt` is set, and a Waves database. Preview a run before you rely on it, see [Inactivity decay](/plugins/currencies/decay/#previewing-and-running).
+
+## Tell staff about large payments
+
+The guard and alerts are off until you switch them on. Alerts need a Discord webhook in `config.yml`; the placeholder below must be replaced by the address of your own webhook and kept private:
+
+```yaml title="plugins/Currencies/config.yml"
+alerts:
+  enabled: true
+  webhook: "https://discord.com/api/webhooks/<id>/<token>"
+```
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+alerts:
+  large-transaction: 100000
+  repeated-payments: {count: 20, window: 10m}
+```
+
+A change above `100000`, or twenty credits to one player within ten minutes, is posted to the channel. A rule in a currency file does nothing without `alerts.enabled` and a webhook in `config.yml`. The payment guard that can also hold or refuse a payment is described on [Guard and alerts](/plugins/currencies/guard-and-alerts/).
+
+## Where to go from here
+
+- [Currency files](/plugins/currencies/currency-files/) for every key of a currency.
+- [Bulk changes and import](/plugins/currencies/bulk-and-import/) to move balances from another economy plugin.
+- [History and safety](/plugins/currencies/history-and-safety/) for rollback and backups, which need `log: true`.

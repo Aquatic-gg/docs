@@ -1,0 +1,44 @@
+---
+title: Currencies
+description: "Virtual and physical money for your server: payments, exchange, vouchers, boosters, history and rollback, built on Waves."
+status: beta
+---
+
+Currencies gives your server any number of currencies. Each is one small YAML file. Players check balances, pay each other, request money and see the richest players. You give, take, set and reset balances for one player or for a whole selection, and you get the tools to keep an economy honest: a transaction log with rollback, backups, freezes, lockdowns and a payment guard.
+
+:::caution[Currencies has no release yet]
+The repository builds version `0.1.0-SNAPSHOT` and depends on [Waves](/waves/), which has no release either. Everything on these pages was checked against the source of the plugin. Where a feature is not implemented yet, the page says so. A download will be linked from [Installation](/plugins/currencies/installation/) when the first release exists.
+:::
+
+## What it does
+
+- **Virtual and physical currencies.** A balance lives in the database; a physical currency is the same money held as items, moved with `/withdraw` and `/deposit`. See [Items and vouchers](/plugins/currencies/items-and-vouchers/).
+- **Payments.** `/pay` with limits, a daily limit, cooldown, tax into a treasury and a confirmation for large amounts; `/request` for asking another player to pay. See [Payments](/plugins/currencies/payments/).
+- **Exchange.** `/exchange` between two virtual currencies at rates and fees you set, with a guard against loops that would print money. See [Exchange](/plugins/currencies/exchange/).
+- **Vouchers.** Turn a balance into a tradable item and back. See [Items and vouchers](/plugins/currencies/items-and-vouchers/).
+- **Boosters and decay.** Multiply what plugins pay out, and take a share from players who have been away. See [Boosters](/plugins/currencies/boosters/) and [Inactivity decay](/plugins/currencies/decay/).
+- **Admin tools.** Bulk changes with a preview, balance import from another economy plugin, history, rollback, backups, freeze and lockdown. See [Bulk changes and import](/plugins/currencies/bulk-and-import/) and [History and safety](/plugins/currencies/history-and-safety/).
+- **Guard and alerts.** Rules that catch duplication and abuse, with Discord alerts. See [Guard and alerts](/plugins/currencies/guard-and-alerts/).
+- **Menus and toasts.** `/wallet` menus with chat and Bedrock form fallbacks, and balance toasts. See [Menus and toasts](/plugins/currencies/menus-and-toasts/).
+- **Insights and metrics.** An economy report per currency and an optional metrics endpoint. See [Insights and metrics](/plugins/currencies/insights-and-metrics/).
+- **Vault and PlaceholderAPI.** One currency can serve as the Vault economy, and every currency has placeholders.
+
+## Requirements
+
+- Minecraft 26.1 up to 26.3.x, on Spigot, Paper or Folia (the range [Waves](/getting-started/requirements/) supports)
+- Java 25
+- [Waves](/waves/), a required dependency; Vault and PlaceholderAPI are optional
+
+The full list is under [Installation](/plugins/currencies/installation/).
+
+## Where to go next
+
+| Page | What it answers |
+| --- | --- |
+| [Concepts](/plugins/currencies/concepts/) | What a currency, a balance, a treasury and a transaction are, and what belongs to Waves. |
+| [Installation](/plugins/currencies/installation/) | The order of the jars and what the first start creates. |
+| [Configuration](/plugins/currencies/configuration/) | Every key of `config.yml`, language files, Vault, PlaceholderAPI, the database and reloading. |
+| [Currency files](/plugins/currencies/currency-files/) | Every key of a currency file. |
+| [Commands](/plugins/currencies/commands/) | Every command, argument and alias. |
+| [Permissions](/plugins/currencies/permissions/) | Every permission node and its default. |
+| [Examples](/plugins/currencies/examples/) | Copy-and-paste setups for common servers. |

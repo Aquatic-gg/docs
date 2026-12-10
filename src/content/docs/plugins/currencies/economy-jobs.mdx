@@ -1,0 +1,101 @@
+---
+title: Economy jobs
+description: "The scheduler behind periodic balance changes such as inactivity decay: periods, stages, safety rules, stored state, and how to run or preview one."
+sidebar:
+  order: 11
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+An economy job changes the balances of one currency once per period, for example every 24 hours. The economy engine runs it exactly once per period, even across restarts, crashes and several servers sharing one database.
+
+:::note[Planned]
+Economy jobs have no configuration of their own: there is no jobs file, no list of jobs in `config.yml` and no command that creates one. A job exists only when a feature of the plugin registers it. The only job in this build is the [inactivity decay](/plugins/currencies/decay/), switched on per currency in its currency file. You configure the schedule of a job in the settings of that feature.
+:::
+
+## What a job does
+
+A job belongs to one virtual currency and has a kind (the shipped one is `decay`), a schedule and a transaction cause that every changed row is logged under (`currencies:decay` for decay). It decides which players are affected and by how much; the engine takes care of when and how safely. If a job takes balances from players, it can have them credited to a treasury account afterwards, or leave them burned.
+
+## Periods and schedule
+
+Time is cut into fixed periods counted from an anchor instant. A period is payable once it has ended. The engine looks at the clock about once a minute.
+
+| Setting | Value |
+| --- | --- |
+| Shortest period | 1 minute |
+| Catch-up | How many missed periods one check pays after a long outage: 1 to 1000. The newest are paid, older ones are skipped and logged. The engine default is 24; decay uses its own `max-catch-up` (default 1). |
+| Age limit | A period that ended more than 30 days ago is never paid late: Waves keeps the decision records of a run for 30 days, and they are what keeps a player from being charged twice. |
+
+A job that the engine sees for the first time does not pay for the past: it starts with the period that is under way. Changing a job's period or anchor later continues from where the paid periods ended; nothing is paid twice and nothing is skipped by the change.
+
+## Stages of a period
+
+A period passes three stages in order. The cursor moves past the period only after all three are done.
+
+| Stage | What happens |
+| --- | --- |
+| `DEBIT` | The run changes the players' balances. |
+| `CREDIT` | What the run took goes to the job's treasury account, in a run of its own. Skipped when the job burns what it takes or only adds. |
+| `NOTICES` | The job's notices and the report of the run are written, and the run is recorded. |
+
+Every run has an id built from the kind, the currency and the start of the period (`decay:coins:29012345`). Waves decides each player once for a run id, so a crash, a lost lease or a restart resumes the same period under the same ids and nobody is charged twice. Of several servers, only one runs a job at a time.
+
+An attempt at a period ends as one of three outcomes:
+
+| Outcome | Meaning |
+| --- | --- |
+| `DONE` | The period is paid and the cursor moved on. |
+| `DEFERRED` | A lockdown holds the currency. Nothing started; the period stays due and the next check tries again. |
+| `STOPPED` | A run did not finish (failure, cancelled, shutdown). The period resumes at its stage on the next check. |
+
+## Safety
+
+- **Lockdown**: while a currency, or every currency, is under a lockdown, its period is deferred before the debit and before the credit, and a run already under way is stopped. It resumes under the same run id when the lockdown ends.
+- **Frozen players**: a player frozen in the currency, or in every currency, is left out of the rows of a period that runs.
+- **Refused rows**: a row that the balance cannot cover, or that would pass the currency's maximum, is counted as refused and left unchanged; the rest of the run continues.
+- **Job errors**: when a job cannot build its rows (for example a failing permission provider), the period waits at its debit and is retried on the next check; the error is logged.
+- **Very old periods**: a running period whose debit began more than 30 days ago does not repeat its debit, since a second debit could charge a player twice. It is credited, noticed and recorded from the rows still held.
+- **Too many players**: when a period would have to leave frozen players out of more stored balances than one run can take, it waits at its debit until the frozen set changes, and the console says so.
+
+## Running one early
+
+The engine can preview a period without changing anything and can run the period under way before it ends. The early run uses the scheduled run id and moves the cursor to the end of the period, so the scheduled check does not run it a second time. For decay these are the commands of the admin node:
+
+<CommandTable
+  commands={[
+    {
+      command: '/currency decay simulate [currency]',
+      arguments: 'currency: currency key with decay enabled; may be left out when only one currency has it',
+      permission: 'aquatic.currencies.admin.decay',
+      description: 'Shows what a run would charge, without changing any balance.',
+    },
+    {
+      command: '/currency decay run <currency> [confirm]',
+      arguments: 'currency: currency key with decay enabled; confirm: the word confirm',
+      permission: 'aquatic.currencies.admin.decay',
+      description: 'Without confirm it only explains how to proceed. With confirm it runs the period under way now.',
+    },
+  ]}
+/>
+
+Both are subcommands of `/currency`, so the sender also needs `aquatic.currencies.admin`. An early run answers with one of these:
+
+| Result | Meaning |
+| --- | --- |
+| Ran | The period ran; the reply gives the players charged, the amount taken and the rows skipped. |
+| Already ran | The current period is paid; the reply names when the next one ends. |
+| Pending | An earlier period is still due or running and goes first. |
+| Not started | The engine has not seen the job yet; try again in a minute. |
+| Stopped | The run did not finish (failure, lockdown); the period resumes under the same id. |
+
+## What is stored
+
+The tables are created and updated by the plugin's own migrations in the database Currencies uses.
+
+| Table | One row per | Holds |
+| --- | --- | --- |
+| `currencies_econ_jobs` | job (named `currencies:econ/<kind>/<currency>`) | The cursor: the instant the job is paid through, and the period in progress with its end and stage. |
+| `currencies_econ_runs` | paid period | The run id, currency, kind, period start, how many players were changed, the total moved in the smallest unit of the currency, the treasury account that was credited, and when it was recorded. |
+
+The changes of the players themselves are ordinary transactions, logged under the job's cause when the currency logs transactions.

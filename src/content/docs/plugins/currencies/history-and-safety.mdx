@@ -1,0 +1,350 @@
+---
+title: History and safety
+description: Read and roll back the transaction log, back up and restore balances, freeze players, lock down currencies, and tune safety.yml and its audit log.
+sidebar:
+  order: 15
+---
+
+import CommandTable from '~/components/CommandTable.astro';
+
+This page covers the staff side of the plugin: reading what happened to a balance, undoing it, saving balances to a file, and stopping a currency or a player when something goes wrong. Everything here is configured in `safety.yml` and answered in the texts of `safety/lang/`. The [payment guard and the Discord alerts](/plugins/currencies/guard-and-alerts/) build on the same freeze and audit log.
+
+All staff commands below are subcommands of `/currency` and are held by operators by default. The one exception is `/transactions`, which every player may use for their own rows. The full node list is on [Permissions](/plugins/currencies/permissions/).
+
+## Commands
+
+<CommandTable
+  commands={[
+    {
+      command: '/transactions',
+      arguments: '[currency] [page]',
+      permission: 'aquatic.currencies.transactions',
+      description: 'Lists your own transactions, newest first. The word after the command is a currency key, or a page number when it is all digits. Players only; one query per transactions-cooldown-seconds.',
+    },
+    {
+      command: '/currency history',
+      arguments: '<player> [filters]',
+      permission: 'aquatic.currencies.admin.history',
+      description: 'Lists the transactions of one player, newest first, one page at a time. Takes one name only; a selector is refused.',
+    },
+    {
+      command: '/currency info',
+      arguments: '<id>',
+      permission: 'aquatic.currencies.admin.info',
+      description: 'Shows every row of one transaction, the boost behind a credit when there is one, and what became of a rollback of it.',
+    },
+    {
+      command: '/currency rollback tx',
+      arguments: '<id> [--dry-run]',
+      permission: 'aquatic.currencies.admin.rollback',
+      description: 'Reverts one transaction whole. With --dry-run it only shows what would happen.',
+    },
+    {
+      command: '/currency rollback player',
+      arguments: '<player> <filters>',
+      permission: 'aquatic.currencies.admin.rollback',
+      description: 'Reverts every transaction of a player that the filters select. The filters must contain since:. Add --dry-run among them to preview.',
+    },
+    {
+      command: '/currency backup',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.admin.backup',
+      description: 'Writes the stored balances of one virtual currency, or of every virtual currency, to a file in plugins/Currencies/backups.',
+    },
+    {
+      command: '/currency restore',
+      arguments: '<file> [--dry-run]',
+      permission: 'aquatic.currencies.admin.restore',
+      description: 'Sets the balances listed in a backup file. Players the file does not list are not changed. With --dry-run it only counts.',
+    },
+    {
+      command: '/currency freeze',
+      arguments: '<player> <[currency|*] reason>',
+      permission: 'aquatic.currencies.admin.freeze',
+      description: 'Stops every change of one player in one currency, or in all of them. The first word of the reason is the currency when it is a loaded currency key or an asterisk.',
+    },
+    {
+      command: '/currency unfreeze',
+      arguments: '<player> [currency]',
+      permission: 'aquatic.currencies.admin.freeze',
+      description: 'Lifts the freeze in one currency, or every freeze of the player when no currency is given.',
+    },
+    {
+      command: '/currency lockdown',
+      arguments: '[currency] [p2p|all]',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Locks one currency, or all currencies when none is given, in the mode p2p (default) or all.',
+    },
+    {
+      command: '/currency lockdown off',
+      arguments: '[currency]',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Lifts the lockdown of one currency. Without a currency it lifts the lockdown that covers all currencies, not the ones set for a single currency.',
+    },
+    {
+      command: '/currency lockdown status',
+      permission: 'aquatic.currencies.admin.lockdown',
+      description: 'Lists the lockdowns in force.',
+    },
+    {
+      command: '/currency audit',
+      arguments: '[player|page] [page]',
+      permission: 'aquatic.currencies.admin.audit',
+      description: 'Lists the safety audit log, newest first, 10 rows a page. A word of digits is a page; any other word is a player who has logged in.',
+    },
+  ]}
+/>
+
+## Prerequisites
+
+History, rollback and the guard read the transaction log of Waves. A currency keeps its log only while `log: true` is set in its file; without it `/currency history` answers that the currency keeps no history and a rollback refuses its rows. How long rows are kept is the `log-retention-days` key of the currency (default `30`, range `1` to `3650`). Rows older than that are gone and cannot be listed or rolled back. See [Currency files](/plugins/currencies/currency-files/).
+
+Backup, restore and freeze work on virtual currencies only. A physical currency is skipped by a backup and refused by a freeze.
+
+## safety.yml
+
+The file is installed at `plugins/Currencies/safety.yml` and reloaded by `/currency reload`. Every value is checked when the file is read; a value outside its range keeps the previous settings in force and the console names the line.
+
+```yaml title="plugins/Currencies/safety.yml"
+version: 1
+
+history:
+  page-size: 10
+  max-page: 100
+  rollback-max: 500
+  transactions-cooldown-seconds: 2
+
+backup:
+  keep: 10
+  max-age-days: 30
+  max-file-mb: 64
+
+freeze:
+  sync-seconds: 2
+  bypass-sources: []
+  notice-seconds: 5
+```
+
+### history
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `page-size` | Int | `10` | Rows on one page of `/currency history` and `/transactions`. Range `5` to `50`. |
+| `max-page` | Int | `100` | The last page a query may ask for. Range `1` to `1000`. Pages are read from the newest row, so a high page costs more queries. |
+| `rollback-max` | Int | `500` | Transactions one rollback may revert at once. Range `1` to `5000`. A larger range is refused and you narrow it. |
+| `transactions-cooldown-seconds` | Int | `2` | Seconds a player waits between two `/transactions` queries. Range `0` to `60`; `0` turns it off. |
+
+### backup
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `keep` | Int | `10` | Backup files kept per currency. Range `0` to `1000`; `0` keeps every file. |
+| `max-age-days` | Int | `30` | Backup files older than this many days are deleted. Range `0` to `3650`; `0` never deletes by age. |
+| `max-file-mb` | Int | `64` | The largest backup file a restore will read, in MB. Range `1` to `512`. |
+
+### freeze
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `sync-seconds` | Int | `2` | Seconds between the checks for a freeze or lockdown that another server set. Range `1` to `30`. |
+| `bypass-sources` | List of text | empty | Transaction sources (`namespace:path`) that pass a freeze and a lockdown, for example a shop refund. The `/currency give`, `take`, `set`, rollback and restore changes always pass. |
+| `notice-seconds` | Int | `5` | Seconds before a blocked player is told again. Range `0` to `300`. A blocked `/pay` always shows its reason. |
+
+```yaml title="plugins/Currencies/safety.yml"
+freeze:
+  bypass-sources: [ "myshop:refund" ]
+```
+
+## History
+
+`/currency history <player> [filters]` lists a player's rows from the transaction log, newest first. Each row shows the time, the operation, the change, the balance after it, the source, the reason, the actor and a clickable short id that runs `/currency info` for it. A credit made from a booster also shows its base amount and multiplier.
+
+Without a `currency:` filter the rows of every currency are listed. The names of players and actors come from the players the server has seen; a name that is not known is shown as the first 8 characters of its id.
+
+### Filters
+
+The text after the player is a list of filters separated by spaces, in any order, each at most once. It may hold up to 8 parts of up to 64 characters; anything else is refused with a message that names the part.
+
+| Filter | Value | Meaning |
+|---|---|---|
+| `currency:` | A currency key | Only rows of that currency. The currency must be a loaded virtual currency with `log: true`. |
+| `source:` | `namespace:path` | Only rows whose cause has that source, for example `currencies:admin/rollback`. |
+| `actor:` | A player name | Only rows caused by that player. The player must have logged in before. |
+| `since:` | An age or a time | Only rows at or after it. |
+| `until:` | An age or a time | Only rows before it. It must be later than `since:`. |
+| `page:` | A number | The page to show, from `1` to `max-page`. |
+| `--dry-run` | none | Only meaningful for `rollback player`; see below. |
+
+`since:` and `until:` take an age counted back from now, written as digits and one unit (`m` minutes, `h` hours, `d` days, `w` weeks), for example `30m`, `2h`, `7d`, `2w`. They also take an absolute time: an ISO instant such as `2026-12-01T10:00:00Z`, or a date such as `2026-12-01`, which means the start of that day in UTC. Nothing older than 3650 days (ten years) is accepted.
+
+```text title="In game or in the console"
+/currency history Steve currency:coins since:2d
+/currency history Steve source:currencies:admin/give since:2026-12-01 until:2026-12-03 page:2
+/transactions gems 2
+```
+
+`/currency info <id>` takes the full transaction id from a history line. It prints each row of the transaction, and a last line that says whether it was rolled back: not rolled back, rolled back by whom and when, partly rolled back, still running, or never confirmed.
+
+## Rollback
+
+A rollback reverses a logged transaction by the negative of each row's change. A transaction is reverted whole or not at all, and each transaction is reverted at most once across all servers that share the database.
+
+- **One transaction:** `/currency rollback tx <id>`.
+- **A range:** `/currency rollback player <player> <filters>` selects the player's transactions with the same filters as the history. `since:` is required, so a rollback never reaches back without a limit. It reverts the selected transactions newest first.
+
+Always preview first. With `--dry-run` the plugin plans exactly as a real run does and prints what would be reverted and what would be refused, but changes nothing and claims nothing.
+
+```text title="In game or in the console"
+/currency rollback tx 4f6e1c0a-7c1b-4d0e-9a53-2b8c6a1d9e77 --dry-run
+/currency rollback player Steve since:3h currency:coins --dry-run
+/currency rollback player Steve since:3h currency:coins
+```
+
+### What is refused
+
+A transaction that cannot be reverted is left alone and listed with its reason; the others still run. A refusal never changes a balance.
+
+- **Below the minimum or above the maximum.** The simulated balances are carried from the newest transaction to the oldest, so each transaction sees what the newer ones leave behind. If the revert would take a balance under the currency's minimum, or lift one above its maximum, the message says how much is needed and how much is available.
+- **Rolled back already.** Another rollback of the same transaction finished or is under way.
+- **Never confirmed.** An earlier rollback claimed the transaction and did not finish, for example after a crash, and nothing says what it changed. After 5 minutes the claim is reported as unconfirmed and is never applied again. Check the balances before doing anything else.
+- **The currency keeps no history, or is not a registered virtual currency.**
+- **Voucher creation.** A transaction that paid for a voucher is not reverted, because the voucher item is the claim on the money.
+- **A rollback's own changes.** Transactions that a rollback made itself (source `currencies:admin/rollback`) are skipped and counted, never reverted again.
+- **The range holds more than `rollback-max` transactions.** The whole call is refused; narrow it.
+
+A plain transfer between two players is reverted by one transfer back, so both balances change or neither does. Other transactions are reverted by their individual changes, withdrawals first.
+
+If part of a transaction stayed applied and could not be undone, the result is marked partial and says what to check. Only one real rollback runs at a time on a server; a second one is told to wait. A dry run is not limited that way.
+
+The rollback's changes carry the source `currencies:admin/rollback` and the command's sender as the actor. Like every admin change they pass a freeze, a lockdown and the payment guard. Each finished rollback writes a `rollback` row to the audit log.
+
+## Backups
+
+`/currency backup [currency]` writes the stored balances of one virtual currency, or of every virtual currency when no currency is given, to a file. It reports the file name and the number of balances. A physical currency is skipped with a message, and when there is nothing to back up the command says so. The write never changes a balance.
+
+Files are written to `plugins/Currencies/backups/`, named `backup-<currency>-<yyyyMMdd-HHmmss>.csv` with the time in UTC. An existing file is never overwritten; a numeric suffix is added if the name is taken. A file is written under a temporary name and moved into place, so a half-written backup is never left behind.
+
+### Format
+
+```text title="plugins/Currencies/backups/backup-coins-20261210-093000.csv"
+# aquatic-currencies-backup 1
+# currency coins
+# scale 2
+# created 2026-12-10T09:30:00Z
+player,balance
+5f1b8e9a-1c2d-4a6e-b7d4-0a9c3f2e1d10,1250.50
+0c7a4d92-6e31-4b88-9f05-d1e2a3b4c5d6,0.00
+# end 2
+```
+
+The first four lines are the header: format version, currency key, number of decimals and creation time. Then one line per player with the player's UUID and a plain decimal balance, and a footer with the row count. A restore reads the whole file and checks it before it changes anything. It refuses a file with a damaged header, a bad row, a player listed twice, more decimals than the header declares, a row count that does not match the footer, or data after the footer.
+
+### Retention
+
+After each write the plugin deletes, per currency, the files beyond the newest `keep` and the files older than `max-age-days`. It runs the same sweep when the plugin starts. A file without a valid header (an older plain CSV) and the file just written are never deleted. A `pre-restore` backup (below) counts like any other for its currency.
+
+## Restore
+
+`/currency restore <file> [--dry-run]` takes a file name from the backups folder; the name completes with tab. Only a plain file name inside that folder is accepted: a name with a path, a link that leaves the folder, a file that is not a `.csv`, or a file larger than `max-file-mb` is refused.
+
+The balances in the file are written back as sets. Players the file does not list keep what they have. The currency and its decimals come from the file's header; the restore is refused when that currency is not a registered virtual currency, or when the file has more decimals than the currency allows. An old plain CSV without a header cannot be restored, and neither can a file written by a newer version of the plugin.
+
+A real restore first writes a backup of the current balances of that currency with the prefix `pre-restore`, and does not start when that backup fails. The undo of any restore is therefore the file named in the final message. Progress is reported while it runs; only one restore runs per server at a time. If the run stops early, for example at a shutdown, the message says how many balances were done and the same command finishes the rest.
+
+With `--dry-run` nothing is written, not even the `pre-restore` file: the plugin counts how many balances would change, stay, or are invalid, and the net change.
+
+The changes carry the source `currencies:admin/restore`, so a freeze or a lockdown does not stop them. Each finished restore writes a `restore` row, and each backup a `backup` row, to the audit log.
+
+## Freeze
+
+A freeze stops every balance change of one player in one currency, or in all currencies: payments, vouchers, exchanges and the Vault bridge included, whether the player would lose or receive money. A freeze names a reason and keeps the player and the staff member who set it.
+
+```text title="In game or in the console"
+/currency freeze Steve coins Suspected duplication, see ticket 42
+/currency freeze Steve * Account under review
+/currency unfreeze Steve coins
+/currency unfreeze Steve
+```
+
+- The reason is 1 to 100 characters without control characters.
+- A freeze for one currency is checked before the freeze for all currencies.
+- Only virtual currencies can be frozen.
+- Changes made by `/currency give`, `take`, `set`, rollback and restore (source `currencies:admin/...`) and by the sources in `bypass-sources` pass.
+- A frozen player is told their account is frozen, with the reason, no more often than `notice-seconds`. A payment to a frozen player is refused with a message that names them.
+
+Freezes are stored in the database, so they hold on every server and survive a restart. Another server picks up a new freeze within about `sync-seconds`, plus the invalidation poll interval of Waves when the servers share no Redis; a full reload also runs every 60 seconds as a safety net.
+
+## Lockdown
+
+A lockdown stops a whole currency, for maintenance or while you investigate. It has two modes.
+
+| Mode | What it stops |
+|---|---|
+| `p2p` | Payments from one player to another: transfers, `/pay`, and creating or claiming a voucher that moves money between players. Paybacks of a voucher (refund, expiry) still pass. This is the default mode. |
+| `all` | Every change of that currency, from any source. |
+
+```text title="In game or in the console"
+/currency lockdown coins p2p
+/currency lockdown all
+/currency lockdown status
+/currency lockdown off coins
+/currency lockdown off
+```
+
+Without a currency the lockdown covers every currency (shown as `*`). A lockdown for one currency is checked before the one for all currencies, and the two are lifted separately: `/currency lockdown off` lifts only the one that covers all currencies, so lift a single currency with `/currency lockdown off coins`. Admin changes and `bypass-sources` pass, as for a freeze. The start and the end of a lockdown are broadcast to online players and to the console. `/currency lockdown status` shows each lockdown with its mode, the time it started and who started it.
+
+The command does not take a reason; players see the built-in maintenance texts (`lockdown.p2p-default`, `lockdown.all-default`) in `safety/lang`. A lockdown is stored in the database and reaches the other servers in the same way as a freeze.
+
+## Audit log
+
+Every safety action is added to a table of the database and never edited or removed. `/currency audit` lists it newest first, 10 rows a page, up to page 1000. Give a player name to see only the rows about that player.
+
+```text title="In game or in the console"
+/currency audit
+/currency audit 3
+/currency audit Steve
+/currency audit Steve 2
+```
+
+Each row shows the time, the action, the player, the currency (`-` when none), the actor (`-` when a plugin acted) and the origin and detail.
+
+| Action | Written when |
+|---|---|
+| `freeze`, `unfreeze` | A freeze is set or lifted. |
+| `lockdown`, `lockdown-off` | A lockdown is set or lifted. |
+| `rollback` | A rollback finishes. |
+| `restore` | A restore finishes. |
+| `backup` | A backup is written (including the `pre-restore` one). |
+| `guard-flag`, `guard-hold` | The [payment guard](/plugins/currencies/guard-and-alerts/) flags a rule or freezes a player. |
+| `insights-report` | The insights report is produced, see [Insights and metrics](/plugins/currencies/insights-and-metrics/). |
+| `voucher-mint` | A voucher is minted, see [Items and vouchers](/plugins/currencies/items-and-vouchers/). |
+
+The origin says where the action came from, for example `command`, `anomaly` or `guard`. The detail is at most 160 characters and is cut when stored.
+
+## Language files
+
+The texts of this page's commands are not in `lang/` but in `safety/lang/<locale>.yml`. The plugin installs `en.yml` and `cs.yml` there when they are missing, and reloads them with `/currency reload`. To add a language, copy `en.yml` to a new locale name and translate the values. A file that cannot be read is reported and the previous texts stay in force.
+
+```yaml title="plugins/Currencies/safety/lang/en.yml"
+freeze:
+  applied: "<green>Froze <arg:player> (<arg:currency>): <arg:reason>"
+  self: "<red>Your account is frozen: <arg:reason>"
+lockdown:
+  p2p-default: "<red>Payments between players are locked for maintenance."
+```
+
+The values are written in the plugin's own MiniMessage-style syntax. `<arg:...>` marks a value the command fills in, such as a name, an id, a count or a reason. These values are shown as plain text, so a name or a reason cannot inject formatting. The same file holds the texts of the guard (`guard.refused`, `guard.staff`, `guard.pair`) and of the insights menu.
+
+## What is stored
+
+Safety data lives in the database of Waves, in tables created and migrated by the plugin. The balances and the transaction log itself belong to Waves.
+
+| Table | Holds |
+|---|---|
+| `currencies_freezes` | One row per frozen player and currency: reason, who set it, origin and the time. |
+| `currencies_lockdowns` | One row per locked currency: mode, reason, who set it and the time. |
+| `currencies_safety_audit` | The audit log: time, actor, origin, action, player, currency and detail. |
+| `currencies_safety_revision` | A counter that servers compare to notice a freeze or lockdown change made elsewhere. |
+| `currencies_rollbacks` | The claim on each rolled-back transaction id: time, actor, status and detail. It is what stops a transaction from being reverted twice. |
+
+Backup files are not in the database; they are plain files in `plugins/Currencies/backups/`.

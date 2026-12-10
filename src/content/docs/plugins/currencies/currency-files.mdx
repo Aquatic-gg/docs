@@ -1,0 +1,264 @@
+---
+title: Currency files
+description: One YAML file per currency - the key, symbol, aliases, the currency section, messages, commands, boards and placeholders, plus an index of every optional block.
+sidebar:
+  order: 5
+---
+
+Every currency is one file in `plugins/Currencies/currencies/`. The file name is the currency key: `coins.yml` defines the currency `coins`. Add a currency by adding a file and running `/currency reload`; remove it by deleting the file.
+
+## Key and loading
+
+- The key is 1 to 32 characters of `a-z`, `0-9` and `-`, followed by `.yml`. Only files directly in `currencies/` are read. A file whose name is not a valid key is skipped and reported.
+- The first start installs only `coins.yml`, and only when the `currencies/` folder does not exist yet. The sample `gems.yml` is never installed: copy it from the plugin's resources into `currencies/` yourself, then reload.
+- A file with an error is reported with its file name and line. Other files still load. If the file was loaded before, the loaded version stays active until you fix it. A new file that fails is not registered.
+- Removing a file unregisters the currency but keeps its stored balances.
+- An unknown key anywhere in the file is an error that lists the keys that are allowed.
+
+```text
+currencies/gems.yml: not registered: <reason>
+```
+
+## Top-level keys
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `config-version` | integer | `1` | Managed by the plugin; older files are migrated and the original is kept as a `.bak` file. |
+| `symbol` | text | `""` (the shipped `coins.yml` sets `"$"`) | A short sign players can type for the currency, up to 16 characters. |
+| `aliases` | list of keys | `[]` | Other names the currency answers to in commands, up to 16, each a valid key, no repeats. A key always beats an alias; between two aliases the first currency by key wins and the other alias is reported and ignored. |
+| `currency` | block | built-in defaults | The money itself, see [The currency section](#the-currency-section). |
+| `pay` | block | `enabled: true` | Whether players can pay this currency and from which amount they must confirm. |
+| `limits` | block | unset | Payment limits and tax. |
+| `requests` | block | the `requests:` of `config.yml` | Payment requests. |
+| `boards` | block | both off | Earned and spent totals boards, see [Boards](#boards). |
+| `messages` | map | empty | Message texts for this currency, see [Messages](#messages). |
+| `commands` | block | none enabled | Commands of this currency alone, see [Commands](#commands). |
+| `toasts` | block | defaults | Balance toasts. |
+| `alerts` | block | all rules off | Staff alerts. |
+| `guard` | block | off | Payment guard. |
+| `insights` | block | off | Economy insights. |
+| `decay` | block | off | Inactivity decay. |
+| `boosters` | block | off | Earnings boosters. |
+| `vouchers` | block | off | Vouchers. Needs `currency.log: true`. |
+| `physical` | block | off | A currency held as items. |
+
+`pay.confirm-above` is a plain amount such as `500` (digits with an optional decimal part of up to 8 digits). A payment above it has to be repeated within `confirm-seconds` of `config.yml`.
+
+### The optional blocks
+
+| Block | Described on |
+| --- | --- |
+| `limits`, `pay`, `requests` | [Payments](/plugins/currencies/payments/) |
+| `physical`, `vouchers` | [Items and vouchers](/plugins/currencies/items-and-vouchers/) |
+| `boosters` | [Boosters](/plugins/currencies/boosters/) |
+| `decay` | [Decay](/plugins/currencies/decay/) |
+| `toasts` | [Menus and toasts](/plugins/currencies/menus-and-toasts/) |
+| `insights` | [Insights and metrics](/plugins/currencies/insights-and-metrics/) |
+| `guard`, `alerts` | [Guard and alerts](/plugins/currencies/guard-and-alerts/) |
+| `boards`, `messages`, `commands` | on this page |
+
+## The currency section
+
+The `currency:` block is the currency model of Waves. It is strict like the rest of the file.
+
+```yaml title="plugins/Currencies/currencies/coins.yml"
+currency:
+  display-name: Coins
+  scale: 2
+  rounding: half-even
+  min: 0
+  max: 1000000000
+  starting: 100
+  format:
+    suffix: " coins"
+    grouping: true
+    compact: false
+  log: false
+  leaderboard:
+    enabled: true
+    size: 100
+    refresh-seconds: 60
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `display-name` | text | `""` | Name shown to players, up to 64 characters. Empty shows the key. |
+| `scale` | integer | `2` | Decimal places the currency keeps, `0` to `8`. A currency that already has stored balances cannot change its scale. |
+| `rounding` | text | `half-even` | How amounts with more decimals are rounded: `half-even`, `half-up`, `half-down`, `down`, `up`, `floor` or `ceiling`. |
+| `min` | amount | `0` | Lowest balance. A negative value allows debt. |
+| `max` | amount | unset | Highest balance. Unset means the largest the scale allows. |
+| `starting` | amount | `0` | Balance of a player who never had one. Must lie between `min` and `max`. |
+| `format` | block | see below | How amounts are written. |
+| `log` | boolean | `false` | Record every change as a transaction. Needed for history, daily limits and vouchers. |
+| `log-retention-days` | integer | `30` | How long logged transactions are kept, `1` to `3650`. |
+| `leaderboard` | block | see below | The balance leaderboard. |
+| `vault` | boolean | `false` | Whether VaultUnlocked-aware plugins see this currency. Needs `vault.unlocked: true` in `plugins/Waves/currencies.yml`. Classic Vault only serves the currency named by `vault` in `config.yml`, see [Configuration](/plugins/currencies/configuration/#vault). |
+
+Amounts in the file are plain decimals of at most 40 characters, without an exponent, and `min`, `max` and `starting` may have no more decimals than `scale`. The range between `min` and `max` must fit into 2^63-1 smallest units.
+
+### format
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `prefix` | text | `""` | Written before the number, up to 32 characters. |
+| `suffix` | text | `""` | Written after the number, up to 32 characters. Include the space yourself. |
+| `decimals` | integer | the scale | Decimals shown, `0` to `8`. Amounts are cut, never rounded up. |
+| `grouping` | boolean | `true` | Group thousands. |
+| `group-separator` | text | `,` | Up to 4 characters, may be empty. |
+| `decimal-separator` | text | `.` | 1 to 4 characters. |
+| `compact` | boolean | `false` | Write large amounts as `1.2k`, `3M`. |
+| `compact-decimals` | integer | `1` | Decimals of a compact amount, `0` to `3`. |
+| `compact-suffixes` | list | `[k, M, B, T, Q]` | Up to 6 suffixes of 1 to 32 characters. |
+
+### leaderboard
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Keep a balance leaderboard. Needed for `/baltop` and ranks. |
+| `size` | integer | `100` | Players ranked, `1` to `1000`. |
+| `refresh-seconds` | integer | `60` | How often the board is rebuilt, `5` to `3600`. |
+| `exclude` | list of UUIDs | `[]` | Players never listed, up to 1000, in the 36-character form. |
+| `rank.demand-seconds` | integer | `300` | How long a rank asked for stays refreshed, `10` to `86400`. |
+| `rank.max-per-refresh` | integer | `100` | Ranks outside the top list computed per refresh, `0` to `1000`. `0` gives ranks only inside the top list. |
+
+A player in `exclude`, or who holds `waves.currency.<key>.hidden` when joining, is not listed and has no rank.
+
+## The shipped currencies
+
+`coins.yml` is the currency the plugin installs. It is the shape above with `symbol: "$"`, two decimals, a starting balance of `100`, a maximum of `1000000000`, the suffix `" coins"`, no transaction log and a leaderboard of 100 players. Its comments hold ready-to-enable examples of the toast, alert, guard, insights and decay blocks.
+
+`gems.yml` is a sample to copy, to show what else a file can do. It is a whole-number currency (`scale: 0`) with:
+
+- `symbol: "*"` and the alias `gem`;
+- `pay.confirm-above: 500`;
+- payment limits: `min-pay: 5`, `max-pay: 10000`, a 10-second cooldown and a 5% tax rounded down;
+- its own `requests` block;
+- an enabled earned board that refreshes every two minutes;
+- its own commands `/gems`, `/paygems` and `/gemtop`;
+- two replaced messages and a toast with its own window and threshold.
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+config-version: 1
+
+symbol: "*"
+aliases: [gem]
+
+pay:
+  enabled: true
+  confirm-above: 500
+
+currency:
+  display-name: Gems
+  scale: 0
+  min: 0
+  starting: 0
+  format:
+    suffix: " gems"
+    grouping: true
+```
+
+## Messages
+
+The `messages:` block replaces player messages for this currency alone. The key is the path of the message in `lang/en.yml`, the value is a MiniMessage text with the same `<arg:...>` values as the message it replaces.
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+messages:
+  pay.sent: "<gray>You gifted <green><arg:amount></green> to <white><arg:player></white>."
+  pay.too-small: "<red>Gifts start at <arg:min> gems."
+```
+
+- The replacement applies in every language.
+- At most 64 entries, each at most 512 characters.
+- Every message can be replaced except the `balance-toast.*` texts.
+- A path that does not exist, or a text that cannot be read, is reported on `/currency reload` and skipped; the rest of the file still loads.
+
+## Commands
+
+The `commands:` block gives this currency its own commands, so players can type `/gems` instead of `/balance gems`. Each entry is named after a kind of command and is off until you enable it.
+
+| Kind | Command it adds | Status |
+| --- | --- | --- |
+| `balance` | The balance command, with the optional player argument. | Wired. |
+| `pay` | Pay another player. | Wired. |
+| `top` | The balance leaderboard, with its `earned` and `spent` variants. | Wired. |
+| `withdraw` | Turn balance into items. | Wired. |
+| `deposit` | Turn items back into balance. | Wired. |
+| `wallet` | Open the wallet. | Wired. |
+| `admin` | The per-currency admin commands (give, take, set, reset, treasury). | Wired; confirm, cancel, status and reload stay under `/currency`. |
+| `exchange` | A shortcut for exchanging this currency. | Planned. |
+| `history` | A shortcut for the history of this currency. | Planned. |
+
+:::note[Planned]
+`exchange` and `history` are accepted in the file but no command is created yet. Reload reports each one as `no <kind> feature in this build, skipped`. The general `/exchange` command works as before.
+:::
+
+Each entry takes:
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Register the command. |
+| `label` | text | required when enabled | The command name, 1 to 32 characters of `a-z`, `0-9`, `_` and `-`. |
+| `aliases` | list | `[]` | Up to 16 more names of the same form, no repeats, not the label. |
+| `permission` | text | the default node of the kind | Permission node players need, up to 128 characters of `a-z`, `0-9`, `_`, `.` and `-`. |
+| `description` | text | built in | Shown in help, up to 256 characters. |
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+commands:
+  balance:
+    enabled: true
+    label: gems
+    aliases: [gembal]
+  pay:
+    enabled: true
+    label: paygems
+  top:
+    enabled: true
+    label: gemtop
+```
+
+A command of one currency has no currency argument, since it always means that currency. Names are claimed in order and a claim that clashes is dropped whole, with a line in the console and in the reload answer:
+
+- the name is already used by a generic command of the plugin (`balance`, `bal`, `pay`, `baltop`, `balancetop`, `withdraw`, `deposit`, `currency`, `wallet`) or by another currency's claim: the command is skipped;
+- another plugin holds the label: the command is removed rather than shadowing it;
+- the server refuses to register it: the command is skipped with the reason.
+
+## Boards
+
+Besides the balance leaderboard, a currency can keep two totals boards: `earned` and `spent`, ranking players by the total they earned or spent of the currency. They need the Waves statistics, and both are off by default.
+
+```yaml title="plugins/Currencies/currencies/gems.yml"
+boards:
+  earned:
+    enabled: true
+    refresh-seconds: 120
+    size: 100
+  spent:
+    enabled: false
+```
+
+| Key | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `false` | Keep this board. |
+| `refresh-seconds` | integer | `60` | How often the board is rebuilt, `5` to `3600`. |
+| `size` | integer | `100` | Players ranked, `1` to `1000`. |
+
+A board is read in chat with the balance top command followed by `earned` or `spent` and an optional page. Players in `leaderboard.exclude` and those holding `waves.currency.<key>.hidden` are never listed, though they still see their own rank.
+
+## Placeholders
+
+Placeholders are written in the Waves form shown here, usable in any Waves text, and through PlaceholderAPI as the `waves` expansion, see [Configuration](/plugins/currencies/configuration/#placeholderapi). Everything reads memory only and shows nothing when the answer is unknown.
+
+| Placeholder | Result |
+| --- | --- |
+| `<currency:coins:balance>` | The viewer's balance as a plain number. |
+| `<currency:coins:formatted>` | The balance written by the currency's `format`. |
+| `<currency:coins:rank>` | The viewer's place on the balance leaderboard (virtual currencies with a leaderboard). |
+| `<currency:coins:earned>`, `<currency:coins:earned-formatted>` | Total earned. Needs Waves statistics; empty until cached. |
+| `<currency:coins:spent>`, `<currency:coins:spent-formatted>` | Total spent. Same limits. |
+| `<currency-top:coins:1:name>` | Name of the player in the given place, `1` to `1000`. Also `amount` and `formatted`. Empty below the end of the list. |
+| `<currencies:board:coins:earned:top:1:name>` | A place on a totals board, `1` to `1000`, with the field `name`, `player` (the unique id), `rank`, `amount` or `formatted`. |
+| `<currencies:board:coins:spent:rank>` | The viewer's own place on a totals board. Also `amount` and `formatted`. |
+
+`<currency:...>` needs a player as the viewer. A physical currency shows the last counted amount, and only for online players. A totals board shows `...` until it has loaded once, `-` for an empty place or an unknown currency or board, and `?` for a name that is not cached yet. Places are cached for one second.
+
+Through PlaceholderAPI the same values are `%waves_currency_coins_balance%`, `%waves_currency-top_coins_1_name%` and, with colons, `%waves_currencies:board:coins:earned:top:1:name%`.

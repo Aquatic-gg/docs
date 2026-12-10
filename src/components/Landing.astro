@@ -97,7 +97,7 @@ const columns: { title: string; plugins: Plugin[] }[] = [
         </a>
       </div>
       <div class="code col">
-        <div class="bar"><span>plugins/Crates/crates/vote.yml</span><button type="button" data-copy>Copy</button></div>
+        <div class="bar"><span>plugins/Crates/crates/vote.yml</span><button type="button" data-copy aria-live="polite">Copy</button></div>
         <pre class="body"><code><span class="k">display-name</span>: <span class="s">"&lt;aqua&gt;Vote Crate"</span>
 <span class="k">key</span>:
   <span class="k">type</span>: <span class="s">virtual</span> <span class="c"># or physical</span>
@@ -169,9 +169,9 @@ const columns: { title: string; plugins: Plugin[] }[] = [
           Kotlin first. Folia-safe scheduling, packet-level menus and a text model that runs the same on Spigot and
           Paper.
         </p>
-        <a class="row" href="/developer-api/"><b class="hf">Getting started</b><span>Gradle setup, the runtime loader</span></a>
-        <a class="row" href="/waves/"><b class="hf">Modules</b><span>Menus, text, packets, storage, registries</span></a>
-        <a class="row last" href="/developer-api/"><b class="hf">API reference</b><span>Every public class, generated from source</span></a>
+        <a class="row" href="/developer-api/"><b class="hf">Developer API</b><span>Where the API reference will live</span></a>
+        <a class="row" href="/waves/"><b class="hf">Waves guide</b><span>Menus, text, packets, storage, registries</span></a>
+        <a class="row last" href="https://github.com/Aquatic-gg"><b class="hf">Source on GitHub</b><span>The authority until the reference is published</span></a>
       </div>
     </div>
   </section>
@@ -190,8 +190,12 @@ const columns: { title: string; plugins: Plugin[] }[] = [
     button.addEventListener('click', async () => {
       const code = button.closest('.code')?.querySelector('code');
       if (!code) return;
-      await navigator.clipboard.writeText(code.textContent ?? '');
-      button.textContent = 'Copied';
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
       setTimeout(() => (button.textContent = 'Copy'), 1500);
     });
   });
@@ -201,7 +205,7 @@ const columns: { title: string; plugins: Plugin[] }[] = [
   /* Landing: full-bleed flat bands inside the splash page */
   .aq-landing {
     --wl: #7fdffe;
-    margin-inline: calc(50% - 50vw + var(--aq-sbw, 0px) / 2);
+    margin-inline: calc(50% - 50vw);
     font-family: var(--aq-bf);
     line-height: 1.6;
     color: #fff;
@@ -376,6 +380,9 @@ const columns: { title: string; plugins: Plugin[] }[] = [
   .aq-landing .hero :focus-visible {
     outline-color: #1d4fc4;
   }
+  .aq-landing :is(.band, .depths, .foot) :focus-visible {
+    outline-color: #7fdffe;
+  }
 
   /* Depth strip */
   .aq-landing .depths {
@@ -482,7 +489,8 @@ const columns: { title: string; plugins: Plugin[] }[] = [
     flex: 1;
   }
   .aq-landing .code .bar button {
-    min-height: 36px;
+    min-height: 44px;
+    min-width: 64px;
     padding: 0 12px;
     background: transparent;
     color: #e8f1f8;

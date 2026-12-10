@@ -75,7 +75,8 @@ const check = process.argv.includes('--check');
 let stale = 0;
 for (const [file, content] of outputs) {
   const target = path.join(root, 'public', file);
-  const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
+  // A Windows checkout may hold CRLF; compare the content, not the line endings.
+  const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null;
   if (current === content) continue;
   if (check) { console.error(`stale: public/${file}`); stale++; continue; }
   fs.mkdirSync(path.dirname(target), { recursive: true });

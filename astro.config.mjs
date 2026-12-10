@@ -60,12 +60,33 @@ function pluginGroup({ name, slug: key }) {
   };
 }
 
+const site = 'https://docs.aquatic.gg';
+const ogImage = `${site}/og.png`;
+const ogAlt = 'Aquatic Docs: documentation for the Aquatic Minecraft plugins';
+
+// Shared by every page: social preview, favicon set, manifest. Per-page title and description come from the frontmatter.
+const head = [
+  { tag: 'meta', attrs: { property: 'og:site_name', content: 'Aquatic Docs' } },
+  { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
+  { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+  { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+  { tag: 'meta', attrs: { property: 'og:image:alt', content: ogAlt } },
+  { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
+  { tag: 'meta', attrs: { name: 'twitter:image:alt', content: ogAlt } },
+  { tag: 'meta', attrs: { name: 'theme-color', content: '#0a2440' } },
+  { tag: 'link', attrs: { rel: 'icon', href: '/favicon-32.png', type: 'image/png', sizes: '32x32' } },
+  { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '48x48' } },
+  { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' } },
+  { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
+];
+
 export default defineConfig({
-  site: 'https://aquatic-docs.pages.dev',
+  site,
   integrations: [
     starlight({
       title: 'Aquatic Docs',
       favicon: '/favicon.svg',
+      head,
       customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
       components: {
         Header: './src/components/Header.astro',

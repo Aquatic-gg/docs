@@ -4,6 +4,9 @@
 // Rendered twice: in the header on wide screens (rail of guides + one column per category) and at the top of the
 // mobile menu (the same groups stacked in one column); one script serves both.
 import { currentEntry, switcherGroups } from '../data/plugins.mjs';
+import { pluginStatuses } from '../data/pluginStatus';
+import { statusInfo } from '../data/status.mjs';
+import StatusChip from './StatusChip.astro';
 
 interface Props {
   variant: 'header' | 'menu';
@@ -12,6 +15,7 @@ interface Props {
 const { variant } = Astro.props;
 const current = currentEntry(Astro.locals.starlightRoute.id);
 const uid = `aq-sw-${variant}`;
+const statuses = await pluginStatuses();
 const sections = [
   { key: 'rail', groups: switcherGroups.slice(0, 1), offset: 0, slot: false },
   { key: 'cols', groups: switcherGroups.slice(1), offset: 1, slot: true },
@@ -62,7 +66,7 @@ const sections = [
                         href={item.href}
                         aria-selected="false"
                         aria-current={item.key === current.key ? 'page' : undefined}
-                        data-search={`${item.name} ${item.blurb} ${item.tagline ?? ''} ${group.title}`.toLowerCase()}
+                        data-search={`${item.name} ${item.blurb} ${item.tagline ?? ''} ${group.title} ${item.slug ? statusInfo[statuses.get(item.slug) ?? 'soon'].label : ''}`.toLowerCase()}
                       >
                         {section.slot && (
                           <span class="slot" aria-hidden="true">
@@ -72,7 +76,7 @@ const sections = [
                         <span class="text">
                           <span class="line">
                             <b translate="no">{item.name}</b>
-                            {item.chip && <i class="chip">{item.chip}</i>}
+                            {item.slug && <StatusChip status={statuses.get(item.slug) ?? 'soon'} />}
                           </span>
                           <span class="tagline">{item.tagline ?? item.blurb}</span>
                         </span>
@@ -451,14 +455,6 @@ const sections = [
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .option .chip {
-    flex: none;
-    padding: 0 6px;
-    border: 1px solid var(--aq-ln);
-    border-radius: 4px;
-    font: normal 11px var(--aq-mf);
-    color: var(--aq-mu);
-  }
   /* The rail is a plain list of links: the tagline stays for screen readers only. */
   aq-plugin-switcher[data-variant='header'] .rail .tagline {
     position: absolute;
@@ -478,7 +474,7 @@ const sections = [
     outline-offset: -2px;
   }
   .option.active .tagline,
-  .option.active .chip {
+  .option.active :global(.aq-chip) {
     color: inherit;
   }
   .option[aria-current='page'] {

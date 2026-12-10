@@ -44,6 +44,9 @@
   --aq-note: #0e2c4a;
   --aq-warn: #33280d;
   --aq-wlt: #ffc98a;
+  --aq-st-available: #b9f5c9;
+  --aq-st-beta: #ffc98a;
+  --aq-st-soon: #7fdffe;
   --aq-on: #12467a;
   --aq-ontx: #ffffff;
 
@@ -98,6 +101,9 @@
   --aq-note: #e1effb;
   --aq-warn: #fff1d6;
   --aq-wlt: #8a4b00;
+  --aq-st-available: #1b7a3e;
+  --aq-st-beta: #8a4b00;
+  --aq-st-soon: #1d4fc4;
   --aq-on: #d5e8fa;
   --aq-ontx: #0b2238;
 
@@ -181,14 +187,17 @@ h4,
   outline-offset: 2px;
 }
 
-/* Header: closed by the waterline, deep navy in dark and pale water in light */
+
+/* Header: deep navy in dark and pale water in light, closed by the waterline (the pixel canvas of Waterline.astro; the
+   transparent border keeps its 3 px of height; the flat line without scripts is drawn by Waterline.astro) */
 header.header {
   background: var(--aq-hd-bg);
-  border-bottom: 3px solid var(--aq-hd-wl);
+  border-bottom: 3px solid transparent;
   color: var(--aq-hd-tx);
 }
 /* Dark only: the Starlight tokens inside the header keep their dark values, the light theme uses its own */
 :root:not([data-theme='light']) header.header {
+
   --sl-color-white: #fff;
   --sl-color-gray-1: #fff;
   --sl-color-gray-2: #e8f1f8;
@@ -388,7 +397,7 @@ header.header kbd {
   display: inline;
 }
 
-/* Status of a plugin on its index page: planned, soon or available */
+/* Status line of a released plugin on its index page (beta, available); a `soon` plugin gets PluginPlaceholder */
 .aq-status {
   display: flex;
   flex-wrap: wrap;
@@ -402,14 +411,6 @@ header.header kbd {
   border-radius: 0 8px 8px 0;
   font-size: 15px;
 }
-.aq-status-label {
-  font-family: var(--aq-mf);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--aq-ac);
-}
 .aq-status a {
   display: inline-flex;
   align-items: center;
@@ -418,11 +419,8 @@ header.header kbd {
   font-weight: 600;
   color: var(--aq-ac);
 }
-.aq-status-planned {
+.aq-status-beta {
   border-inline-start-color: var(--aq-wlt);
-}
-.aq-status-planned .aq-status-label {
-  color: var(--aq-wlt);
 }
 
 /* Inline code, blockquotes, tables */

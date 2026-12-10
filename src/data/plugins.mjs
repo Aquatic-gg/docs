@@ -4,8 +4,7 @@
 //   slug   lowercase folder name
 //   blurb  one line, shown in the switcher and on the landing page
 //   tagline optional shorter line for the switcher panel; falls back to the blurb
-//   chip   'legacy' (documents the released plugin) or 'soon' (the recode is not released)
-//          (the chip says whether the released plugin has legacy docs; the `status` in a plugin's index.md says whether the recode is planned, soon or available)
+//   status lives in the frontmatter of the plugin's index page (`status: soon | beta | available`, see README, "Plugin status"); components read it with pluginStatuses()
 //   icon   path of the pixel icon in public/icons/ (24 x 21, generated from scripts/icons/<slug>.txt; see README, "Plugin icons");
 //          required for a plugin (npm run icons fails otherwise); shown in the switcher, the landing grid and the plugin page title.
 //          Guides may carry one; without it the switcher slot shows a neutral placeholder
@@ -13,30 +12,30 @@ export const categories = [
   {
     title: 'Economy and rewards',
     plugins: [
-      { name: 'Crates', slug: 'crates', icon: '/icons/crates.svg', blurb: 'Virtual and physical keys, cinematic openings', tagline: 'Virtual and physical keys', chip: 'legacy' },
-      { name: 'Currencies', slug: 'currencies', icon: '/icons/currencies.svg', blurb: 'Virtual and physical money', chip: 'soon' },
-      { name: 'EventsMania', slug: 'eventsmania', icon: '/icons/eventsmania.svg', blurb: 'Server events with rewards', chip: 'legacy' },
+      { name: 'Crates', slug: 'crates', icon: '/icons/crates.svg', blurb: 'Virtual and physical keys, cinematic openings', tagline: 'Virtual and physical keys' },
+      { name: 'Currencies', slug: 'currencies', icon: '/icons/currencies.svg', blurb: 'Virtual and physical money' },
+      { name: 'EventsMania', slug: 'eventsmania', icon: '/icons/eventsmania.svg', blurb: 'Server events with rewards' },
     ],
   },
   {
     title: 'World and visuals',
     plugins: [
-      { name: 'Weather', slug: 'weather', icon: '/icons/weather.svg', blurb: 'Acid rain, meteors, tornadoes, fog', chip: 'soon' },
-      { name: 'Holograms', slug: 'holograms', icon: '/icons/holograms.svg', blurb: 'Packet holograms with animations', chip: 'soon' },
-      { name: 'Cinematics', slug: 'cinematics', icon: '/icons/cinematics.svg', blurb: 'In-game camera editor and timeline', chip: 'soon' },
-      { name: 'ParticleEmitter', slug: 'particleemitter', icon: '/icons/particleemitter.svg', blurb: 'Config-defined particle emitters', chip: 'soon' },
-      { name: 'Nametags', slug: 'nametags', icon: '/icons/nametags.svg', blurb: 'Packet-based player nametags', chip: 'soon' },
+      { name: 'Weather', slug: 'weather', icon: '/icons/weather.svg', blurb: 'Acid rain, meteors, tornadoes, fog' },
+      { name: 'Holograms', slug: 'holograms', icon: '/icons/holograms.svg', blurb: 'Packet holograms with animations' },
+      { name: 'Cinematics', slug: 'cinematics', icon: '/icons/cinematics.svg', blurb: 'In-game camera editor and timeline' },
+      { name: 'ParticleEmitter', slug: 'particleemitter', icon: '/icons/particleemitter.svg', blurb: 'Config-defined particle emitters' },
+      { name: 'Nametags', slug: 'nametags', icon: '/icons/nametags.svg', blurb: 'Packet-based player nametags' },
     ],
   },
   {
     title: 'Players and movement',
     plugins: [
-      { name: 'Menus', slug: 'menus', icon: '/icons/menus.svg', blurb: 'Packet menus players build themselves', chip: 'soon' },
-      { name: 'PlayerHolograms', slug: 'playerholograms', icon: '/icons/playerholograms.svg', blurb: 'Unlockable lines and text animations', chip: 'soon' },
-      { name: 'Dialogues', slug: 'dialogues', icon: '/icons/dialogues.svg', blurb: 'Conversations with players', chip: 'legacy' },
-      { name: 'NPCs', slug: 'npcs', icon: '/icons/npcs.svg', blurb: 'Packet NPCs with click actions', chip: 'legacy' },
-      { name: 'Hoverboards', slug: 'hoverboards', icon: '/icons/hoverboards.svg', blurb: 'Rideable boards steered by input', chip: 'soon' },
-      { name: 'Gliders', slug: 'gliders', icon: '/icons/gliders.svg', blurb: 'Flight physics, upgrades, skins', chip: 'soon' },
+      { name: 'Menus', slug: 'menus', icon: '/icons/menus.svg', blurb: 'Packet menus players build themselves' },
+      { name: 'PlayerHolograms', slug: 'playerholograms', icon: '/icons/playerholograms.svg', blurb: 'Unlockable lines and text animations' },
+      { name: 'Dialogues', slug: 'dialogues', icon: '/icons/dialogues.svg', blurb: 'Conversations with players' },
+      { name: 'NPCs', slug: 'npcs', icon: '/icons/npcs.svg', blurb: 'Packet NPCs with click actions' },
+      { name: 'Hoverboards', slug: 'hoverboards', icon: '/icons/hoverboards.svg', blurb: 'Rideable boards steered by input' },
+      { name: 'Gliders', slug: 'gliders', icon: '/icons/gliders.svg', blurb: 'Flight physics, upgrades, skins' },
     ],
   },
 ];
@@ -59,7 +58,7 @@ export function pluginName(folder) {
   return plugins.find((plugin) => plugin.slug === folder)?.name ?? null;
 }
 
-/** @typedef {{ key: string, name: string, href: string, blurb: string, tagline?: string, chip?: string, icon?: string }} SwitcherItem */
+/** @typedef {{ key: string, name: string, href: string, blurb: string, tagline?: string, icon?: string, slug?: string }} SwitcherItem */
 
 // Link to the plugin grid of the landing page, the last entry of the guides rail in the switcher.
 export const allPlugins = { key: 'all-plugins', name: 'All plugins', href: '/#plugins', blurb: 'Every plugin by category' };

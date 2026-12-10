@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// A page with a `status` other than `available` is a plugin whose docs are not written yet: it is `noindex`
-// and stays out of the sitemap. The route middleware and the sitemap filter both decide through this.
-export const isNoindexStatus = (status) => Boolean(status) && status !== 'available';
+import { isNoindexStatus } from './status.mjs';
+
+// A page with `status: soon` is a plugin whose docs are not written yet: it is `noindex` and stays out of the sitemap.
+// The route middleware and the sitemap filter both decide through isNoindexStatus (src/data/status.mjs).
 
 const statusOf = (file) => /^status:\s*["']?(\w+)["']?\s*$/m.exec(/^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? '')?.[1];
 

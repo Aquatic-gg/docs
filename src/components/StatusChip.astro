@@ -1,0 +1,44 @@
+---
+import { statusInfo } from '../data/status.mjs';
+import type { Status } from '../data/pluginStatus';
+
+interface Props {
+  status: Status;
+}
+
+const { status } = Astro.props;
+---
+
+<i class="aq-chip" data-status={status}><i class="pip" aria-hidden="true"></i>{statusInfo[status].label}</i>
+
+<style is:global>
+  /* The status vocabulary (available, beta, soon) as one chip: a pixel pip in the status colour plus the word, so the
+     meaning never rests on colour alone. The colours are theme variables (theme.css); the landing page pins its own. */
+  .aq-chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 7px 1px 6px;
+    border: 1px solid var(--aq-ln);
+    border-radius: 4px;
+    font: normal 11px/1.5 var(--aq-mf);
+    letter-spacing: 0.02em;
+    color: var(--aq-mu);
+  }
+  .aq-chip .pip {
+    width: 6px;
+    height: 6px;
+    background: var(--aq-st);
+  }
+  .aq-chip[data-status='available'] {
+    --aq-st: var(--aq-st-available);
+    color: var(--aq-tx);
+  }
+  .aq-chip[data-status='beta'] {
+    --aq-st: var(--aq-st-beta);
+  }
+  .aq-chip[data-status='soon'] {
+    --aq-st: var(--aq-st-soon);
+  }
+</style>

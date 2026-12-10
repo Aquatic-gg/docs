@@ -2,11 +2,14 @@
 import { getCollection } from 'astro:content';
 import { currentEntry, pluginIconOf, pluginName, sectionDepth } from '../data/plugins.mjs';
 import { discord } from '../data/links.mjs';
+import { statusInfo } from '../data/status.mjs';
+import StatusChip from './StatusChip.astro';
+import PluginPlaceholder from './PluginPlaceholder.astro';
 
 const PAGE_TITLE_ID = '_top';
 
 const { entry, id } = Astro.locals.starlightRoute;
-const { title, description, time, needs, status } = entry.data;
+const { title, description, time, needs, status, planned } = entry.data;
 
 const isLanding = Astro.url.pathname === '/';
 const parts = id.split('/').filter((part) => part !== 'index');
@@ -40,11 +43,6 @@ const meta = (time || needs
 const section = currentEntry(id)?.name;
 const searchTitle = section && section !== title ? `${section} · ${title}` : title;
 
-const statusText = {
-  planned: 'Planned: this plugin is not released yet.',
-  soon: 'Coming soon: this plugin is not released yet.',
-  available: 'Available now.',
-};
 ---
 
 {!isLanding && crumbs.length > 0 && (
@@ -67,11 +65,12 @@ const statusText = {
   </h1>
 )}
 {!isLanding && description && <p class="aq-lead">{description}</p>}
-{!isLanding && status && (
+{!isLanding && status === 'soon' && <PluginPlaceholder name={title} icon={pluginIcon} planned={planned ?? []} />}
+{!isLanding && (status === 'beta' || status === 'available') && (
   <p class={`aq-status aq-status-${status}`}>
-    <span class="aq-status-label">{status === 'available' ? 'Available' : status === 'soon' ? 'Soon' : 'Planned'}</span>
-    <span>{statusText[status]}</span>
-    {status !== 'available' && <a href={discord}>Follow progress on Discord</a>}
+    <StatusChip status={status} />
+    <span>{statusInfo[status].text}</span>
+    {status === 'beta' && <a href={discord}>Report problems on Discord</a>}
   </p>
 )}
 {!isLanding && meta.length > 0 && (

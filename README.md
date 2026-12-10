@@ -14,7 +14,9 @@ Requires Node 22 (see `.nvmrc`).
 ```bash
 npm ci
 npm run dev      # dev server on http://localhost:4321
-npm run build    # type check, build, search index and link check into dist/
+npm run build    # checks, type check, build, search index and link checks into dist/
+npm test         # unit tests of the check scripts
+npm run check:a11y  # Lighthouse accessibility floor on the built site (needs Chrome)
 npm run preview  # serve the built site
 ```
 
@@ -78,6 +80,24 @@ The hero's picture is a still of six plugin icons (`heroPlugins` in `src/data/he
 The pages of the former Docusaurus site that still describe a kept plugin live in a `legacy/` folder of that plugin (Crates, Dialogues, EventsMania) or in `plugins/npcs/legacy-sentinel/` (Sentinel, the earlier NPC plugin). Each carries a banner saying it documents the previous release, not the recode.
 
 `public/_redirects` sends every old docs.aquatic.gg URL to its migrated page, or to the nearest section for dropped pages. `scripts/legacy-urls.txt` lists the old public URLs; `npm run build` ends with `scripts/check-redirects.mjs`, which fails when a listed URL has no redirect (with and without trailing slash) or a redirect target is not in `dist/`.
+
+## Checks
+
+`npm run build` runs these in order and stops at the first failure; CI (`.github/workflows/docs.yml`) runs the same, then `scripts/check-seo.mjs` and the accessibility audit.
+
+| Check | Fails when |
+| --- | --- |
+| `scripts/check-content.mjs` (before the build) | a page under `src/content/docs/` has no `title`, or no `description` (pages in a `legacy/` folder need only a title); a raster image in `public/` or `src/` is over 250 KB, an SVG over 100 KB. |
+| starlight-links-validator | an internal link in Markdown is broken. |
+| `scripts/check-redirects.mjs` | an old public URL has no redirect, or a redirect target is not built. |
+| `scripts/check-links.mjs` | a link in a component (the whole landing page and the chrome of every page: header, switcher, sidebar, footer, 404) points to no page, file, redirect source or `#id`. The error names the file and the URL. |
+| `scripts/check-markup.mjs` | the plugin switcher is in a page more than once, a page has not exactly one `h1` or skips a heading level, a `<nav>` has no name or shares it with another, or an `id` repeats. |
+| `scripts/check-seo.mjs` | titles, descriptions, canonical URLs, sitemap, robots or headers are off. |
+| `scripts/check-a11y.mjs` (`npm run check:a11y`) | Lighthouse accessibility is under 95 on the landing page, a content page, a plugin page, a legacy page, the 404 page or the component demo, in the dark or the light scheme. It lists the failing audits. |
+
+`npm test` covers the check scripts with failing inputs (`scripts/*.test.mjs`). `.github/workflows/links.yml` checks external links every Monday and on demand with [lychee](https://github.com/lycheeverse/lychee); dead links open or update one issue labelled `link-check`.
+
+`/design-demo/` renders every component in one page (headings, asides, lists, table, code, steps, cards, tabs, badges, file tree) for reviewing a style change in both themes; it is `noindex` and out of the sitemap and the search index.
 
 ## Deployment
 

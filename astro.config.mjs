@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
 import starlightLinksValidator from 'starlight-links-validator';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
 import { plugins, sectionDepth } from './src/data/plugins.mjs';
+import { noindexPaths } from './src/data/noindex.mjs';
 import deepSea from './src/styles/deep-sea.theme.json' with { type: 'json' };
 
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
@@ -61,6 +63,8 @@ function pluginGroup({ name, slug: key }) {
 }
 
 const site = 'https://docs.aquatic.gg';
+// Pages that carry noindex stay out of the sitemap. Declaring the integration here replaces Starlight's own sitemap.
+const noindex = new Set(noindexPaths(docsRoot));
 const ogImage = `${site}/og.png`;
 const ogAlt = 'Aquatic Docs: documentation for the Aquatic Minecraft plugins';
 
@@ -83,6 +87,7 @@ const head = [
 export default defineConfig({
   site,
   integrations: [
+    sitemap({ filter: (page) => !noindex.has(new URL(page).pathname) }),
     starlight({
       title: 'Aquatic Docs',
       favicon: '/favicon.svg',

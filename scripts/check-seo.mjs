@@ -22,12 +22,17 @@ const meta = (html, attr, key) =>
   new RegExp(`<meta [^>]*content="([^"]*)"[^>]*${attr}="${key}"`).exec(html)?.[1];
 
 const pages = htmlFiles(dist);
+const noindexed = new Set();
 for (const file of pages) {
   const rel = path.relative(dist, file).split(path.sep).join('/');
   const html = fs.readFileSync(file, 'utf8');
   const need = (ok, what) => ok || errors.push(`${rel}: ${what}`);
   need(/<title>[^<]+<\/title>/.test(html), 'no <title>');
-  if (/<meta name="robots" content="noindex/.test(html)) continue; // not indexed, so nothing to unfurl (404, icon review page)
+  if (/<meta name="robots" content="noindex/.test(html)) {
+    // not indexed, so nothing to unfurl (404, icon review page, plugins without docs yet); the sitemap must not list it
+    noindexed.add('/' + rel.replace(/(^|\/)?index\.html$/, '$1'));
+    continue;
+  }
   if (!/(^|\/)legacy(-[^/]+)?\//.test(rel)) {
     need(Boolean(meta(html, 'name', 'description')?.trim()), 'no meta description');
     need(Boolean(meta(html, 'property', 'og:description')?.trim()), 'no og:description');
@@ -40,7 +45,10 @@ for (const file of pages) {
 
 const locs = [...fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) errors.push('sitemap-0.xml has no <loc>');
-for (const loc of locs) if (!loc.startsWith(SITE + '/')) errors.push(`sitemap <loc> is not on ${SITE}: ${loc}`);
+for (const loc of locs) {
+  if (!loc.startsWith(SITE + '/')) errors.push(`sitemap <loc> is not on ${SITE}: ${loc}`);
+  else if (noindexed.has(loc.slice(SITE.length))) errors.push(`sitemap lists a noindex page: ${loc}`);
+}
 
 const robots = fs.readFileSync(path.join(dist, 'robots.txt'), 'utf8');
 if (!/^User-agent:/im.test(robots)) errors.push('robots.txt has no User-agent group');

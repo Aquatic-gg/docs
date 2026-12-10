@@ -42,7 +42,7 @@ Two levels: the header holds a plugin switcher (one wide panel: a rail of guides
 
 ## Add a plugin section
 
-1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title` and `description` in the frontmatter. An index of a plugin that is not released yet also sets `status: planned` or `status: soon` (`available` once it has pages): the page then shows a status box with a Discord link and carries `noindex` until the status is `available` or removed.
+1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title` and `description` in the frontmatter. An index of a plugin that is not released yet also sets `status: planned` or `status: soon` (`available` once it has pages): the page then shows a status box with a Discord link and carries `noindex` and stays out of the sitemap (`src/data/noindex.mjs`) until the status is `available` or removed.
 2. Add one entry (`name`, `slug` = the folder name, `blurb`, `chip`, `icon` = `/icons/<slug>.svg` (see "Plugin icons") and an optional `tagline`, a shorter line for the switcher) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
 3. Add more pages in the same folder; they appear in the sidebar automatically. For plugins with a legacy folder (see `legacyDirs` in `astro.config.mjs`) new pages show before the collapsed Legacy group.
 4. Draw its icon (next section), run `npm run build` and fix any broken link before opening a pull request.

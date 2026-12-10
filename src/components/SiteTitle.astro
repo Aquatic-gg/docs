@@ -23,9 +23,9 @@ const { siteTitleHref } = Astro.locals.starlightRoute;
     gap: 12px;
     min-height: 44px;
     color: #fff;
-    font-family: var(--aq-hf);
-    font-size: 19px;
-    font-weight: 700;
+    font-family: var(--aq-df);
+    font-size: var(--aq-d3);
+    font-weight: 400;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -35,6 +35,17 @@ const { siteTitleHref } = Astro.locals.starlightRoute;
   }
   .switcher {
     margin-inline-start: 24px;
+  }
+  /* The 12-character wordmark in the display face is 144 px wide: on a 320 px screen only the logo stays visible and
+     the name stays for screen readers. */
+  @media (max-width: 21rem) {
+    span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   /* Below the sidebar breakpoint the switcher moves into the mobile menu (Sidebar.astro). */
   @media (max-width: 49.99rem) {

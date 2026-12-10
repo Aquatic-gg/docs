@@ -83,6 +83,8 @@ const head = [
   { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '48x48' } },
   { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' } },
   { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
+  // Paper is light: print always in the light theme, then put the reader's theme back.
+  { tag: 'script', content: "let t;addEventListener('beforeprint',()=>{t=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light'});addEventListener('afterprint',()=>{if(t)document.documentElement.dataset.theme=t})" },
 ];
 
 export default defineConfig({
@@ -94,8 +96,6 @@ export default defineConfig({
       favicon: '/favicon.svg',
       head,
       customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
-      // Paper is light: print always in the light theme, then put the reader's theme back.
-      head: [{ tag: 'script', content: "let t;addEventListener('beforeprint',()=>{t=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light'});addEventListener('afterprint',()=>{if(t)document.documentElement.dataset.theme=t})" }],
       components: {
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',

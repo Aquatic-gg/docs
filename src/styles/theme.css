@@ -510,7 +510,9 @@ header.header kbd {
 @media (min-width: 90rem) {
   :root {
     --sl-content-width: 52rem;
-    --aq-gutter: calc((100vw - var(--aq-frame)) / 2);
+    /* A percentage resolves against the width without the scrollbar in every use below (padding: the full-width
+       parent; fixed offset: the viewport), unlike 100vw, which counts the scrollbar. */
+    --aq-gutter: max(0px, calc((100% - var(--aq-frame)) / 2));
   }
   header.header {
     padding-inline: calc(var(--sl-nav-pad-x) + var(--aq-gutter));

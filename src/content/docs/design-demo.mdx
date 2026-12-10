@@ -1,0 +1,107 @@
+---
+title: Design demo
+description: Every component of the documentation theme on one page, for checking dark and light themes. Not part of the documentation.
+pagefind: false
+prev: false
+next: false
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex
+---
+
+import { Aside, Badge, Card, CardGrid, Steps, Tabs, TabItem, FileTree } from '@astrojs/starlight/components';
+
+This page exists to review the theme. It is hidden from search engines, the sitemap and the site search.
+
+## Asides
+
+<Aside>A plain note. Use it for context that is useful but not required.</Aside>
+<Aside type="tip" title="A tip with a title">Short advice that saves time.</Aside>
+<Aside type="caution">Something that can go wrong when it is missed.</Aside>
+<Aside type="danger">Something that destroys data or breaks the server.</Aside>
+
+## Headings
+
+### Third level heading
+
+#### Fourth level heading
+
+Body text with `inline code`, a [link inside text](/getting-started/), **bold** and *emphasis*. Long inline values such as `plugins/Crates/crates/vote-crate/animations/spin-the-wheel.yml` must wrap or scroll without breaking the layout.
+
+- A bullet list with a short item
+- An item that is long enough to wrap over more than one line so the hanging indent and the line height can be judged on a narrow screen
+  - A nested item
+
+1. A numbered list
+2. With two items
+
+## Table
+
+| Option | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turns the feature on or off. |
+| `chance` | number | `40` | Weight of the reward, relative to the others in the crate. |
+| `commands` | list | empty | Commands run for the player when the reward drops. |
+
+## Code
+
+```yaml title="rewards.yml"
+rewards:
+  diamonds:
+    chance: 40
+    display-name: "<aqua>Diamonds"
+    commands:
+      - "give %player% diamond 3"
+```
+
+```kotlin title="CratePreview.kt" {2}
+val preview = menu("crate-preview") {
+    title = text("<aqua>Vote Crate")
+    rows = 6
+}
+```
+
+```sh
+# One long line that is wider than a phone, to show the scroll affordance on the edge of the block
+java -Xms2G -Xmx2G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -jar paper.jar --nogui
+```
+
+## Steps
+
+<Steps>
+
+1. Stop the server.
+2. Put the jar into the `plugins` folder.
+3. Start the server and read the console.
+
+</Steps>
+
+## Cards
+
+<CardGrid>
+  <Card title="Waves" icon="puzzle">The framework under every plugin.</Card>
+  <Card title="Crates" icon="star">Keys, rewards and open animations.</Card>
+</CardGrid>
+
+## Tabs
+
+<Tabs>
+  <TabItem label="Spigot">Runs on Spigot with no extra setup.</TabItem>
+  <TabItem label="Paper">Runs on Paper and uses its scheduler on Folia.</TabItem>
+</Tabs>
+
+## Badges and file tree
+
+<Badge text="Available" variant="success" /> <Badge text="Beta" variant="caution" /> <Badge text="Soon" variant="note" />
+
+<FileTree>
+
+- plugins
+  - Crates
+    - config.yml
+    - crates
+      - vote-crate.yml
+
+</FileTree>

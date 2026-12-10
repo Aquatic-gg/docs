@@ -26,8 +26,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - run: node scripts/check-seo.mjs
+      - name: Accessibility floor (Lighthouse, dark and light)
+        run: npm run check:a11y
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist

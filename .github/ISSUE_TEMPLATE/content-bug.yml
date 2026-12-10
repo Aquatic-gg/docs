@@ -1,0 +1,24 @@
+name: Content bug
+description: A page is wrong, outdated, unclear or has a broken link.
+labels: [content]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page, for example https://docs.aquatic.gg/plugins/crates/.
+      placeholder: https://docs.aquatic.gg/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Quote the sentence or describe the step that does not work.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What it should say
+      description: Optional. The correct text or behaviour, and the plugin version it applies to.

@@ -8,9 +8,12 @@ import { isNoindexStatus } from './status.mjs';
 
 const statusOf = (file) => /^status:\s*["']?(\w+)["']?\s*$/m.exec(/^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? '')?.[1];
 
+// Pages that carry `robots: noindex` in their own frontmatter instead of a status.
+const reviewPages = ['/design-demo/'];
+
 // URL paths (with the trailing slash the built site uses) of every docs page that is noindex.
 export function noindexPaths(docsRoot) {
-  const found = [];
+  const found = [...reviewPages];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const file = path.join(dir, entry.name);

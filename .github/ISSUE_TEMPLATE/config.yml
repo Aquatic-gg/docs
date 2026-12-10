@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask on Discord
+    url: https://discord.aquatic.gg
+    about: Questions about using a plugin belong on Discord, not here.

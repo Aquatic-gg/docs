@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { currentEntry, pluginName, sectionDepth } from '../data/plugins.mjs';
+import { currentEntry, pluginIconOf, pluginName, sectionDepth } from '../data/plugins.mjs';
 import { discord } from '../data/links.mjs';
 
 const PAGE_TITLE_ID = '_top';
@@ -27,6 +27,7 @@ const crumbs = parts.slice(0, -1).map((part, index) => {
   };
 });
 
+const pluginIcon = parts[0] === 'plugins' && parts[1] ? pluginIconOf(parts[1]) : null;
 const depth = sectionDepth(id);
 // The strip appears only on pages that state a time or requirements; the sidebar already shows the depth.
 const meta = (time || needs
@@ -61,6 +62,7 @@ const statusText = {
     data-pagefind-meta={`title:${searchTitle}`}
     data-pagefind-filter={section ? `section:${section}` : undefined}
   >
+    {pluginIcon && <img class="aq-title-icon" src={pluginIcon} alt="" width="24" height="21" />}
     {title}
   </h1>
 )}
@@ -79,3 +81,12 @@ const statusText = {
     ))}
   </dl>
 )}
+
+<style>
+  .aq-title-icon {
+    display: inline-block;
+    margin: 0 0.4em 0.1em 0;
+    vertical-align: middle;
+    image-rendering: pixelated;
+  }
+</style>

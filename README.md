@@ -43,9 +43,19 @@ Two levels: the header holds a plugin switcher (one wide panel: a rail of guides
 ## Add a plugin section
 
 1. Create `src/content/docs/plugins/<name>/index.md` (lowercase folder name) with a `title` and `description` in the frontmatter. An index of a plugin that is not released yet also sets `status: planned` or `status: soon` (`available` once it has pages): the page then shows a status box with a Discord link and carries `noindex` until the status is `available` or removed.
-2. Add one entry (`name`, `slug` = the folder name, `blurb`, `chip`, optional `tagline` (a shorter line for the switcher) and `icon`) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
+2. Add one entry (`name`, `slug` = the folder name, `blurb`, `chip`, `icon` = `/icons/<slug>.svg` (see "Plugin icons") and an optional `tagline`, a shorter line for the switcher) to a category in `src/data/plugins.mjs`; to add a category, add an object to `categories`. That single list builds the header plugin switcher, the landing grid, the sidebar and the breadcrumb. A plugin's sidebar is generated from its folder.
 3. Add more pages in the same folder; they appear in the sidebar automatically. For plugins with a legacy folder (see `legacyDirs` in `astro.config.mjs`) new pages show before the collapsed Legacy group.
-4. Run `npm run build` and fix any broken link before opening a pull request.
+4. Draw its icon (next section), run `npm run build` and fix any broken link before opening a pull request.
+
+## Plugin icons
+
+Every plugin has a pixel icon, shown in the switcher, the landing grid and above the plugin page title. Draw only the picture; the outline is generated, so all icons follow one rule.
+
+1. Copy `scripts/icons/crates.txt` to `scripts/icons/<slug>.txt` and redraw it: **20 columns x 17 rows**, one character per pixel, `.` = transparent. Characters are colours of `scripts/icons/palette.json` (`0` black and `1` white are allowed inside the drawing). Rows starting with `;` are comments.
+2. The generator adds a 2 px frame: a 1 px black outline around the silhouette, then a 1 px white outline around that, on a **24 x 21** canvas (the grid of `public/waves.svg`). Never draw the outline by hand.
+3. Shade with the palette ramps (4 to 7 tones, light to dark: `a`-`z` blue, `f`-`i` gold, `j`-`m` wood, `n`-`q` silver, `r`-`u` red, `v`-`y` green, `A`-`D` purple, `E`-`H` skin, `I`-`L` teal, `M`-`P` orange, `Q`-`T` cream, `U`-`X` pink). One light direction for all icons: **top left**, so highlights sit top left and the dark tones bottom right. Use a few colours, no anti-aliasing and no single-pixel noise, and give the silhouette a shape that reads at 24 x 21.
+4. `npm run icons` writes `public/icons/<slug>.svg` and the review page `public/icons/review.html` (every icon at 16 px, 1x, 32 px, 2x and 4x on the dark and the light background; not linked from the site, `noindex`). Judge the icon there on both backgrounds.
+5. Show the icons only at whole multiples of 24 x 21 with `image-rendering: pixelated`. `npm run build` fails when the committed SVGs are out of date with the `.txt` sources.
 
 ## Legacy pages and redirects
 

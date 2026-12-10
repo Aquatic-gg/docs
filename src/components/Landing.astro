@@ -105,6 +105,7 @@ import { discord, githubDocs } from '../data/links.mjs';
               <div class="mono col-title">{column.title.toUpperCase()}</div>
               {column.plugins.map((plugin) => (
                 <a class="row" href={`/plugins/${plugin.slug}/`}>
+                  <img class="row-icon" src={plugin.icon} alt="" width="24" height="21" />
                   <b class="hf">{plugin.name}</b>
                   <span>{plugin.blurb}</span>
                   <i class="chip">{plugin.chip}</i>
@@ -563,6 +564,10 @@ import { discord, githubDocs } from '../data/links.mjs';
     flex-wrap: wrap;
     gap: 0 12px;
     padding: 10px 0;
+  }
+  .aq-landing .row-icon {
+    flex: none;
+    image-rendering: pixelated;
   }
   .aq-landing .column .row b {
     flex: 1 1 0;

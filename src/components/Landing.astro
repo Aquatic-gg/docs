@@ -330,7 +330,7 @@ const columns: { title: string; plugins: Plugin[] }[] = [
   .aq-landing .search site-search {
     display: block;
   }
-  .aq-landing .search button {
+  .aq-landing .search button[data-open-modal] {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -345,12 +345,12 @@ const columns: { title: string; plugins: Plugin[] }[] = [
     font-size: 16px;
     cursor: text;
   }
-  .aq-landing .search button > span {
+  .aq-landing .search button[data-open-modal] > span {
     display: block !important;
     flex: 1;
     text-align: start;
   }
-  .aq-landing .search kbd {
+  .aq-landing .search button[data-open-modal] kbd {
     margin-inline-start: auto;
     font-family: var(--aq-mf);
     font-size: 12px;

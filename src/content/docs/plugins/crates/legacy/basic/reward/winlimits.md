@@ -1,6 +1,5 @@
 ---
 title: "Win Limits"
-description: "Limit how many times a reward can be won, globally or per player, with an example setup."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

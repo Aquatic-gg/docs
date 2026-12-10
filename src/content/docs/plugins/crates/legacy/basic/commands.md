@@ -1,6 +1,5 @@
 ---
 title: "Commands"
-description: "Command list of the previous AquaticCrates release: /aquaticcrates and /acrates subcommands for crates, keys and logs."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

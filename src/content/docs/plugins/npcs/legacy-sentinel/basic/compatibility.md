@@ -1,6 +1,5 @@
 ---
 title: "Compatibility"
-description: "Plugins Sentinel integrates with, such as ModelEngine, and how to configure each integration."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

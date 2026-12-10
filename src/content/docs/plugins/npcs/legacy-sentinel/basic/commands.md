@@ -1,6 +1,5 @@
 ---
 title: "Commands"
-description: "The /sentinel command and its subcommands; all commands require sentinel.admin."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

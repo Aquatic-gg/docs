@@ -1,6 +1,5 @@
 ---
 title: "Click Actions"
-description: "Click actions run when a player clicks a Sentinel NPC, per click type: left, right and shift variants."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

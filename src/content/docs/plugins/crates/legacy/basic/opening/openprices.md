@@ -1,6 +1,5 @@
 ---
 title: "Open Prices"
-description: "Open prices set what a player must pay to open a crate: key, currency or item, plus the no-key fail message."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

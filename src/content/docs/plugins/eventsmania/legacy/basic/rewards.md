@@ -1,6 +1,5 @@
 ---
 title: "Rewards"
-description: "EventsMania rewards are triggered per leaderboard placement; how to define them for each rank."
 banner:
   content: "Legacy documentation: this page describes the previous EventsMania release, not the upcoming EventsMania recode. Options and behaviour may differ."
 ---

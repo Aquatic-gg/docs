@@ -1,6 +1,5 @@
 ---
 title: "Rarities"
-description: "Define rarities with a name, chance and display name, and assign them to rewards to shape drop chances."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

@@ -1,6 +1,5 @@
 ---
 title: "Holograms"
-description: "Crate holograms built on display entities, with offset, lines and a simple usage example."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

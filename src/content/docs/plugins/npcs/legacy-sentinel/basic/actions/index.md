@@ -1,6 +1,5 @@
 ---
 title: "Actions"
-description: "Actions available across Sentinel, such as playing a ModelEngine animation, with config examples."
 banner:
   content: "Legacy documentation: this page describes Sentinel, the earlier NPC plugin, not the upcoming NPCs plugin. Options and behaviour may differ."
 ---

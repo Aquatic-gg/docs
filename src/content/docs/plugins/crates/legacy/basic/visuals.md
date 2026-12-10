@@ -1,6 +1,5 @@
 ---
 title: "Visuals"
-description: "Crate visuals through interactables: ModelEngine, BetterModel, entities and blocks, optionally stacked on one crate."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

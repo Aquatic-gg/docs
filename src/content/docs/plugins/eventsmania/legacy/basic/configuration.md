@@ -1,6 +1,5 @@
 ---
 title: "Configuration"
-description: "Basic EventsMania configuration, such as the period between automatically started events."
 banner:
   content: "Legacy documentation: this page describes the previous EventsMania release, not the upcoming EventsMania recode. Options and behaviour may differ."
 ---

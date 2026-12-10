@@ -1,6 +1,5 @@
 ---
 title: "Introduction"
-description: "Overview of the previous Dialogues release: install requirements, supported versions, dependencies and features."
 banner:
   content: "Legacy documentation: this page describes the previous Dialogues release, not the upcoming Dialogues recode. Options and behaviour may differ."
 ---

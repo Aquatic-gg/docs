@@ -1,6 +1,5 @@
 ---
 title: "Reward Requirements"
-description: "Requirements a player must meet to win a reward, with negate support and a preview fallback item."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

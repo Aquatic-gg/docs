@@ -1,6 +1,5 @@
 ---
 title: "Animations"
-description: "The three AquaticCrates animation types: open, fail and idle animations, and what each one does."
 banner:
   content: "Legacy documentation: this page describes the previous AquaticCrates release, not the upcoming Crates recode. Options and behaviour may differ."
 ---

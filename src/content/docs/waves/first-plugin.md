@@ -148,10 +148,12 @@ class HelloModule : WavesModule {
 
 A few things Waves does for you here:
 
-- **A permission on every node.** `/hello` is open to everyone and `/hello reload` to operators. A node without a
-  permission of its own inherits its parent's, and the root gets one derived from the plugin and the command, for operators
-  by default. A sender without the permission does not see the node at all.
+- **A permission on every node.** `/hello` is open to everyone and `/hello reload` to operators. A literal without a
+  permission of its own gets its parent's permission plus its own name, and the root gets one derived from the plugin and
+  the command, for operators by default. A sender without the permission does not see the node at all.
 - **Typed output.** `reply` takes Waves' own `Component`, not an Adventure type, so the same code runs on Spigot and Paper.
+  The messages here are written in the code only to keep the example short; a real plugin keeps player-facing text in
+  locale files through the `messages` module.
 - **Off the server thread.** Command executors and the config load run on Waves' async dispatcher. A command that has to
   touch a player or the world hops to that player's or location's dispatcher first, never calling the Bukkit scheduler.
 

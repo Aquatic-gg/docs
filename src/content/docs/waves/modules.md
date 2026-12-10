@@ -69,8 +69,6 @@ The module name is the Gradle artifact id. A few modules sit in a folder that gr
 | `scoreboards` | Per-viewer sidebars, tab list header and footer and teams over packets, without a server scoreboard. | Library |
 | `interactables` | Click actions on placed real blocks, with view conditions and per-player cooldowns. | Library |
 
-
-
 ## Economy and content
 
 | Module | Purpose | Status |

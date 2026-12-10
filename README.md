@@ -5,8 +5,7 @@ Documentation for the Aquatic plugins and the Waves framework, built with [Astro
 ## Branches
 
 - `starlight` is the branch of this site. Pushes deploy it, pull requests into it get a preview.
-- `main` still holds the former Docusaurus site that serves docs.aquatic.gg. It is not touched by this workflow.
-- The pages of the former site are kept unmigrated in `legacy/` and are not part of the build.
+- The previous Docusaurus site (docs.aquatic.gg) lives on branch `main` and is not part of this branch.
 
 ## Run locally
 

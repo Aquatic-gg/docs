@@ -19,14 +19,11 @@
   /* Fixed deep-sea values: the header and the code panels stay dark in both themes. */
   --aq-nav: #0a2440;
   --aq-wl: #7fdffe;
-  --aq-code: #040d17;
-  --aq-code-ln: #27435f;
 }
 
 /* Dark (default) */
 :root,
 :root[data-theme='dark'] {
-  --aq-bg: #08192b;
   --aq-sf: #0d2238;
   --aq-ln: #27435f;
   --aq-tx: #e8f1f8;
@@ -64,7 +61,6 @@
 
 /* Light */
 :root[data-theme='light'] {
-  --aq-bg: #f4f9fd;
   --aq-sf: #ffffff;
   --aq-ln: #c4d6e5;
   --aq-tx: #0b2238;
@@ -144,14 +140,25 @@ header.header {
   --sl-color-gray-6: #06121f;
   --sl-color-text: #fff;
   --sl-color-text-accent: #7fdffe;
+  --sl-color-black: #06121f;
+  --sl-color-gray-4: #47698c;
+  --sl-color-accent-low: #12467a;
+  --sl-color-accent: #7fdffe;
   --sl-color-bg: #06121f;
   --sl-color-bg-nav: #0a2440;
   --sl-color-hairline: #47698c;
 }
+/* The search dialog lives inside the header, so it is dark in both themes */
+header.header dialog {
+  color: #fff;
+}
 header.header :focus-visible {
   outline-color: var(--aq-wl);
 }
-header.header site-search button,
+.expressive-code :focus-visible {
+  outline-color: #7fdffe;
+}
+header.header site-search button[data-open-modal],
 header.header starlight-theme-select select {
   min-height: 44px;
   border: 1px solid #47698c;

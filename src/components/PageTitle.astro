@@ -23,10 +23,12 @@ const meta = (time || needs
 ---
 
 {!isLanding && crumbs.length > 0 && (
-  <ol class="aq-crumbs">
-    {crumbs.map((crumb) => <li>{crumb}</li>)}
-    <li>{title}</li>
-  </ol>
+  <nav aria-label="Breadcrumb">
+    <ol class="aq-crumbs">
+      {crumbs.map((crumb) => <li>{crumb}</li>)}
+      <li aria-current="page">{title}</li>
+    </ol>
+  </nav>
 )}
 {!isLanding && <h1 id={PAGE_TITLE_ID} class="aq-title">{title}</h1>}
 {!isLanding && description && <p class="aq-lead">{description}</p>}

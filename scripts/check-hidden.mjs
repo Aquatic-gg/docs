@@ -1,6 +1,6 @@
 // Fails the build when the repository or the built site (dist/) names a plugin that is not public yet.
 // The repository is public, so the deny-list holds SHA-256 hashes of lowercase names, never the names: a word is
-// hashed before it is compared. Words are runs of letters and digits, and two words separated by one space, hyphen
+// hashed before it is compared. A name is found inside longer words too. Words are runs of letters and digits, and two words separated by one space, hyphen
 // or underscore are joined too, so "Foo Bar", "foo-bar" and "FooBar" all hash like "foobar".
 // Add a name:  node scripts/check-hidden.mjs --hash <name>   and paste the printed line into HIDDEN.
 // This is a safety net, not a secret: a short word list can be guessed from its hashes. It keeps names out of
@@ -34,6 +34,9 @@ const HIDDEN = new Set([
   '02b6ba3765f2ae11771cddbc2d51a800bec3b61b09e3be89b2dd9cdb477c38da',
   '0e184d4ac3a3464a3cb53068ded8cdf1ead610b91dfb3064e475a1759ad0ddc7',
   'e5e72beb4e3c6926d3dc9e3e2ef7833ba50cd919c2460a782b244fd071e920de',
+  'e245d5a39adf150ac5d234ec1299a6c9003e0f5532039b8f606d648662a99ea7',
+  'ad64c2ca15d6ddcf2933272236bd5ce475c374e9d622817909dad0127339979a',
+  'd392b04f522b7082cfec3f6722689dab96f042fe7432ca8dfacbe29941631ecd',
 ]);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,21 +44,38 @@ const skipDirs = new Set(['.git', 'node_modules', 'dist', '.astro', '.wrangler']
 const binary = /\.(png|ico|jpe?g|gif|webp|woff2?|ttf|otf|mp4|webm|wasm|pdf)$/i;
 const errors = [];
 
-// True when a word of the text, or two words joined by a space, hyphen or underscore, is on the deny-list.
-function names(text, stripPrefix = false) {
-  const test = (candidate) => candidate.length >= 4 && HIDDEN.has(sha(candidate));
-  const words = [...text.toLowerCase().matchAll(/[a-z0-9]+/g)];
-  return words.some((match, i) => {
-    const word = match[0];
-    // Pagefind stores each word behind one length byte, which can read as a letter.
-    if (test(word) || (stripPrefix && test(word.slice(1)))) return true;
-    const next = words[i + 1];
-    return next !== undefined && next.index === match.index + word.length + 1 && /[ _-]/.test(text[next.index - 1]) && test(word + next[0]);
-  });
+// Index in the text of the first word (or two words joined by a space, hyphen or underscore) that holds a name
+// of the deny-list anywhere inside it, so a name with a prefix or suffix is caught too; -1 when none does.
+// The names are 5 to 16 letters long; every substring of that length is hashed (repeated words only once).
+const memo = new Map();
+function holdsName(word) {
+  let found = memo.get(word);
+  if (found === undefined) {
+    found = false;
+    for (let length = 5; length <= 16 && !found; length++) {
+      for (let start = 0; start + length <= word.length && !found; start++) found = HIDDEN.has(sha(word.slice(start, start + length)));
+    }
+    memo.set(word, found);
+  }
+  return found;
 }
 
-function check(label, text, stripPrefix = false) {
-  if (names(text, stripPrefix)) errors.push(`${label}: names a plugin that is not public`);
+function firstName(text) {
+  const words = [...text.toLowerCase().matchAll(/[a-z0-9]+/g)];
+  for (let i = 0; i < words.length; i++) {
+    const { 0: word, index } = words[i];
+    if (holdsName(word)) return index;
+    const next = words[i + 1];
+    if (next !== undefined && next.index === index + word.length + 1 && /[ _-]/.test(text[next.index - 1]) && holdsName(word + next[0])) return index;
+  }
+  return -1;
+}
+
+function check(label, text) {
+  const at = firstName(text);
+  if (at < 0) return;
+  const line = text.includes('\n') ? ':' + text.slice(0, at).split('\n').length : '';
+  errors.push(`${label}${line}: holds a name that is not public`);
 }
 
 function walk(dir, visit) {
@@ -85,15 +105,14 @@ if (fs.existsSync(dist)) {
     if (binary.test(rel)) return;
     built++;
     const bytes = fs.readFileSync(file);
-    const index = rel.startsWith('dist/pagefind/');
     // The search index files are gzip; their words are what a visitor can search for.
     let text;
     try {
-      text = index ? zlib.gunzipSync(bytes).toString('latin1') : bytes.toString('utf8');
+      text = rel.startsWith('dist/pagefind/') ? zlib.gunzipSync(bytes).toString('latin1') : bytes.toString('utf8');
     } catch {
       text = bytes.toString('latin1');
     }
-    check(rel, text, index);
+    check(rel, text);
   });
 }
 

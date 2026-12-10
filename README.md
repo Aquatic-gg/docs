@@ -82,7 +82,7 @@ The pages of the former Docusaurus site that still describe a kept plugin live i
 
 ## Plugins that are not public
 
-Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is not announced stays out of this public repository entirely: no page, icon, data row, comment or test names it. `scripts/check-hidden.mjs` ends `npm run build` and fails when a file of the repository, a file path, or a file of `dist/` (including the search index) holds a word on its deny-list. The list is stored as SHA-256 hashes so the checker does not leak what it guards; `node scripts/check-hidden.mjs --hash <name>` prints the line to add. Old URLs of a removed plugin get no redirect (a redirect rule would name it); they show the generic not-found page. Restoring a plugin means re-adding its row and pages and removing its hash.
+Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is not announced stays out of this public repository entirely: no page, icon, data row, comment or test names it. `scripts/check-hidden.mjs` ends `npm run build` and fails when a file of the repository, a file path, or a file of `dist/` (including the search index) holds a name from its deny-list, also inside a longer word, and prints the file and line. The list is stored as SHA-256 hashes so the checker does not leak what it guards; a plain English word on it (a name that is also a common word) is fixed by rewording the page; `node scripts/check-hidden.mjs --hash <name>` prints the line to add. Old URLs of a removed plugin get no redirect (a redirect rule would name it); they show the generic not-found page. Restoring a plugin means re-adding its row and pages and removing its hash.
 
 ## Deployment
 

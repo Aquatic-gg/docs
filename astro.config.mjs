@@ -14,8 +14,6 @@ import deepSeaLight from './src/styles/deep-sea-light.theme.json' with { type: '
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
 const legacyDirs = {
   crates: ['legacy', 'Legacy'],
-  dialogues: ['legacy', 'Legacy'],
-  eventsmania: ['legacy', 'Legacy'],
   npcs: ['legacy-sentinel', 'Legacy (Sentinel)'],
 };
 const groupLabels = { animations: 'Animations', crate: 'Crate', opening: 'Opening', reward: 'Reward', actions: 'Actions' };

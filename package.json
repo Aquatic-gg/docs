@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/build-icons.mjs --check && astro check && astro build && node scripts/check-redirects.mjs",
+    "build": "node scripts/build-icons.mjs --check && astro check && astro build && node scripts/check-redirects.mjs && node scripts/check-hidden.mjs",
     "icons": "node scripts/build-icons.mjs",
     "preview": "astro preview",
     "check": "astro check",

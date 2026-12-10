@@ -9,6 +9,7 @@ import { ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
 import { plugins, sectionDepth } from './src/data/plugins.mjs';
 import { noindexPaths } from './src/data/noindex.mjs';
 import deepSea from './src/styles/deep-sea.theme.json' with { type: 'json' };
+import deepSeaLight from './src/styles/deep-sea-light.theme.json' with { type: 'json' };
 
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
 const legacyDirs = {
@@ -101,31 +102,31 @@ export default defineConfig({
         Footer: './src/components/Footer.astro',
       },
       expressiveCode: {
-        themes: [ExpressiveCodeTheme.fromJSONString(JSON.stringify(deepSea))],
+        themes: [deepSea, deepSeaLight].map((theme) => ExpressiveCodeTheme.fromJSONString(JSON.stringify(theme))),
         useStarlightUiThemeColors: false,
         styleOverrides: {
           borderRadius: '8px',
-          borderColor: '#27435f',
-          scrollbarThumbColor: '#5a7d9f',
-          scrollbarThumbHoverColor: '#7fdffe',
+          borderColor: ['#27435f', '#a9c0d3'],
+          scrollbarThumbColor: ['#5a7d9f', '#5d7791'],
+          scrollbarThumbHoverColor: ['#7fdffe', '#1d4fc4'],
           codeFontFamily: "'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace",
           codeFontSize: '14px',
           codeLineHeight: '1.75',
           frames: {
             frameBoxShadowCssValue: 'none',
-            editorTabBarBackground: '#040d17',
-            editorTabBarBorderBottomColor: '#27435f',
-            editorActiveTabBackground: '#040d17',
-            editorActiveTabForeground: '#b5c7d9',
+            editorTabBarBackground: ['#040d17', '#dbe9f5'],
+            editorTabBarBorderBottomColor: ['#27435f', '#a9c0d3'],
+            editorActiveTabBackground: ['#040d17', '#e8f2fa'],
+            editorActiveTabForeground: ['#b5c7d9', '#2c4660'],
             editorActiveTabBorderColor: 'transparent',
             editorActiveTabIndicatorTopColor: 'transparent',
-            editorActiveTabIndicatorBottomColor: '#7fdffe',
-            terminalTitlebarBackground: '#040d17',
-            terminalTitlebarForeground: '#b5c7d9',
-            terminalTitlebarBorderBottomColor: '#27435f',
-            terminalBackground: '#040d17',
-            inlineButtonForeground: '#e8f1f8',
-            inlineButtonBackground: '#47698c',
+            editorActiveTabIndicatorBottomColor: ['#7fdffe', '#1d4fc4'],
+            terminalTitlebarBackground: ['#040d17', '#dbe9f5'],
+            terminalTitlebarForeground: ['#b5c7d9', '#2c4660'],
+            terminalTitlebarBorderBottomColor: ['#27435f', '#a9c0d3'],
+            terminalBackground: ['#040d17', '#e8f2fa'],
+            inlineButtonForeground: ['#e8f1f8', '#0b2238'],
+            inlineButtonBackground: ['#47698c', '#c4d6e5'],
           },
         },
       },

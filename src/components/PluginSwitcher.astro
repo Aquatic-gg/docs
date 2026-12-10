@@ -1,0 +1,338 @@
+---
+// Level one of the navigation: pick a plugin (or a guide) from a panel grouped by category, filtered by typing.
+// Level two is the sidebar, which lists only the pages of the chosen one (src/route-data.ts).
+// Rendered twice: in the header on wide screens and at the top of the mobile menu; one script serves both.
+import { currentEntry, switcherGroups } from '../data/plugins.mjs';
+
+interface Props {
+  variant: 'header' | 'menu';
+}
+
+const { variant } = Astro.props;
+const current = currentEntry(Astro.locals.starlightRoute.id);
+const uid = `aq-sw-${variant}`;
+---
+
+{
+  current && (
+    <aq-plugin-switcher data-variant={variant} data-current={current.key}>
+      <button type="button" class="trigger" popovertarget={`${uid}-panel`} aria-haspopup="dialog" aria-expanded="false">
+        {current.icon && <img class="icon" src={current.icon} alt="" width="20" height="20" />}
+        <span class="name" translate="no">{current.name}</span>
+        <svg class="chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l4 4 4-4"></path></svg>
+        <span class="sr-only">: change plugin</span>
+      </button>
+      <div id={`${uid}-panel`} class="panel" popover role="dialog" aria-label="Choose a plugin or guide">
+        <input
+          type="text"
+          class="filter"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={`${uid}-list`}
+          aria-autocomplete="list"
+          aria-label="Filter plugins"
+          placeholder="Filter plugins"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="go"
+        />
+        <div id={`${uid}-list`} class="list" role="listbox" aria-label="Plugins and guides">
+          {switcherGroups.map((group, g) => (
+            <div class="group" role="group" aria-labelledby={`${uid}-g${g}`}>
+              <div class="group-title" id={`${uid}-g${g}`}>{group.title}</div>
+              {group.items.map((item, i) => (
+                <a
+                  class="option"
+                  role="option"
+                  tabindex="-1"
+                  id={`${uid}-o${g}-${i}`}
+                  href={item.href}
+                  aria-selected={item.key === current.key ? 'true' : 'false'}
+                  data-search={`${item.name} ${item.blurb} ${group.title}`.toLowerCase()}
+                >
+                  {item.icon && <img class="icon" src={item.icon} alt="" width="20" height="20" />}
+                  <span class="text">
+                    <b translate="no">{item.name}</b>
+                    <span class="blurb">{item.blurb}</span>
+                  </span>
+                  {item.chip && <i class="chip">{item.chip}</i>}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p class="empty" hidden>No plugin matches this filter.</p>
+        <p class="sr-only" role="status" aria-live="polite"></p>
+      </div>
+    </aq-plugin-switcher>
+  )
+}
+
+<script>
+  class PluginSwitcher extends HTMLElement {
+    connectedCallback() {
+      const trigger = this.querySelector<HTMLButtonElement>('.trigger')!;
+      const panel = this.querySelector<HTMLElement>('.panel')!;
+      const input = this.querySelector<HTMLInputElement>('.filter')!;
+      const options = [...this.querySelectorAll<HTMLAnchorElement>('.option')];
+      const groups = [...this.querySelectorAll<HTMLElement>('.group')];
+      const empty = this.querySelector<HTMLElement>('.empty')!;
+      const status = this.querySelector<HTMLElement>('[role=status]')!;
+      let active: HTMLAnchorElement | null = null;
+
+      const visible = () => options.filter((option) => !option.hidden);
+
+      const setActive = (option: HTMLAnchorElement | null) => {
+        active = option;
+        options.forEach((o) => o.classList.toggle('active', o === option));
+        if (option) {
+          input.setAttribute('aria-activedescendant', option.id);
+          option.scrollIntoView({ block: 'nearest' });
+        } else {
+          input.removeAttribute('aria-activedescendant');
+        }
+      };
+
+      const filter = () => {
+        const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+        options.forEach((option) => {
+          const text = option.dataset.search ?? '';
+          option.hidden = !words.every((word) => text.includes(word));
+        });
+        groups.forEach((group) => (group.hidden = !group.querySelector('.option:not([hidden])')));
+        const shown = visible();
+        empty.hidden = shown.length > 0;
+        status.textContent = shown.length === 0 ? 'No results' : shown.length + (shown.length === 1 ? ' result' : ' results');
+        setActive(shown[0] ?? null);
+      };
+
+      const place = () => {
+        const rect = trigger.getBoundingClientRect();
+        panel.style.top = `${Math.round(rect.bottom + 8)}px`;
+        if (this.dataset.variant === 'header') {
+          const width = panel.offsetWidth;
+          panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+        }
+      };
+
+      panel.addEventListener('toggle', (event) => {
+        const open = (event as ToggleEvent).newState === 'open';
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) {
+          input.value = '';
+          filter();
+          place();
+          setActive(options.find((o) => o.getAttribute('aria-selected') === 'true') ?? visible()[0] ?? null);
+          input.focus();
+        } else if (panel.contains(document.activeElement) || document.activeElement === document.body) {
+          trigger.focus();
+        }
+      });
+
+      input.addEventListener('input', filter);
+      input.addEventListener('keydown', (event) => {
+        const shown = visible();
+        const index = active ? shown.indexOf(active) : -1;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (shown.length === 0) return;
+          const step = event.key === 'ArrowDown' ? 1 : -1;
+          setActive(shown[(index + step + shown.length) % shown.length] ?? null);
+        } else if (event.key === 'Home' && event.ctrlKey) {
+          event.preventDefault();
+          setActive(shown[0] ?? null);
+        } else if (event.key === 'End' && event.ctrlKey) {
+          event.preventDefault();
+          setActive(shown[shown.length - 1] ?? null);
+        } else if (event.key === 'Enter' && active) {
+          event.preventDefault();
+          active.click();
+        }
+      });
+
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowDown' && !panel.matches(':popover-open')) {
+          event.preventDefault();
+          panel.showPopover();
+        }
+      });
+      options.forEach((option) => option.addEventListener('pointermove', () => active !== option && setActive(option)));
+      // Tab out of the panel closes it; the popover itself only closes on Escape and outside clicks.
+      panel.addEventListener('focusout', (event) => {
+        const to = (event as FocusEvent).relatedTarget as Node | null;
+        if (to && !panel.contains(to) && to !== trigger) panel.hidePopover();
+      });
+      window.addEventListener('resize', () => panel.matches(':popover-open') && place());
+    }
+  }
+  if (!customElements.get('aq-plugin-switcher')) customElements.define('aq-plugin-switcher', PluginSwitcher);
+</script>
+
+<style>
+  aq-plugin-switcher {
+    display: block;
+    --sw-border: #47698c;
+    --sw-bg: #06121f;
+    --sw-fg: #fff;
+  }
+  aq-plugin-switcher[data-variant='menu'] {
+    --sw-border: var(--aq-ln);
+    --sw-bg: var(--aq-sf);
+    --sw-fg: var(--aq-tx);
+  }
+  .trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid var(--sw-border);
+    border-radius: 8px;
+    background: var(--sw-bg);
+    color: var(--sw-fg);
+    font: 600 15px var(--aq-hf);
+    cursor: pointer;
+  }
+  aq-plugin-switcher[data-variant='menu'] .trigger {
+    display: flex;
+    width: 100%;
+  }
+  .trigger .name {
+    flex: 1;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .trigger .chevron {
+    flex: none;
+  }
+  .trigger[aria-expanded='true'] {
+    border-color: var(--aq-ac);
+  }
+  aq-plugin-switcher[data-variant='header'] .trigger[aria-expanded='true'] {
+    border-color: var(--aq-wl);
+  }
+  .icon {
+    flex: none;
+    image-rendering: pixelated;
+  }
+
+  .panel {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(26rem, calc(100vw - 16px));
+    max-height: min(32rem, calc(100dvh - 6rem));
+    padding: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--aq-ln);
+    border-top: 3px solid var(--aq-ac);
+    border-radius: 8px;
+    background: var(--aq-sf);
+    color: var(--aq-tx);
+    font-family: var(--aq-bf);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .panel:popover-open {
+    display: flex;
+  }
+  aq-plugin-switcher[data-variant='menu'] .panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100dvh - 5rem);
+  }
+  .panel :focus-visible {
+    outline-color: var(--aq-ac);
+  }
+  .filter {
+    flex: none;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--aq-ln);
+    border-radius: 0;
+    background: transparent;
+    color: var(--aq-tx);
+    font: 16px var(--aq-bf);
+  }
+  .filter::placeholder {
+    color: var(--aq-mu);
+  }
+  .filter:focus-visible {
+    outline-offset: -3px;
+  }
+  .list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 8px;
+  }
+  .group[hidden],
+  .option[hidden],
+  .empty[hidden] {
+    display: none;
+  }
+  .group-title {
+    padding: 14px 16px 6px;
+    font: 400 12px var(--aq-mf);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--aq-mu);
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 16px;
+    color: var(--aq-tx);
+    text-decoration: none;
+  }
+  .option .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .option b {
+    font: 600 16px var(--aq-hf);
+  }
+  .option .blurb {
+    font-size: 13px;
+    color: var(--aq-mu);
+  }
+  .option .chip {
+    flex: none;
+    padding: 1px 7px;
+    border: 1px solid var(--aq-ln);
+    border-radius: 4px;
+    font: normal 12px var(--aq-mf);
+    color: var(--aq-mu);
+  }
+  .option.active {
+    background: var(--aq-on);
+    color: var(--aq-ontx);
+    outline: 2px solid var(--aq-ac);
+    outline-offset: -2px;
+  }
+  .option[aria-selected='true'] {
+    box-shadow: inset 3px 0 0 var(--aq-ac);
+  }
+  .empty {
+    margin: 0;
+    padding: 16px;
+    color: var(--aq-mu);
+  }
+  @media (hover: hover) {
+    .option:hover {
+      text-decoration: none;
+    }
+  }
+</style>

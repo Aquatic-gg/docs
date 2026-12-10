@@ -1,9 +1,7 @@
 ---
-import { pluginName } from '../data/plugins.mjs';
+import PluginSwitcher from './PluginSwitcher.astro';
 
-const { siteTitleHref, id } = Astro.locals.starlightRoute;
-const [section, folder] = id.split('/');
-const plugin = section === 'plugins' && folder ? pluginName(folder) : null;
+const { siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
 <div class="wrap">
@@ -11,7 +9,7 @@ const plugin = section === 'plugins' && folder ? pluginName(folder) : null;
     <img src="/waves.svg" alt="" width="48" height="42" />
     <span translate="no">Aquatic Docs</span>
   </a>
-  {plugin && <span class="crumb">/ {plugin}</span>}
+  <div class="switcher"><PluginSwitcher variant="header" /></div>
 </div>
 
 <style>
@@ -35,15 +33,12 @@ const plugin = section === 'plugins' && folder ? pluginName(folder) : null;
     flex: none;
     image-rendering: pixelated;
   }
-  .crumb {
+  .switcher {
     margin-inline-start: 24px;
-    font-family: var(--aq-mf);
-    font-size: 13px;
-    color: #b2fcfe;
-    white-space: nowrap;
   }
-  @media (max-width: 40rem) {
-    .crumb {
+  /* Below the sidebar breakpoint the switcher moves into the mobile menu (Sidebar.astro). */
+  @media (max-width: 49.99rem) {
+    .switcher {
       display: none;
     }
   }

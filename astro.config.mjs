@@ -41,16 +41,16 @@ function legacyItems(dir, slugPrefix, skipDir = null) {
   return [...pages.map((name) => ({ slug: name === 'index' ? slugPrefix : slugPrefix + '/' + name })), ...groups];
 }
 
-function pluginGroup(name) {
-  const key = name.toLowerCase();
+function pluginGroup({ name, slug: key }) {
   const legacy = legacyDirs[key];
-  if (!legacy) return { label: name, items: [{ autogenerate: { directory: 'plugins/' + key } }] };
+  if (!legacy) return { label: name, badge: '20 m', items: [{ autogenerate: { directory: 'plugins/' + key } }] };
   const [folder, label] = legacy;
   const pluginDir = path.join(docsRoot, 'plugins', key);
   const legacyDir = path.join(pluginDir, folder);
-  if (!fs.existsSync(legacyDir)) return { label: name, items: [{ autogenerate: { directory: 'plugins/' + key } }] };
+  if (!fs.existsSync(legacyDir)) return { label: name, badge: '20 m', items: [{ autogenerate: { directory: 'plugins/' + key } }] };
   return {
     label: name,
+    badge: '20 m',
     items: [
       ...legacyItems(pluginDir, 'plugins/' + key, folder),
       { label, collapsed: true, items: legacyItems(legacyDir, 'plugins/' + key + '/' + folder) },
@@ -67,6 +67,7 @@ export default defineConfig({
       customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
       components: {
         Header: './src/components/Header.astro',
+        Sidebar: './src/components/Sidebar.astro',
         SiteTitle: './src/components/SiteTitle.astro',
         PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
@@ -103,6 +104,7 @@ export default defineConfig({
       disable404Route: true,
       editLink: { baseUrl: 'https://github.com/Aquatic-gg/Docs/edit/main/' },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Aquatic-gg' }],
+      routeMiddleware: './src/route-data.ts',
       plugins: [starlightLinksValidator()],
       sidebar: [
         { label: 'Getting started', badge: '0 m', items: [{ autogenerate: { directory: 'getting-started' } }] },

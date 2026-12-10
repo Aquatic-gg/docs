@@ -1,0 +1,13 @@
+---
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import PluginSwitcher from './PluginSwitcher.astro';
+---
+
+<div class="aq-mobile-switcher md:sl-hidden"><PluginSwitcher variant="menu" /></div>
+<Default {...Astro.props}><slot /></Default>
+
+<style>
+  .aq-mobile-switcher {
+    margin-bottom: 8px;
+  }
+</style>

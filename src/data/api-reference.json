@@ -23,7 +23,7 @@
         "variables",
         "loot"
       ],
-      "versions": []
+      "versions": ["0.1.0"]
     }
   ]
 }

@@ -3,12 +3,14 @@
 // and a canonical/og:url on the production domain; the structured data (JSON-LD) must parse and appear once per type
 // (home: Organization + WebSite with its search action; every other page: BreadcrumbList + TechArticle); the sitemap,
 // robots.txt and the headers file must agree with it. Run after `npm run build`.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = 'https://docs.aquatic.gg';
-const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(repoRoot, 'dist');
 const errors = [];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 let datedArticles = 0;
@@ -96,8 +98,10 @@ for (const file of pages) {
   checkJsonLd(rel, html, need);
 }
 
-// A missing dateModified on every page means the git history did not reach the build (shallow clone), not a page property.
-if (datedArticles === 0) errors.push('no TechArticle JSON-LD has dateModified (is the git history complete? checkout needs fetch-depth 0)');
+// Starlight takes every page's last-updated date from git history; a shallow clone gives all pages the HEAD commit's date.
+if (datedArticles === 0) errors.push('no TechArticle JSON-LD has dateModified (Starlight lastUpdated is off or git is missing)');
+if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: repoRoot, encoding: 'utf8' }).trim() === 'true')
+  errors.push('the checkout is shallow: page dates come from one commit (CI needs fetch-depth 0)');
 
 const locs = [...fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) errors.push('sitemap-0.xml has no <loc>');

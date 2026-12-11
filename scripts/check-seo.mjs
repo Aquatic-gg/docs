@@ -1,15 +1,19 @@
 // Fails when the built site (dist/) would unfurl badly or point search engines at the wrong host:
 // every indexable page needs a title, a description (legacy pages are exempt, they are not being developed), og:image
 // and a canonical/og:url on the production domain; the structured data (JSON-LD) must parse and appear once per type
-// (home: Organization + WebSite with its search action; every other page: BreadcrumbList + TechArticle); the sitemap,
+// (home: Organization + WebSite with its search action; every other page: BreadcrumbList + TechArticle, whose
+// dateModified, when present, is an ISO 8601 date from the git history: the checkout must not be shallow); the sitemap,
 // robots.txt and the headers file must agree with it. Run after `npm run build`.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dateProblems, isIsoDate, readShallow } from './lib/history.mjs';
 
 const SITE = 'https://docs.aquatic.gg';
-const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(repoRoot, 'dist');
 const errors = [];
+let datedArticles = 0;
 
 const htmlFiles = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -56,6 +60,11 @@ function checkJsonLd(rel, html, need) {
     );
     need(nodes.find((n) => n['@type'] === 'WebSite')?.publisher?.['@id'] === nodes.find((n) => n['@type'] === 'Organization')?.['@id'], 'the WebSite publisher is not the Organization');
   } else {
+    const article = nodes.find((n) => n['@type'] === 'TechArticle');
+    if (article?.dateModified !== undefined) {
+      datedArticles++;
+      need(isIsoDate(article.dateModified), `TechArticle dateModified is not an ISO 8601 date: ${article.dateModified}`);
+    }
     const items = nodes.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
     need(items.every((item, i) => item.position === i + 1 && item.name && item.item?.startsWith(SITE + '/')), 'BreadcrumbList items are not numbered or not on the site');
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
@@ -85,6 +94,15 @@ for (const file of pages) {
   need(meta(html, 'property', 'og:url')?.startsWith(SITE + '/'), `og:url is not on ${SITE}`);
   checkJsonLd(rel, html, need);
 }
+
+let shallow = false;
+let gitError;
+try {
+  shallow = readShallow(repoRoot);
+} catch (e) {
+  gitError = e.message.split('\n')[0];
+}
+errors.push(...dateProblems({ datedArticles, shallow, gitError }));
 
 const locs = [...fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) errors.push('sitemap-0.xml has no <loc>');

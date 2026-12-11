@@ -89,6 +89,8 @@ export async function structuredData(route: StarlightRouteData, site: URL, pathn
       headline: title,
       description,
       url,
+      // Starlight's last-updated date (git history); undefined drops the key from the JSON.
+      dateModified: route.lastUpdated?.toISOString(),
       inLanguage: 'en',
       image: new URL(ogImagePath, site).href,
       isPartOf: website,

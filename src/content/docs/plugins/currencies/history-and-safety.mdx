@@ -125,7 +125,7 @@ freeze:
   notice-seconds: 5
 ```
 
-### history
+### history keys
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -134,7 +134,7 @@ freeze:
 | `rollback-max` | Int | `500` | Transactions one rollback may revert at once. Range `1` to `5000`. A larger range is refused and you narrow it. |
 | `transactions-cooldown-seconds` | Int | `2` | Seconds a player waits between two `/transactions` queries. Range `0` to `60`; `0` turns it off. |
 
-### backup
+### backup keys
 
 | Key | Type | Default | Description |
 |---|---|---|---|
@@ -142,7 +142,7 @@ freeze:
 | `max-age-days` | Int | `30` | Backup files older than this many days are deleted. Range `0` to `3650`; `0` never deletes by age. |
 | `max-file-mb` | Int | `64` | The largest backup file a restore will read, in MB. Range `1` to `512`. |
 
-### freeze
+### freeze keys
 
 | Key | Type | Default | Description |
 |---|---|---|---|

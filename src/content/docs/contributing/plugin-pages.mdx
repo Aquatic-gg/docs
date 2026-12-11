@@ -73,6 +73,20 @@ Permissions work the same way, with `node`, `default` (`everyone`, `op` or `nobo
 
 <PermissionTable />
 
+## Headings and wide tables
+
+"On this page" lists the `##` and `###` headings of a page and nothing deeper, so use `####` for what should stay out of it.
+Give every listed heading a name of its own: two headings that read alike, such as `History` and `history`, look like a
+duplicate in the list, and the build stops on them (`### history keys` next to `## History`).
+
+A table that is wider than the text column scrolls sideways in its own box; it never runs under "On this page". Long
+identifiers in a cell (permission nodes, config keys) may wrap at their dots, hyphens and underscores, so keep the
+Description column last: it gets at least 40 % of the width from 1280 px on.
+
+The `index` page of a group is its overview and comes first in the sidebar: give it `sidebar: { label: Overview, order: 1 }`
+(the page title stays the plugin name) and number the other pages from 2. The build stops on an index without an order
+below its sibling pages.
+
 ## Code blocks
 
 Give a block a file name with `title`, mark lines with `{2,4-5}`, and mark added or removed lines with `ins=` and `del=`.

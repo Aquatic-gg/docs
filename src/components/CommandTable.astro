@@ -1,6 +1,7 @@
 ---
 import type { z } from 'astro/zod';
 import type { commandSchema } from '../data/pageTables.mjs';
+import BreakableCode from './BreakableCode.astro';
 
 type Command = z.infer<typeof commandSchema>;
 interface Props {
@@ -15,8 +16,16 @@ if (!rows?.length) throw new Error(`${id}: <CommandTable /> needs \`commands\` i
 const hasArguments = rows.some((row) => row.arguments);
 ---
 
+<div class="aq-table-scroll" role="region" tabindex="0" aria-label="Commands">
 <table>
   <caption class="sr-only">Commands</caption>
+  {/* Description gets the room; the identifier columns break at their separators. */}
+  <colgroup>
+    <col style={`width: ${hasArguments ? 15 : 22}%`} />
+    {hasArguments && <col style="width: 17%" />}
+    <col style={`width: ${hasArguments ? 18 : 24}%`} />
+    <col />
+  </colgroup>
   <thead>
     <tr>
       <th scope="col">Command</th>
@@ -29,20 +38,21 @@ const hasArguments = rows.some((row) => row.arguments);
     {rows.map((row) => (
       <tr>
         <td>
-          <code>{row.command}</code>
+          <BreakableCode text={row.command} />
           {row.aliases?.length ? (
             <>
-              <br /><span class="aq-aliases">Aliases: {row.aliases.map((alias, i) => <>{i > 0 && ', '}<code>{alias}</code></>)}</span>
+              <br /><span class="aq-aliases">Aliases: {row.aliases.map((alias, i) => <>{i > 0 && ', '}<BreakableCode text={alias} /></>)}</span>
             </>
           ) : null}
         </td>
-        {hasArguments && <td>{row.arguments ? <code>{row.arguments}</code> : '–'}</td>}
-        <td>{row.permission ? <code>{row.permission}</code> : 'None'}</td>
+        {hasArguments && <td>{row.arguments ? <BreakableCode text={row.arguments} /> : '–'}</td>}
+        <td>{row.permission ? <BreakableCode text={row.permission} /> : 'None'}</td>
         <td>{row.description}</td>
       </tr>
     ))}
   </tbody>
 </table>
+</div>
 
 <style>
   .aq-aliases {

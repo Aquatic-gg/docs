@@ -40,6 +40,8 @@ jobs:
       - run: node scripts/check-seo.mjs
       - name: Accessibility floor (Lighthouse, dark and light)
         run: npm run check:a11y
+      - name: Layout (no table or code block under the sidebar or the TOC, five widths, dark and light)
+        run: npm run check:layout
       # After the checks: the Dokka pages are generated markup and stay out of them. Fork pull requests have no secret.
       - name: API reference from the released javadoc jars
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

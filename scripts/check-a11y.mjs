@@ -4,10 +4,10 @@
 // chrome-launcher finds) and prints one line per page and theme. A page below the floor lists its failing audits.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serve } from './lib/serve.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -18,26 +18,6 @@ const themes = [
   ['dark', 0],
   ['light', 1],
 ];
-
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
-
-function serve(dist) {
-  const server = http.createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = path.join(dist, url);
-    if (!file.startsWith(dist)) return res.writeHead(403).end();
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
-      res.writeHead(200, { 'content-type': types[path.extname(file)] ?? 'application/octet-stream' });
-      return fs.createReadStream(file).pipe(res);
-    }
-    res.writeHead(404, { 'content-type': 'text/html' });
-    const missing = path.join(dist, '404.html');
-    if (fs.existsSync(missing)) fs.createReadStream(missing).pipe(res);
-    else res.end('Not found');
-  });
-  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
-}
 
 // Asynchronous on purpose: a blocking spawn would freeze the event loop that serves the page to Chrome.
 async function audit(url, scheme) {

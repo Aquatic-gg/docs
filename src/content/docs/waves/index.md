@@ -2,6 +2,7 @@
 title: Waves
 description: What the Waves framework is, the design rules every Aquatic plugin follows, and where to start when you build on it.
 sidebar:
+  label: Overview
   order: 1
 ---
 

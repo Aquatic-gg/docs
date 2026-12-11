@@ -1,6 +1,9 @@
 ---
 title: Contributing
 description: How to propose changes to this documentation.
+sidebar:
+  label: Overview
+  order: 1
 ---
 
 The documentation lives in the [Aquatic-gg/Docs](https://github.com/Aquatic-gg/Docs) repository on the `main` branch.

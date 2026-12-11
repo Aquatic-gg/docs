@@ -452,7 +452,7 @@ header.header kbd {
   border-inline-start: 3px solid var(--aq-ln);
   color: var(--aq-mu);
 }
-/* Tables sit in a box (.aq-table-scroll: rehypeTables.mjs for Markdown, the table components for their own) that carries the
+/* Tables sit in a box (.aq-table-scroll: tableScroll.mjs for Markdown, the table components for their own) that carries the
    frame and scrolls sideways when the table is wider than the column, so a wide table never runs under "On this page" or
    past the window. The table inside is a real table that fills the box; its columns share the width by their content. */
 .aq-table-scroll {

@@ -41,7 +41,7 @@ const hasArguments = rows.some((row) => row.arguments);
           <BreakableCode text={row.command} />
           {row.aliases?.length ? (
             <>
-              <br /><span class="aq-aliases">Aliases: {row.aliases.map((alias, i) => <>{i > 0 && ', '}<code>{alias}</code></>)}</span>
+              <br /><span class="aq-aliases">Aliases: {row.aliases.map((alias, i) => <>{i > 0 && ', '}<BreakableCode text={alias} /></>)}</span>
             </>
           ) : null}
         </td>

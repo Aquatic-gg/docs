@@ -22,7 +22,13 @@ const hasValue = (block, key) => {
 };
 
 // The words of a heading as the reader meets them: case, punctuation and a plural s do not make two headings different.
-const headingKey = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/s\b/g, '');
+// A plural s is dropped only from a word of four letters or more that does not end in "ss" or "us" (Status, Class stay whole).
+const headingKey = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/(?<=\w\w[^su\W])s\b/g, '');
+// `sidebar.order` of a page, or Infinity when it has none (Starlight puts such pages last).
+const sidebarOrder = (block) => {
+  const match = /^sidebar:[ \t]*\r?\n(?:[ \t]+.*\r?\n)*?[ \t]+order:[ \t]*(-?\d+)/m.exec(block + '\n');
+  return match ? Number(match[1]) : Infinity;
+};
 
 // The h2 and h3 headings of a page (the TOC levels), outside fenced code, as plain text.
 export function tocHeadings(markdown) {
@@ -50,6 +56,7 @@ function walk(dir, skip = new Set(['node_modules', 'dist', '.git', '.astro'])) {
 export function checkContent(root) {
   const errors = [];
   const docs = path.join(root, 'src/content/docs');
+  const folders = new Map(); // folder -> page name -> sidebar.order, to check that an index leads its group
   for (const file of walk(docs).filter((f) => /\.mdx?$/.test(f))) {
     const rel = path.relative(docs, file).split(path.sep).join('/');
     const where = `src/content/docs/${rel}`;
@@ -61,12 +68,23 @@ export function checkContent(root) {
     if (!hasValue(block, 'title')) errors.push(`${where}: the frontmatter has no title`);
     if (!hasValue(block, 'description') && !isLegacy(rel)) errors.push(`${where}: the frontmatter has no description`);
     if (isLegacy(rel)) continue;
+    const folder = path.posix.dirname(rel);
+    if (!folders.has(folder)) folders.set(folder, new Map());
+    folders.get(folder).set(path.basename(file).replace(/\.mdx?$/, ''), sidebarOrder(block));
     const seen = new Map();
     for (const heading of tocHeadings(fs.readFileSync(file, 'utf8'))) {
       const key = headingKey(heading);
       if (seen.has(key)) errors.push(`${where}: the headings "${seen.get(key)}" and "${heading}" read alike in "On this page"; give one a name of its own`);
       else seen.set(key, heading);
     }
+  }
+  // The overview page of a group opens its sidebar group: it carries an order lower than every page beside it.
+  for (const [folder, pages] of folders) {
+    if (folder === '.' || !pages.has('index') || pages.size < 2) continue; // the home page is no sidebar group
+    const order = pages.get('index');
+    const others = [...pages].filter(([name]) => name !== 'index').map(([, o]) => o);
+    if (order === Infinity) errors.push(`src/content/docs/${folder}/index: no sidebar.order; the index of a group needs an order below its other pages (Starlight sorts a page without one last)`);
+    else if (others.some((o) => o <= order)) errors.push(`src/content/docs/${folder}/index: sidebar.order ${order} is not below every page beside it; the index leads its group`);
   }
   for (const file of [...walk(path.join(root, 'public')), ...walk(path.join(root, 'src'))]) {
     const ext = path.extname(file).toLowerCase();

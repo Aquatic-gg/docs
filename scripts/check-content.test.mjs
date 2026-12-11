@@ -52,3 +52,19 @@ test('two headings that read alike fail; the same words in different levels coun
     'src/content/docs/a.mdx: the headings "Freeze" and "freeze" read alike in "On this page"; give one a name of its own',
   ]);
 });
+
+test('the index of a group must carry an order below the pages beside it; Status and Class are no plurals', () => {
+  const root = tree({
+    'src/content/docs/a/index.md': doc('title: A\ndescription: x'),
+    'src/content/docs/a/one.md': doc('title: One\ndescription: x\nsidebar:\n  order: 2'),
+    'src/content/docs/b/index.md': doc('title: B\ndescription: x\nsidebar:\n  order: 2'),
+    'src/content/docs/b/one.md': doc('title: One\ndescription: x\nsidebar:\n  order: 2'),
+    'src/content/docs/c/index.md': doc('title: C\ndescription: x\nsidebar:\n  label: Overview\n  order: 1'),
+    'src/content/docs/c/one.md': doc('title: One\ndescription: x\nsidebar:\n  order: 2') + '\n## Status\n\n## Statu\n\n## Class\n\n## Clas\n',
+    'src/content/docs/d/index.md': doc('title: D\ndescription: x'),
+  });
+  assert.deepEqual(checkContent(root).sort(), [
+    'src/content/docs/a/index: no sidebar.order; the index of a group needs an order below its other pages (Starlight sorts a page without one last)',
+    'src/content/docs/b/index: sidebar.order 2 is not below every page beside it; the index leads its group',
+  ]);
+});

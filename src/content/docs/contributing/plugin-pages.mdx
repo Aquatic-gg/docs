@@ -83,6 +83,10 @@ A table that is wider than the text column scrolls sideways in its own box; it n
 identifiers in a cell (permission nodes, config keys) may wrap at their dots, hyphens and underscores, so keep the
 Description column last: it gets at least 40 % of the width from 1280 px on.
 
+The `index` page of a group is its overview and comes first in the sidebar: give it `sidebar: { label: Overview, order: 1 }`
+(the page title stays the plugin name) and number the other pages from 2. The build stops on an index without an order
+below its sibling pages.
+
 ## Code blocks
 
 Give a block a file name with `title`, mark lines with `{2,4-5}`, and mark added or removed lines with `ins=` and `del=`.

@@ -2,6 +2,7 @@
 title: Getting started
 description: The path from an empty server to a working Waves and Aquatic plugin install, in six short pages.
 sidebar:
+  label: Overview
   order: 0
 ---
 

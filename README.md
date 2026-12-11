@@ -99,7 +99,7 @@ Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is
 
 | Check | Fails when |
 | --- | --- |
-| `scripts/check-content.mjs` (before the build) | a page under `src/content/docs/` has no `title`, or no `description` (pages in a `legacy/` folder need only a title); a raster image in `public/` or `src/` is over 250 KB, an SVG over 100 KB; two headings of a page (h2 and h3, the ones "On this page" lists) read alike, such as `History` and `history`. |
+| `scripts/check-content.mjs` (before the build) | a page under `src/content/docs/` has no `title`, or no `description` (pages in a `legacy/` folder need only a title); a raster image in `public/` or `src/` is over 250 KB, an SVG over 100 KB; two headings of a page (h2 and h3, the ones "On this page" lists) read alike, such as `History` and `history`; the `index` page of a group (a folder with other pages beside it) has no `sidebar.order` or one that is not below its sibling pages. |
 | starlight-links-validator | an internal link in Markdown is broken. |
 | `scripts/check-redirects.mjs` | an old public URL has no redirect, or a redirect target is not built. |
 | `scripts/check-hidden.mjs` | the repository or `dist/` names a plugin that is not public (see "Plugins that are not public"). |

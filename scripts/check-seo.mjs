@@ -99,9 +99,14 @@ for (const file of pages) {
 }
 
 // Starlight takes every page's last-updated date from git history; a shallow clone gives all pages the HEAD commit's date.
-if (datedArticles === 0) errors.push('no TechArticle JSON-LD has dateModified (Starlight lastUpdated is off or git is missing)');
-if (execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: repoRoot, encoding: 'utf8' }).trim() === 'true')
-  errors.push('the checkout is shallow: page dates come from one commit (CI needs fetch-depth 0)');
+if (datedArticles === 0) errors.push('no TechArticle JSON-LD has dateModified (Starlight lastUpdated is off)');
+let shallow = false;
+try {
+  shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: repoRoot, encoding: 'utf8' }).trim() === 'true';
+} catch (e) {
+  errors.push(`cannot read the git history (${e.message.split('\n')[0]})`);
+}
+if (shallow) errors.push('the checkout is shallow: page dates come from one commit (CI needs fetch-depth 0)');
 
 const locs = [...fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) errors.push('sitemap-0.xml has no <loc>');

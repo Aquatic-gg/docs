@@ -53,7 +53,7 @@ Two levels: the header holds a plugin switcher (one wide panel: a rail of guides
 ## Brand files, structured data and fonts
 
 - `python scripts/brand-assets.py` (needs `pip install pillow fonttools brotli`) regenerates the brand files in `public/` from `public/waves.svg`: `og.png`, `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and the manifest icons including the maskable one. The outputs are committed; run it only when the icon or palette changes.
-- Structured data lives in `src/structured-data.ts`: the home page carries Organization and WebSite with a SearchAction (`/?q=<term>` opens the search with the term, `src/components/SearchQuery.astro`), every other page BreadcrumbList and TechArticle, each once. `node scripts/check-seo.mjs` (after a build) parses and counts them.
+- Structured data lives in `src/structured-data.ts`: the home page carries Organization and WebSite with a SearchAction (`/?q=<term>` opens the search with the term, `src/components/SearchQuery.astro`), every other page BreadcrumbList and TechArticle, each once. The TechArticle carries `dateModified` (ISO 8601) from Starlight's last-updated date, which comes from git history, so the checkout must not be shallow. `node scripts/check-seo.mjs` (after a build) parses and counts them and checks the dates.
 - `src/route-data.ts` preloads the two web fonts used above the fold (Inter and Space Grotesk, latin subset). Monocraft is inlined into the CSS by Vite, and the mono face is only small UI text and code that its metric-matched fallback holds in place, so neither is preloaded; every face uses `font-display: swap` with a metric-matched fallback (`src/styles/fonts.css`).
 
 ## Plugin icons
@@ -104,7 +104,7 @@ Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is
 | `scripts/check-hidden.mjs` | the repository or `dist/` names a plugin that is not public (see "Plugins that are not public"). |
 | `scripts/check-links.mjs` | a link in a component (the whole landing page and the chrome of every page: header, switcher, sidebar, footer, 404) points to no page, file, redirect source or `#id`. The error names the file and the URL. |
 | `scripts/check-markup.mjs` | the plugin switcher is in a page more than once, a page has not exactly one `h1` or skips a heading level, a `<nav>` has no name or shares it with another, or an `id` repeats. |
-| `scripts/check-seo.mjs` | titles, descriptions, canonical URLs, sitemap, robots or headers are off. |
+| `scripts/check-seo.mjs` | titles, descriptions, canonical URLs, sitemap, robots or headers are off, a TechArticle `dateModified` is not an ISO 8601 date, no article has one, or the checkout is shallow or not a git repository (page dates come from git history: CI needs `fetch-depth: 0`). |
 | `scripts/check-a11y.mjs` (`npm run check:a11y`) | Lighthouse accessibility is under 95 on the landing page, a content page, a plugin page, a legacy page, the 404 page or the component demo, in the dark or the light scheme. It lists the failing audits. |
 
 `npm test` covers the check scripts with failing inputs (`scripts/*.test.mjs`). `.github/workflows/links.yml` checks external links every Monday and on demand with [lychee](https://github.com/lycheeverse/lychee); dead links open or update one issue labelled `link-check`.

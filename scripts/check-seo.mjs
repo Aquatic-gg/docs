@@ -1,18 +1,18 @@
 // Fails when the built site (dist/) would unfurl badly or point search engines at the wrong host:
 // every indexable page needs a title, a description (legacy pages are exempt, they are not being developed), og:image
 // and a canonical/og:url on the production domain; the structured data (JSON-LD) must parse and appear once per type
-// (home: Organization + WebSite with its search action; every other page: BreadcrumbList + TechArticle); the sitemap,
+// (home: Organization + WebSite with its search action; every other page: BreadcrumbList + TechArticle, whose
+// dateModified, when present, is an ISO 8601 date from the git history: the checkout must not be shallow); the sitemap,
 // robots.txt and the headers file must agree with it. Run after `npm run build`.
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dateProblems, isIsoDate, readShallow } from './lib/history.mjs';
 
 const SITE = 'https://docs.aquatic.gg';
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(repoRoot, 'dist');
 const errors = [];
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 let datedArticles = 0;
 
 const htmlFiles = (dir) =>
@@ -63,10 +63,7 @@ function checkJsonLd(rel, html, need) {
     const article = nodes.find((n) => n['@type'] === 'TechArticle');
     if (article?.dateModified !== undefined) {
       datedArticles++;
-      need(
-        ISO_DATE.test(article.dateModified) && !Number.isNaN(Date.parse(article.dateModified)),
-        `TechArticle dateModified is not an ISO 8601 date: ${article.dateModified}`,
-      );
+      need(isIsoDate(article.dateModified), `TechArticle dateModified is not an ISO 8601 date: ${article.dateModified}`);
     }
     const items = nodes.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
     need(items.every((item, i) => item.position === i + 1 && item.name && item.item?.startsWith(SITE + '/')), 'BreadcrumbList items are not numbered or not on the site');
@@ -98,15 +95,14 @@ for (const file of pages) {
   checkJsonLd(rel, html, need);
 }
 
-// Starlight takes every page's last-updated date from git history; a shallow clone gives all pages the HEAD commit's date.
-if (datedArticles === 0) errors.push('no TechArticle JSON-LD has dateModified (Starlight lastUpdated is off)');
 let shallow = false;
+let gitError;
 try {
-  shallow = execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: repoRoot, encoding: 'utf8' }).trim() === 'true';
+  shallow = readShallow(repoRoot);
 } catch (e) {
-  errors.push(`cannot read the git history (${e.message.split('\n')[0]})`);
+  gitError = e.message.split('\n')[0];
 }
-if (shallow) errors.push('the checkout is shallow: page dates come from one commit (CI needs fetch-depth 0)');
+errors.push(...dateProblems({ datedArticles, shallow, gitError }));
 
 const locs = [...fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) errors.push('sitemap-0.xml has no <loc>');

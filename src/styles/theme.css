@@ -452,34 +452,32 @@ header.header kbd {
   border-inline-start: 3px solid var(--aq-ln);
   color: var(--aq-mu);
 }
-/* Tables: on a phone Starlight scrolls the table sideways (display: block), so a short table would end before the
-   frame; from 48rem the table is a real table that fills the column and its rows reach the right edge. */
-.sl-markdown-content table {
+/* Tables sit in a box (.aq-table-scroll: rehypeTables.mjs for Markdown, the table components for their own) that carries the
+   frame and scrolls sideways when the table is wider than the column, so a wide table never runs under "On this page" or
+   past the window. The table inside is a real table that fills the box; its columns share the width by their content. */
+.aq-table-scroll {
   margin-block: 1.5rem;
-  border: 0;
-  border-bottom: 1px solid var(--aq-ln);
+  overflow-x: auto;
+  border: 1px solid var(--aq-ln);
+  border-radius: 8px;
+  background: var(--aq-sf);
 }
-@media (min-width: 48rem) {
-  .sl-markdown-content table {
-    display: table;
-    width: 100%;
-    border: 1px solid var(--aq-ln);
-    border-radius: 8px;
-    border-collapse: separate;
-    border-spacing: 0;
-    background: var(--aq-sf);
-  }
-  .sl-markdown-content thead tr:first-child th:first-child {
-    border-start-start-radius: 7px;
-  }
-  .sl-markdown-content thead tr:first-child th:last-child {
-    border-start-end-radius: 7px;
-  }
+.aq-table-scroll:focus-visible {
+  outline: 2px solid var(--aq-ac);
+  outline-offset: 2px;
+}
+.sl-markdown-content .aq-table-scroll > table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 /* break-word, not anywhere: anywhere lets the table algorithm shrink a column to one letter ("boolea / n") */
 .sl-markdown-content :is(th, td) {
   overflow-wrap: break-word;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border: 0;
   border-top: 1px solid var(--aq-ln);
   font-size: 15px;
@@ -488,6 +486,11 @@ header.header kbd {
 /* Words and code stay whole in a cell; a phone scrolls the table sideways instead. */
 .sl-markdown-content :is(th, td) code {
   white-space: nowrap;
+  font-size: 13px;
+}
+/* A long dotted or hyphenated identifier (tableScroll.mjs, breakable.mjs) may wrap at its separators. */
+.sl-markdown-content :is(th, td) code.aq-break {
+  white-space: normal;
 }
 .sl-markdown-content :is(th, td):first-child {
   padding-inline-start: 14px;
@@ -757,6 +760,9 @@ header.header kbd {
     border-inline-start: 4px solid var(--aq-as-ac);
     background: #fff !important;
     break-inside: avoid;
+  }
+  .aq-table-scroll {
+    overflow: visible;
   }
   table {
     break-inside: avoid;

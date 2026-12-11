@@ -40,3 +40,15 @@ test('an image over the limit fails, one at the limit does not; SVG has its own 
   assert.match(errors.join('\n'), /public\/big\.png: 250 KB is over the 250 KB image limit|public\/big\.png: \d+ KB is over the 250 KB/);
   assert.match(errors.join('\n'), /src\/assets\/big\.svg: \d+ KB is over the 100 KB/);
 });
+
+test('two headings that read alike fail; the same words in different levels count, code fences do not', () => {
+  const root = tree({
+    'src/content/docs/a.mdx': doc('title: A\ndescription: x') + '\n## Freeze\n\n### freeze\n\n## Backups\n\n### Backup\n\n```yaml\n# freeze\n## freeze\n```\n',
+    'src/content/docs/b.mdx': doc('title: B\ndescription: x') + '\n## Freeze\n\n### freeze keys\n\n#### freeze\n',
+    'src/content/docs/plugins/crates/legacy/c.mdx': doc('title: C') + '\n## Freeze\n\n### freeze\n',
+  });
+  assert.deepEqual(checkContent(root).sort(), [
+    'src/content/docs/a.mdx: the headings "Backups" and "Backup" read alike in "On this page"; give one a name of its own',
+    'src/content/docs/a.mdx: the headings "Freeze" and "freeze" read alike in "On this page"; give one a name of its own',
+  ]);
+});

@@ -17,6 +17,7 @@ npm run dev      # dev server on http://localhost:4321
 npm run build    # checks, type check, build, search index and link checks into dist/
 npm test         # unit tests of the check scripts
 npm run check:a11y  # Lighthouse accessibility floor on the built site (Lighthouse from devDependencies, needs Chrome)
+npm run check:layout  # Chrome layout check of the built site: tables and code blocks stay clear of the sidebar and the "On this page" column (needs Chrome)
 npm run preview  # serve the built site
 ```
 
@@ -98,7 +99,7 @@ Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is
 
 | Check | Fails when |
 | --- | --- |
-| `scripts/check-content.mjs` (before the build) | a page under `src/content/docs/` has no `title`, or no `description` (pages in a `legacy/` folder need only a title); a raster image in `public/` or `src/` is over 250 KB, an SVG over 100 KB. |
+| `scripts/check-content.mjs` (before the build) | a page under `src/content/docs/` has no `title`, or no `description` (pages in a `legacy/` folder need only a title); a raster image in `public/` or `src/` is over 250 KB, an SVG over 100 KB; two headings of a page (h2 and h3, the ones "On this page" lists) read alike, such as `History` and `history`. |
 | starlight-links-validator | an internal link in Markdown is broken. |
 | `scripts/check-redirects.mjs` | an old public URL has no redirect, or a redirect target is not built. |
 | `scripts/check-hidden.mjs` | the repository or `dist/` names a plugin that is not public (see "Plugins that are not public"). |
@@ -106,6 +107,7 @@ Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is
 | `scripts/check-markup.mjs` | the plugin switcher is in a page more than once, a page has not exactly one `h1` or skips a heading level, a `<nav>` has no name or shares it with another, or an `id` repeats. |
 | `scripts/check-seo.mjs` | titles, descriptions, canonical URLs, sitemap, robots or headers are off, a TechArticle `dateModified` is not an ISO 8601 date, no article has one, or the checkout is shallow or not a git repository (page dates come from git history: CI needs `fetch-depth: 0`). |
 | `scripts/check-a11y.mjs` (`npm run check:a11y`) | Lighthouse accessibility is under 95 on the landing page, a content page, a plugin page, a legacy page, the 404 page or the component demo, in the dark or the light scheme. It lists the failing audits. |
+| `scripts/check-layout.mjs` (`npm run check:layout`) | in Chrome at 360, 768, 1280, 1820 and 1920 px (and 1280 × 520), dark and light: the page scrolls sideways, a table, code block or image is painted under the sidebar or "On this page" or leaves the content column, a table wider than its column does not scroll in its own box, the Description column of a table keeps under 40 % at 1280 px and wider, "On this page" is taller than the window or lists two entries that read alike. It names the page, the width, the scheme and the element. |
 
 `npm test` covers the check scripts with failing inputs (`scripts/*.test.mjs`). `.github/workflows/links.yml` checks external links every Monday and on demand with [lychee](https://github.com/lycheeverse/lychee); dead links open or update one issue labelled `link-check`.
 

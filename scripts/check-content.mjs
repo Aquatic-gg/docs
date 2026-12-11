@@ -1,5 +1,6 @@
 // Source checks that need no build: every docs page has a title and a description (legacy pages are exempt from the
-// description, they are not being developed), and no image in the repository is oversized.
+// description, they are not being developed), no two headings of a page read alike in "On this page" (the TOC lists h2 and
+// h3), and no image in the repository is oversized.
 // `node scripts/check-content.mjs [--root <dir>]`, also imported by the tests.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +20,23 @@ const hasValue = (block, key) => {
   if (/^[>|][+-]?$/.test(value)) return new RegExp(`^${key}:.*\\r?\\n[ \\t]+\\S`, 'm').test(block);
   return value !== '';
 };
+
+// The words of a heading as the reader meets them: case, punctuation and a plural s do not make two headings different.
+const headingKey = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/s\b/g, '');
+
+// The h2 and h3 headings of a page (the TOC levels), outside fenced code, as plain text.
+export function tocHeadings(markdown) {
+  const headings = [];
+  let fence = null;
+  for (const line of markdown.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').split(/\r?\n/)) {
+    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (mark) fence = fence === null ? mark[0] : mark[0] === fence ? null : fence;
+    if (fence !== null) continue;
+    const text = /^#{2,3}\s+(.+?)\s*#*\s*$/.exec(line)?.[1];
+    if (text) headings.push(text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').trim());
+  }
+  return headings;
+}
 
 function walk(dir, skip = new Set(['node_modules', 'dist', '.git', '.astro'])) {
   if (!fs.existsSync(dir)) return [];
@@ -42,6 +60,13 @@ export function checkContent(root) {
     }
     if (!hasValue(block, 'title')) errors.push(`${where}: the frontmatter has no title`);
     if (!hasValue(block, 'description') && !isLegacy(rel)) errors.push(`${where}: the frontmatter has no description`);
+    if (isLegacy(rel)) continue;
+    const seen = new Map();
+    for (const heading of tocHeadings(fs.readFileSync(file, 'utf8'))) {
+      const key = headingKey(heading);
+      if (seen.has(key)) errors.push(`${where}: the headings "${seen.get(key)}" and "${heading}" read alike in "On this page"; give one a name of its own`);
+      else seen.set(key, heading);
+    }
   }
   for (const file of [...walk(path.join(root, 'public')), ...walk(path.join(root, 'src'))]) {
     const ext = path.extname(file).toLowerCase();
@@ -64,5 +89,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error(`check-content: ${errors.length} problem(s)\n${errors.map((e) => `  - ${e}`).join('\n')}`);
     process.exit(1);
   }
-  console.log('check-content: every page has a title and description, no oversized image');
+  console.log('check-content: every page has a title and description, no two headings that read alike, no oversized image');
 }

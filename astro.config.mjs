@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { ExpressiveCodeTheme } from '@astrojs/starlight/expressive-code';
 import { plugins, sectionDepth } from './src/data/plugins.mjs';
 import { noindexPaths } from './src/data/noindex.mjs';
+import { satteri } from '@astrojs/markdown-satteri';
+import { tableScroll } from './src/plugins/tableScroll.mjs';
 import deepSea from './src/styles/deep-sea.theme.json' with { type: 'json' };
 import deepSeaLight from './src/styles/deep-sea-light.theme.json' with { type: 'json' };
 
@@ -87,6 +89,7 @@ const head = [
 
 export default defineConfig({
   site,
+  markdown: { processor: satteri({ hastPlugins: [tableScroll] }) },
   integrations: [
     sitemap({ filter: (page) => !noindex.has(new URL(page).pathname) }),
     starlight({

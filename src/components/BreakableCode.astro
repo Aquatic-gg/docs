@@ -1,0 +1,12 @@
+---
+import { breakParts } from '../data/breakable.mjs';
+
+interface Props {
+  /** Code shown in a table cell; its line may break at the separators (src/data/breakable.mjs). */
+  text: string;
+}
+
+const parts = breakParts(Astro.props.text);
+---
+
+<code class="aq-break">{parts.map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>

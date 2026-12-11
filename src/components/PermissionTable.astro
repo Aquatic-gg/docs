@@ -1,6 +1,7 @@
 ---
 import type { z } from 'astro/zod';
 import { permissionDefaults, type permissionSchema } from '../data/pageTables.mjs';
+import BreakableCode from './BreakableCode.astro';
 
 type Permission = z.infer<typeof permissionSchema>;
 interface Props {
@@ -13,8 +14,14 @@ const rows = Astro.props.permissions ?? entry.data.permissions;
 if (!rows?.length) throw new Error(`${id}: <PermissionTable /> needs \`permissions\` in the frontmatter or as a prop`);
 ---
 
+<div class="aq-table-scroll" role="region" tabindex="0" aria-label="Permissions">
 <table>
   <caption class="sr-only">Permissions</caption>
+  <colgroup>
+    <col style="width: 32%" />
+    <col style="width: 14%" />
+    <col />
+  </colgroup>
   <thead>
     <tr>
       <th scope="col">Permission</th>
@@ -25,10 +32,11 @@ if (!rows?.length) throw new Error(`${id}: <PermissionTable /> needs \`permissio
   <tbody>
     {rows.map((row) => (
       <tr>
-        <td><code>{row.node}</code></td>
+        <td><BreakableCode text={row.node} /></td>
         <td>{permissionDefaults[row.default]}</td>
         <td>{row.description}</td>
       </tr>
     ))}
   </tbody>
 </table>
+</div>

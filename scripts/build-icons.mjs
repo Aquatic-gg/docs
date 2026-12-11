@@ -1,5 +1,7 @@
 // Plugin icons: scripts/icons/<slug>.txt (a 20 x 17 pixel drawing) -> public/icons/<slug>.svg (24 x 21, outlined)
 // and the review page public/icons/review.html. `node scripts/build-icons.mjs --check` fails when the committed files are stale.
+// The brand mark is written flat, without the frame: scripts/icons/aquatic.txt -> public/aquatic.svg (44 x 56),
+// aquatic-small.txt -> public/favicon.svg (16 x 16), aquatic-wordmark.txt -> public/aquatic-wordmark.svg (203 x 56).
 // How to draw an icon: see "Plugin icons" in README.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,19 +14,24 @@ const sourceDir = path.join(root, 'scripts/icons');
 const outDir = path.join(root, 'public/icons');
 const W = 20;
 const H = 17;
+const BRAND = [
+  { slug: 'aquatic', w: 44, h: 56, out: 'aquatic.svg' },
+  { slug: 'aquatic-small', w: 16, h: 16, out: 'favicon.svg' },
+  { slug: 'aquatic-wordmark', w: 203, h: 56, out: 'aquatic-wordmark.svg' },
+];
 const OUT = 2; // 1 px black outline + 1 px white outline around the drawing
 const palette = JSON.parse(fs.readFileSync(path.join(sourceDir, 'palette.json'), 'utf8'));
 const BLACK = '#000000';
 const WHITE = '#FFFFFF';
 
-function readGrid(slug) {
+function readGrid(slug, w = W, h = H) {
   const lines = fs
     .readFileSync(path.join(sourceDir, slug + '.txt'), 'utf8')
     .split(/\r?\n/)
     .filter((line) => line !== '' && !line.startsWith(';'));
-  if (lines.length !== H) throw new Error(`${slug}.txt: ${lines.length} rows, expected ${H}`);
+  if (lines.length !== h) throw new Error(`${slug}.txt: ${lines.length} rows, expected ${h}`);
   lines.forEach((line, y) => {
-    if (line.length !== W) throw new Error(`${slug}.txt row ${y + 1}: ${line.length} columns, expected ${W}: "${line}"`);
+    if (line.length !== w) throw new Error(`${slug}.txt row ${y + 1}: ${line.length} columns, expected ${w}: "${line}"`);
     for (const ch of line) if (ch !== '.' && !(ch in palette)) throw new Error(`${slug}.txt row ${y + 1}: unknown colour "${ch}"`);
   });
   return lines;
@@ -48,6 +55,11 @@ function paint(lines) {
   px.forEach((row, y) => row.forEach((_, x) => (px[y][x] = withBlack[y][x])));
   const withWhite = grow((v) => v !== null && v !== undefined, WHITE);
   return { px: withWhite, cw, ch };
+}
+
+// The drawing as it is, no frame.
+function flat(lines) {
+  return { px: lines.map((line) => [...line].map((c) => (c === '.' ? null : palette[c]))), cw: lines[0].length, ch: lines.length };
 }
 
 // One path per colour, one horizontal run per sub-path.
@@ -77,6 +89,7 @@ for (const plugin of plugins) {
 const outputs = new Map();
 for (const plugin of plugins) outputs.set(`icons/${plugin.slug}.svg`, toSvg(paint(readGrid(plugin.slug))));
 outputs.set('icons/review.html', reviewPage(plugins));
+for (const mark of BRAND) outputs.set(mark.out, toSvg(flat(readGrid(mark.slug, mark.w, mark.h))));
 
 const check = process.argv.includes('--check');
 let stale = 0;

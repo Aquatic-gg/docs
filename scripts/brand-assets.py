@@ -1,14 +1,16 @@
-"""Regenerates the brand files in public/ from the Waves pixel icon (public/waves.svg) and the Monocraft display font.
+"""Regenerates the brand files in public/ from the Aquatic pixel emblem (public/aquatic.svg), its 16 px drawing
+(public/favicon.svg), the wordmark (public/aquatic-wordmark.svg) and the Monocraft display font.
 
+    node scripts/build-icons.mjs              # scripts/icons/aquatic*.txt -> public/aquatic*.svg, public/favicon.svg
     python scripts/brand-assets.py            # needs: pip install pillow fonttools brotli
 
-Writes og.png (1200x630 social preview), favicon.svg (runs merged into one path per colour), favicon-32.png,
-apple-touch-icon.png and the manifest icons (plain and maskable: the maskable one keeps the picture inside the 80 % safe circle). Everything is drawn without anti-aliasing on whole-pixel scales, in the
-A2 "Deep sea" palette (flat bands, one waterline). The outputs are committed; run this only when the icon or palette changes.
+Writes favicon-32.png and favicon.ico (16/32/48) from the small drawing, apple-touch-icon.png, the manifest icons
+(the emblem on a solid tile; the maskable one keeps it inside the 80 % safe circle) and og.png (1200x630 social
+preview) from the wordmark. Everything is drawn without anti-aliasing on whole-pixel scales, in the A2 "Deep sea"
+palette (flat bands, one waterline). The outputs are committed; run this only when the emblem or palette changes.
 """
 import io
 import re
-from collections import defaultdict
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
@@ -17,25 +19,32 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / 'public'
 
-BG, BAND, WATERLINE, TEXT, MUTED = '#08192b', '#0a2440', '#7fdffe', '#e8f1f8', '#a9bdd0'
-
-svg = (PUBLIC / 'waves.svg').read_text()
-W, H = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
-rects = [(int(x), int(y), int(w), int(h), c) for x, y, w, h, c in re.findall(
-    r'<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" fill="(#\w+)"', svg)]
+BG, BAND, WATERLINE, MUTED = '#08192b', '#0a2440', '#7fdffe', '#a9bdd0'
 
 
-def icon(scale: int) -> Image.Image:
-    im = Image.new('RGBA', (W * scale, H * scale), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    for x, y, w, h, c in rects:
-        d.rectangle([x * scale, y * scale, (x + w) * scale - 1, (y + h) * scale - 1], fill=c)
-    return im
+
+class Art:
+    """A pixel drawing written by build-icons.mjs: one path per colour, one 1 px high run per sub-path."""
+
+    def __init__(self, name: str):
+        svg = (PUBLIC / name).read_text()
+        self.w, self.h = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
+        self.runs = [(int(x), int(y), int(w), c) for c, d in re.findall(r'<path fill="(#\w+)" d="([^"]+)"', svg)
+                     for x, y, w in re.findall(r'M(\d+) (\d+)h(\d+)v1h-\d+z', d)]
+
+    def at(self, scale: int) -> Image.Image:
+        im = Image.new('RGBA', (self.w * scale, self.h * scale), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for x, y, w, c in self.runs:
+            d.rectangle([x * scale, y * scale, (x + w) * scale - 1, (y + 1) * scale - 1], fill=c)
+        return im
 
 
-def on_square(size: int, scale: int, background: str | None) -> Image.Image:
+emblem, small, wordmark = Art('aquatic.svg'), Art('favicon.svg'), Art('aquatic-wordmark.svg')
+
+
+def on_square(size: int, art: Image.Image, background: str | None) -> Image.Image:
     im = Image.new('RGBA', (size, size), background or (0, 0, 0, 0))
-    art = icon(scale)
     im.alpha_composite(art, ((size - art.width) // 2, (size - art.height) // 2))
     return im
 
@@ -57,28 +66,20 @@ def og() -> Image.Image:
     d.fontmode = '1'
     d.rectangle([0, 520, 1199, 629], fill=BAND)
     d.rectangle([0, 516, 1199, 519], fill=WATERLINE)
-    art = icon(12)
-    im.paste(art, (96, 140), art)
-    d.text((440, 150), 'Aquatic Docs', font=monocraft(72), fill=TEXT)
-    d.text((440, 262), 'Minecraft plugin', font=monocraft(36), fill=MUTED)
-    d.text((440, 312), 'documentation', font=monocraft(36), fill=MUTED)
+    art = wordmark.at(5)
+    im.paste(art, ((1200 - art.width) // 2, 76), art)
+    d.text((96, 408), 'Minecraft plugin documentation', font=monocraft(36), fill=MUTED)
     d.text((96, 556), 'docs.aquatic.gg', font=monocraft(27), fill=WATERLINE)
     return im
 
 
-def favicon_svg() -> str:
-    by_color = defaultdict(list)
-    for x, y, w, h, c in rects:
-        by_color[c.lower()].append(f'M{x} {y}h{w}v{h}h-{w}z')
-    paths = ''.join(f'<path fill="{c}" d="{"".join(d)}"/>' for c, d in by_color.items())
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" shape-rendering="crispEdges">{paths}</svg>\n'
-
-
 og().save(PUBLIC / 'og.png', optimize=True)
-(PUBLIC / 'favicon.svg').write_text(favicon_svg())
-on_square(32, 1, None).save(PUBLIC / 'favicon-32.png', optimize=True)
-on_square(180, 7, BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
-on_square(192, 8, BG).save(PUBLIC / 'icon-192.png', optimize=True)
-on_square(512, 21, BG).save(PUBLIC / 'icon-512.png', optimize=True)
-# 24 x 21 at 14x is 336 x 294 px, inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
-on_square(512, 14, BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)
+# The small drawing is 16 x 16: 1x, 2x and 3x fill the 16, 32 and 48 px icons exactly.
+on_square(32, small.at(2), None).save(PUBLIC / 'favicon-32.png', optimize=True)
+ico = [on_square(16 * s, small.at(s), None) for s in (1, 2, 3)]
+ico[2].save(PUBLIC / 'favicon.ico', format='ICO', sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
+on_square(180, emblem.at(2), BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
+on_square(192, emblem.at(3), BG).save(PUBLIC / 'icon-192.png', optimize=True)
+on_square(512, emblem.at(8), BG).save(PUBLIC / 'icon-512.png', optimize=True)
+# 44 x 56 at 5x is 220 x 280 px (diagonal 356), inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
+on_square(512, emblem.at(5), BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)

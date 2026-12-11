@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 const SITE = 'https://docs.aquatic.gg';
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const errors = [];
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+let datedArticles = 0;
 
 const htmlFiles = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -56,6 +58,14 @@ function checkJsonLd(rel, html, need) {
     );
     need(nodes.find((n) => n['@type'] === 'WebSite')?.publisher?.['@id'] === nodes.find((n) => n['@type'] === 'Organization')?.['@id'], 'the WebSite publisher is not the Organization');
   } else {
+    const article = nodes.find((n) => n['@type'] === 'TechArticle');
+    if (article?.dateModified !== undefined) {
+      datedArticles++;
+      need(
+        ISO_DATE.test(article.dateModified) && !Number.isNaN(Date.parse(article.dateModified)),
+        `TechArticle dateModified is not an ISO 8601 date: ${article.dateModified}`,
+      );
+    }
     const items = nodes.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
     need(items.every((item, i) => item.position === i + 1 && item.name && item.item?.startsWith(SITE + '/')), 'BreadcrumbList items are not numbered or not on the site');
     const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
@@ -85,6 +95,9 @@ for (const file of pages) {
   need(meta(html, 'property', 'og:url')?.startsWith(SITE + '/'), `og:url is not on ${SITE}`);
   checkJsonLd(rel, html, need);
 }
+
+// A missing dateModified on every page means the git history did not reach the build (shallow clone), not a page property.
+if (datedArticles === 0) errors.push('no TechArticle JSON-LD has dateModified (is the git history complete? checkout needs fetch-depth 0)');
 
 const locs = [...fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 if (locs.length === 0) errors.push('sitemap-0.xml has no <loc>');

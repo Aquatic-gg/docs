@@ -1,0 +1,15 @@
+---
+title: API reference
+description: The generated API reference of Waves, one page tree per module and release.
+---
+
+import ApiIndex from '../../../components/ApiIndex.astro';
+
+The reference is generated from the source: every module publishes a Dokka javadoc jar with its release, and the build of
+this site unpacks the jars of the releases listed here. A reference page belongs to one module and one release, so what
+you read matches the version you depend on. Use the `latest` link to follow the newest release.
+
+Start from the [Developer API](/developer-api/) page to see how to depend on Waves, and the [module map](/waves/modules/)
+to pick the modules you need. The classes of the Minecraft server are linked to the Spigot and Paper javadocs.
+
+<ApiIndex />

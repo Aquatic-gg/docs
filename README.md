@@ -111,11 +111,42 @@ Only the plugins in `src/data/plugins.mjs` are documented here. A plugin that is
 
 `/design-demo/` renders every component in one page (headings, asides, lists, table, code, steps, cards, tabs, badges, file tree) for reviewing a style change in both themes; it is `noindex` and out of the sitemap and the search index.
 
+## API reference
+
+The generated reference is committed nowhere. Each module publishes a Dokka javadoc jar with its release
+(`<module>-<version>-javadoc.jar`, GitHub Packages Maven registry), and `npm run build:api` (`scripts/build-api-reference.mjs`) downloads
+the jars the manifest `src/data/api-reference.json` lists, unpacks them to `dist/api/<project>/<module>/<version>/` and adds a
+`latest` alias (a redirect rule in `dist/_redirects` plus a stub page per module). The `/api/` index page is rendered from the same
+manifest. The step runs in CI after `npm run build`, `check-seo` and the accessibility audit, so the Dokka markup stays out of those
+checks; `check-hidden` runs over the result.
+
+**Manifest.** One entry per project (`id`, `name`, `registry`, `group`, `modules`, `versions`). A project with an empty
+`versions` is skipped, so the build passes before the first release. **Publishing a release is one line:** add its version
+to `versions` (`"versions": ["0.1.0"]`). Only releases are listed, never a `-SNAPSHOT`. A missing or unreadable jar fails the
+build and names the project, module and version.
+
+**Modules.** A module's reference is published whole, so a module whose API names a plugin that is not public yet cannot be listed:
+`check-hidden` fails and the message names the modules to take out. Check the javadoc of a new release before adding it.
+
+**Token.** The registry needs a token that can read packages: the build takes it from `PACKAGES_READ_TOKEN` (the repository secret in
+CI) and never prints it. Fork pull requests have no secret, so they skip this step.
+
+**Release trigger.** A release workflow sends `repository_dispatch` of type `api-release` to this repository
+(`client_payload`: `repository`, `version`, `tag`, `sha`). The workflow rebuilds and deploys `main`; it warns when the version is not
+in the manifest, because the manifest decides what is published.
+
+**Try it locally.** Put jars in the Maven layout (`<dir>/gg/aquatic/waves/<module>/<version>/<module>-<version>-javadoc.jar`) and run
+`npm run build && node scripts/build-api-reference.mjs --manifest <manifest> --source <dir>`.
+
+**Limits.** Cloudflare Pages accepts 20,000 files per deployment and 25 MiB per file: the script fails above the first (and warns at
+80 %) and refuses a larger file. Links between Waves modules are not generated, because the Dokka configuration of Waves does not
+link its modules to each other. Dokka pages are not in the search index or the sitemap.
+
 ## Deployment
 
 `.github/workflows/docs.yml` builds on every push to `main` and on pull requests into it, then deploys the `dist` folder to the Cloudflare Pages project `aquatic-docs`. A push publishes the production deployment, a pull request from this repository gets a preview URL posted as a comment. Pull requests from forks only build.
 
-Repository secrets used by the deploy job: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. While they are missing the deploy job logs a notice and skips.
+Repository secrets used by the deploy job: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; the API reference step uses `PACKAGES_READ_TOKEN`. While they are missing the deploy job logs a notice and skips.
 
 ## License
 

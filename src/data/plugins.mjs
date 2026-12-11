@@ -31,6 +31,7 @@ export const guides = [
   { name: 'Getting started', section: 'getting-started', href: '/getting-started/', blurb: 'Install and run your first plugin' },
   { name: 'Waves framework', section: 'waves', href: '/waves/', icon: '/waves.svg', blurb: 'The framework under every plugin' },
   { name: 'Developer API', section: 'developer-api', href: '/developer-api/', blurb: 'Build on Waves' },
+  { name: 'API reference', section: 'api', href: '/api/', blurb: 'Generated reference of Waves' },
   { name: 'Contributing', section: 'contributing', href: '/contributing/', blurb: 'Propose changes to these docs' },
 ];
 
@@ -72,6 +73,7 @@ const depths = {
   plugins: '20 m',
   waves: '200 m',
   'developer-api': '200 m',
+  api: '200 m',
 };
 
 export function sectionDepth(id) {

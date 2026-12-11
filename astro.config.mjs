@@ -140,7 +140,8 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/Aquatic-gg/Docs' },
       ],
       routeMiddleware: './src/route-data.ts',
-      plugins: [starlightLinksValidator()],
+      // The unpacked API reference (scripts/build-api-reference.mjs) joins dist/ after the build, so links into it cannot be checked here.
+      plugins: [starlightLinksValidator({ exclude: ['/api/*/**'] })],
       sidebar: [
         { label: 'Getting started', badge: '0 m', items: [{ autogenerate: { directory: 'getting-started' } }] },
         {
@@ -150,6 +151,7 @@ export default defineConfig({
         },
         { label: 'Waves', badge: '200 m', items: [{ autogenerate: { directory: 'waves' } }] },
         { label: 'Developer API', badge: '200 m', items: [{ autogenerate: { directory: 'developer-api' } }] },
+        { label: 'API reference', badge: '200 m', items: [{ autogenerate: { directory: 'api' } }] },
         { label: 'Contributing', items: [{ autogenerate: { directory: 'contributing' } }] },
       ],
     }),

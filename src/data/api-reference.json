@@ -1,0 +1,29 @@
+{
+  "projects": [
+    {
+      "id": "waves",
+      "name": "Waves",
+      "registry": "https://maven.pkg.github.com/Aquatic-gg/Waves",
+      "group": "gg.aquatic.waves",
+      "modules": [
+        "config",
+        "storage",
+        "http",
+        "platform-spigot",
+        "platform-paper",
+        "bukkit",
+        "text",
+        "messages",
+        "commands",
+        "items",
+        "menus",
+        "interactables",
+        "currencies",
+        "usages",
+        "variables",
+        "loot"
+      ],
+      "versions": []
+    }
+  ]
+}

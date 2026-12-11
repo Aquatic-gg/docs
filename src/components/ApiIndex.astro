@@ -1,0 +1,52 @@
+---
+import manifest from '../data/api-reference.json';
+import { compareVersions, newestVersion } from '../../scripts/build-api-reference.mjs';
+
+// What the build publishes under /api (scripts/build-api-reference.mjs): the manifest lists the releases.
+const projects = manifest.projects.map((project) => ({
+  ...project,
+  versions: [...project.versions].sort(compareVersions).reverse(),
+  newest: newestVersion(project.versions),
+}));
+---
+
+{projects.map((project) => (
+  <section>
+    <h2 id={project.id}>{project.name}</h2>
+    {project.newest === null ? (
+      <p>No release of {project.name} is published yet. Its reference appears here with the first release.</p>
+    ) : (
+      <>
+        <p>
+          Newest release: <strong>{project.newest}</strong>. Every module has a <code>latest</code> alias that follows it,
+          for example <a href={`/api/${project.id}/${project.modules[0]}/latest/`}><code>/api/{project.id}/{project.modules[0]}/latest/</code></a>.
+        </p>
+        <table>
+          <caption class="sr-only">{project.name} modules and releases</caption>
+          <thead>
+            <tr>
+              <th scope="col">Module</th>
+              <th scope="col">Releases</th>
+            </tr>
+          </thead>
+          <tbody>
+            {project.modules.map((module) => (
+              <tr>
+                <td><code>{module}</code></td>
+                <td>
+                  <a href={`/api/${project.id}/${module}/latest/`}>latest</a>
+                  {project.versions.map((version) => (
+                    <>
+                      {' · '}
+                      <a href={`/api/${project.id}/${module}/${version}/`}>{version}</a>
+                    </>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )}
+  </section>
+))}

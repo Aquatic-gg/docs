@@ -23,6 +23,8 @@ download today. See [Depend on Waves](/waves/depend-on-waves/) for building agai
 | Bundled | Part of the Waves jar and not a dependency. |
 | Internal | Fixtures and checks of the Waves repository. Never shipped or published. |
 
+Every library module has a page tree in the [API reference](/api/) once its release is published.
+
 The module name is the Gradle artifact id. A few modules sit in a folder that groups them, for example `player-values` in
 `living/values`; the artifact id stays the module name.
 

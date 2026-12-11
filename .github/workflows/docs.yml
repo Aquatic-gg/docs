@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Waves (and later each plugin) announces a release; the manifest in src/data/api-reference.json decides what is built.
+  repository_dispatch:
+    types: [api-release]
 
 permissions:
   contents: read
@@ -26,11 +29,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Release announced but not in the manifest
+        if: github.event_name == 'repository_dispatch'
+        env:
+          RELEASED: ${{ github.event.client_payload.version }}
+          REPOSITORY: ${{ github.event.client_payload.repository }}
+        run: node scripts/check-release-announced.mjs
       - run: npm test
       - run: npm run build
       - run: node scripts/check-seo.mjs
       - name: Accessibility floor (Lighthouse, dark and light)
         run: npm run check:a11y
+      # After the checks: the Dokka pages are generated markup and stay out of them. Fork pull requests have no secret.
+      - name: API reference from the released javadoc jars
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PACKAGES_READ_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
+        run: npm run build:api
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dist
@@ -41,7 +56,7 @@ jobs:
     name: Deploy to Cloudflare Pages
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
     outputs:
@@ -72,7 +87,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name aquatic-docs --branch ${{ github.event_name == 'push' && 'master' || format('pr-{0}', github.event.number) }} --commit-hash ${{ github.sha }} --commit-dirty=true
+          command: pages deploy dist --project-name aquatic-docs --branch ${{ github.event_name != 'pull_request' && 'master' || format('pr-{0}', github.event.number) }} --commit-hash ${{ github.sha }} --commit-dirty=true
 
   comment:
     name: Comment preview URL

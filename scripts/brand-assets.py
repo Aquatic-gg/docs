@@ -1,12 +1,12 @@
 """Regenerates the brand files in public/ from the Aquatic pixel emblem (public/aquatic.svg), its 16 px drawing
-(public/favicon.svg), the wordmark (public/aquatic-wordmark.svg) and the Monocraft display font.
+(public/favicon.svg) and the Monocraft display font.
 
     node scripts/build-icons.mjs              # scripts/icons/aquatic*.txt -> public/aquatic*.svg, public/favicon.svg
     python scripts/brand-assets.py            # needs: pip install pillow fonttools brotli
 
 Writes favicon-32.png and favicon.ico (16/32/48) from the small drawing, apple-touch-icon.png, the manifest icons
 (the emblem on a solid tile; the maskable one keeps it inside the 80 % safe circle) and og.png (1200x630 social
-preview) from the wordmark. Everything is drawn without anti-aliasing on whole-pixel scales, in the A2 "Deep sea"
+preview, the emblem beside the site name) from the emblem. Everything is drawn without anti-aliasing on whole-pixel scales, in the A2 "Deep sea"
 palette (flat bands, one waterline). The outputs are committed; run this only when the emblem or palette changes.
 """
 import io
@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / 'public'
 
-BG, BAND, WATERLINE, MUTED = '#08192b', '#0a2440', '#7fdffe', '#a9bdd0'
+BG, BAND, WATERLINE, TEXT, MUTED = '#08192b', '#0a2440', '#7fdffe', '#e8f1f8', '#a9bdd0'
 
 
 
@@ -40,7 +40,7 @@ class Art:
         return im
 
 
-emblem, small, wordmark = Art('aquatic.svg'), Art('favicon.svg'), Art('aquatic-wordmark.svg')
+emblem, small = Art('aquatic.svg'), Art('favicon.svg')
 
 
 def on_square(size: int, art: Image.Image, background: str | None) -> Image.Image:
@@ -66,9 +66,11 @@ def og() -> Image.Image:
     d.fontmode = '1'
     d.rectangle([0, 520, 1199, 629], fill=BAND)
     d.rectangle([0, 516, 1199, 519], fill=WATERLINE)
-    art = wordmark.at(5)
-    im.paste(art, ((1200 - art.width) // 2, 76), art)
-    d.text((96, 408), 'Minecraft plugin documentation', font=monocraft(36), fill=MUTED)
+    art = emblem.at(6)
+    im.paste(art, (96, 80), art)
+    d.text((440, 150), 'Aquatic Docs', font=monocraft(72), fill=TEXT)
+    d.text((440, 262), 'Minecraft plugin', font=monocraft(36), fill=MUTED)
+    d.text((440, 312), 'documentation', font=monocraft(36), fill=MUTED)
     d.text((96, 556), 'docs.aquatic.gg', font=monocraft(27), fill=WATERLINE)
     return im
 
@@ -81,5 +83,5 @@ ico[2].save(PUBLIC / 'favicon.ico', format='ICO', sizes=[(16, 16), (32, 32), (48
 on_square(180, emblem.at(2), BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
 on_square(192, emblem.at(3), BG).save(PUBLIC / 'icon-192.png', optimize=True)
 on_square(512, emblem.at(8), BG).save(PUBLIC / 'icon-512.png', optimize=True)
-# 44 x 56 at 5x is 220 x 280 px (diagonal 356), inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
+# 48 x 60 at 5x is 240 x 300 px (diagonal 384), inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
 on_square(512, emblem.at(5), BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)

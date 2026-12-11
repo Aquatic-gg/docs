@@ -34,10 +34,7 @@ jobs:
         env:
           RELEASED: ${{ github.event.client_payload.version }}
           REPOSITORY: ${{ github.event.client_payload.repository }}
-        run: |
-          if ! node -e "process.exit(JSON.parse(require('fs').readFileSync('src/data/api-reference.json','utf8')).projects.some((p) => p.versions.includes(process.argv[1])) ? 0 : 1)" "$RELEASED"; then
-            echo "::warning::$REPOSITORY $RELEASED is not listed in src/data/api-reference.json, so its reference is not built. Add the version to the manifest."
-          fi
+        run: node scripts/check-release-announced.mjs
       - run: npm test
       - run: npm run build
       - run: node scripts/check-seo.mjs

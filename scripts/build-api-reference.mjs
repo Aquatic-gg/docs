@@ -21,6 +21,8 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'https://docs.aquatic.gg';
 // Cloudflare Pages: 20,000 files per deployment.
 export const MAX_FILES = 20000;
+// A javadoc jar of one module is a few MiB; a download beyond this is not one.
+export const MAX_JAR_BYTES = 100 * 1024 * 1024;
 
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z][0-9A-Za-z.]*)?$/;
@@ -60,13 +62,32 @@ export function compareVersions(a, b) {
   if (aPre === bPre) return 0;
   if (!aPre) return 1;
   if (!bPre) return -1;
-  return aPre < bPre ? -1 : 1;
+  // SemVer: dot-separated identifiers, numeric ones by value and below alphanumeric ones, a shorter list below a longer.
+  const left2 = aPre.split('.');
+  const right2 = bPre.split('.');
+  for (let i = 0; i < Math.min(left2.length, right2.length); i++) {
+    const x = left2[i];
+    const y = right2[i];
+    if (x === y) continue;
+    const xNumeric = /^\d+$/.test(x);
+    const yNumeric = /^\d+$/.test(y);
+    if (xNumeric && yNumeric) return Number(x) - Number(y);
+    if (xNumeric) return -1;
+    if (yNumeric) return 1;
+    return x < y ? -1 : 1;
+  }
+  return left2.length - right2.length;
 }
 
 export const newestVersion = (versions) => [...versions].sort(compareVersions).at(-1) ?? null;
 
 /** Path of a javadoc jar under the registry (Maven layout). */
 export const jarPath = (project, module, version) => `${project.group.replace(/\./g, '/')}/${module}/${version}/${module}-${version}-javadoc.jar`;
+
+const limited = (bytes) => {
+  if (bytes.length > MAX_JAR_BYTES) throw new Error(`the jar is ${bytes.length} bytes, over the ${MAX_JAR_BYTES} byte limit`);
+  return bytes;
+};
 
 /** Fetches a jar from the registry, or from a local directory when `source` is set. Throws with the reason. */
 export function jarFetcher({ source = null, token = '', fetchImpl = fetch, attempts = 3, delayMs = 500 } = {}) {
@@ -75,7 +96,7 @@ export function jarFetcher({ source = null, token = '', fetchImpl = fetch, attem
     if (source) {
       const file = path.join(source, rel);
       if (!fs.existsSync(file)) throw new Error(`not found in ${source}`);
-      return fs.readFileSync(file);
+      return limited(fs.readFileSync(file));
     }
     if (!token) throw new Error('PACKAGES_READ_TOKEN is not set');
     const url = `${project.registry.replace(/\/$/, '')}/${rel}`;
@@ -84,7 +105,10 @@ export function jarFetcher({ source = null, token = '', fetchImpl = fetch, attem
     for (let attempt = 1; attempt <= attempts; attempt++) {
       try {
         const response = await fetchImpl(url, { headers });
-        if (response.ok) return Buffer.from(await response.arrayBuffer());
+        if (response.ok) {
+          if (Number(response.headers?.get?.('content-length') ?? 0) > MAX_JAR_BYTES) throw new Error(`the download is over ${MAX_JAR_BYTES} bytes (${url})`);
+          return limited(Buffer.from(await response.arrayBuffer()));
+        }
         failure = `HTTP ${response.status} from ${url}`;
         if (response.status < 500) break;
       } catch (error) {

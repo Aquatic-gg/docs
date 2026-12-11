@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { buildApiReference, modulesHoldingHiddenNames, compareVersions, jarFetcher, jarPath, newestVersion, validateManifest } from './build-api-reference.mjs';
+import { announcedRelease } from './check-release-announced.mjs';
 import { makeZip } from './lib/zip-fixture.mjs';
 import { tree } from './lib/tree.mjs';
 import { unzipTo } from './lib/unzip.mjs';
@@ -115,6 +116,13 @@ test('versions sort numerically and a release beats its pre-release', () => {
   assert.equal(newestVersion([]), null);
 });
 
+test('pre-release identifiers sort like SemVer: rc.10 above rc.2, a number below a word', () => {
+  assert.ok(compareVersions('0.2.0-rc.10', '0.2.0-rc.2') > 0);
+  assert.equal(newestVersion(['0.2.0-rc.2', '0.2.0-rc.10', '0.2.0-beta.1']), '0.2.0-rc.10');
+  assert.ok(compareVersions('1.0.0-1', '1.0.0-alpha') < 0);
+  assert.ok(compareVersions('1.0.0-rc', '1.0.0-rc.1') < 0);
+});
+
 test('the registry URL follows the Maven layout and the token is sent as Basic auth, never in the URL', async () => {
   const calls = [];
   const fetchImpl = async (url, init) => {
@@ -168,6 +176,13 @@ test('unzip reads stored and deflated entries', () => {
   }
 });
 
+test('unzip refuses a jar with more files than a deployment may hold, before writing any', () => {
+  const files = Object.fromEntries(Array.from({ length: 20001 }, (_, i) => [`f${i}.txt`, 'x']));
+  const target = tree({});
+  assert.throws(() => unzipTo(makeZip(files, { stored: true }), path.join(target, 'out')), /over the 20000 file limit/);
+  assert.equal(fs.existsSync(path.join(target, 'out')), false);
+});
+
 test('unzip fails on a truncated archive', () => {
   const zip = makeZip({ 'a.txt': 'hello' });
   assert.throws(() => unzipTo(zip.subarray(0, zip.length - 30), tree({})), /not a zip file|damaged/);
@@ -182,4 +197,20 @@ test('a failed hidden-name check is summarised per module', () => {
     '  - dist/pagefind/x.pf_meta: holds a name that is not public',
   ].join('\n');
   assert.deepEqual(modulesHoldingHiddenNames(output), ['waves/core (2 file(s))', 'waves/text (1 file(s))']);
+});
+
+test('a download announced over the size limit is refused and the reason names the URL', async () => {
+  const project = { group: 'gg.aquatic.waves', registry: 'https://maven.example/waves' };
+  const fetchImpl = async () => ({ ok: true, status: 200, headers: new Headers({ 'content-length': String(200 * 1024 * 1024) }), arrayBuffer: async () => new ArrayBuffer(0) });
+  const fetchJar = jarFetcher({ token: 't', fetchImpl, attempts: 1 });
+  await assert.rejects(fetchJar(project, 'text', '0.1.0'), /over 104857600 bytes \(https:\/\/maven\.example\/waves\/gg\/aquatic\/waves\/text\/0\.1\.0\/text-0\.1\.0-javadoc\.jar\)/);
+});
+
+test('an announced release is matched against its own project; a hostile payload is rejected', () => {
+  const manifest = { projects: [{ id: 'waves', versions: ['0.1.0'] }, { id: 'crates', versions: [] }] };
+  assert.deepEqual(announcedRelease({ repository: 'Aquatic-gg/Waves', version: '0.1.0', manifest }), { project: 'waves', version: '0.1.0', listed: true });
+  assert.equal(announcedRelease({ repository: 'Aquatic-gg/Crates', version: '0.1.0', manifest }).listed, false);
+  assert.equal(announcedRelease({ repository: 'Other', version: '0.1.0', manifest }).project, null);
+  assert.throws(() => announcedRelease({ repository: 'Waves', version: '0.1.0\n::error::x', manifest }), /valid release version/);
+  assert.throws(() => announcedRelease({ repository: 'Waves\n::set-output', version: '0.1.0', manifest }), /valid repository/);
 });

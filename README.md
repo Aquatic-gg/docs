@@ -122,7 +122,7 @@ checks; `check-hidden` runs over the result.
 
 **Manifest.** One entry per project (`id`, `name`, `registry`, `group`, `modules`, `versions`). A project with an empty
 `versions` is skipped, so the build passes before the first release. **Publishing a release is one line:** add its version
-to `versions` (`"versions": ["0.1.0"]`). Only releases are listed, never a `-SNAPSHOT`. A missing or unreadable jar fails the
+to `versions` (`"versions": ["0.1.0"]`). Add it once the release is out, because a listed version whose jar is missing fails every build. Only releases are listed, never a `-SNAPSHOT`. A missing or unreadable jar fails the
 build and names the project, module and version.
 
 **Modules.** A module's reference is published whole, so a module whose API names a plugin that is not public yet cannot be listed:
@@ -133,7 +133,7 @@ CI) and never prints it. Fork pull requests have no secret, so they skip this st
 
 **Release trigger.** A release workflow sends `repository_dispatch` of type `api-release` to this repository
 (`client_payload`: `repository`, `version`, `tag`, `sha`). The workflow rebuilds and deploys `main`; it warns when the version is not
-in the manifest, because the manifest decides what is published.
+in the manifest (`scripts/check-release-announced.mjs`), because the manifest decides what is published.
 
 **Try it locally.** Put jars in the Maven layout (`<dir>/gg/aquatic/waves/<module>/<version>/<module>-<version>-javadoc.jar`) and run
 `npm run build && node scripts/build-api-reference.mjs --manifest <manifest> --source <dir>`.
@@ -146,7 +146,7 @@ link its modules to each other. Dokka pages are not in the search index or the s
 
 `.github/workflows/docs.yml` builds on every push to `main` and on pull requests into it, then deploys the `dist` folder to the Cloudflare Pages project `aquatic-docs`. A push publishes the production deployment, a pull request from this repository gets a preview URL posted as a comment. Pull requests from forks only build.
 
-Repository secrets used by the deploy job: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; the API reference step uses `PACKAGES_READ_TOKEN`. While they are missing the deploy job logs a notice and skips.
+Repository secrets used by the deploy job: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; the API reference step uses `PACKAGES_READ_TOKEN`. While the Cloudflare secrets are missing the deploy job logs a notice and skips. `PACKAGES_READ_TOKEN` is read only when a version is listed in the manifest: then a missing token fails the build.
 
 ## License
 

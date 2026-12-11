@@ -10,6 +10,9 @@ const CENTRAL = 0x02014b50;
 const LOCAL = 0x04034b50;
 // Cloudflare Pages refuses a single file over 25 MiB; an entry that large is not documentation.
 export const MAX_ENTRY_BYTES = 25 * 1024 * 1024;
+// A jar is checked as a whole before anything is written, so a bomb of many small files fails early.
+export const MAX_TOTAL_BYTES = 400 * 1024 * 1024;
+export const MAX_ENTRIES = 20000;
 
 /** Entries of a zip held in memory: `{ name, method, compressedSize, size, offset }`, directories left out. */
 export function listEntries(buffer) {
@@ -66,7 +69,11 @@ function readEntry(buffer, entry) {
 export function unzipTo(buffer, target) {
   const root = path.resolve(target);
   const written = [];
-  for (const entry of listEntries(buffer)) {
+  const entries = listEntries(buffer);
+  const total = entries.reduce((sum, entry) => sum + entry.size, 0);
+  if (entries.length > MAX_ENTRIES) throw new Error(`${entries.length} entries is over the ${MAX_ENTRIES} file limit`);
+  if (total > MAX_TOTAL_BYTES) throw new Error(`${total} bytes unpacked is over the ${MAX_TOTAL_BYTES} byte limit`);
+  for (const entry of entries) {
     const rel = entry.name.replace(/\\/g, '/');
     const file = path.resolve(root, rel);
     if (rel.startsWith('/') || path.relative(root, file).startsWith('..') || path.isAbsolute(path.relative(root, file))) {

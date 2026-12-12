@@ -66,8 +66,8 @@ def og() -> Image.Image:
     d.fontmode = '1'
     d.rectangle([0, 520, 1199, 629], fill=BAND)
     d.rectangle([0, 516, 1199, 519], fill=WATERLINE)
-    art = emblem.at(6)
-    im.paste(art, (96, 80), art)
+    art = emblem.at(15)
+    im.paste(art, (96, 165), art)
     d.text((440, 150), 'Aquatic Docs', font=monocraft(72), fill=TEXT)
     d.text((440, 262), 'Minecraft plugin', font=monocraft(36), fill=MUTED)
     d.text((440, 312), 'documentation', font=monocraft(36), fill=MUTED)
@@ -80,8 +80,8 @@ og().save(PUBLIC / 'og.png', optimize=True)
 on_square(32, small.at(2), None).save(PUBLIC / 'favicon-32.png', optimize=True)
 ico = [on_square(16 * s, small.at(s), None) for s in (1, 2, 3)]
 ico[2].save(PUBLIC / 'favicon.ico', format='ICO', sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
-on_square(180, emblem.at(2), BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
-on_square(192, emblem.at(3), BG).save(PUBLIC / 'icon-192.png', optimize=True)
-on_square(512, emblem.at(8), BG).save(PUBLIC / 'icon-512.png', optimize=True)
-# 48 x 60 at 5x is 240 x 300 px (diagonal 384), inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
-on_square(512, emblem.at(5), BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)
+on_square(180, emblem.at(9), BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
+on_square(192, emblem.at(8), BG).save(PUBLIC / 'icon-192.png', optimize=True)
+on_square(512, emblem.at(20), BG).save(PUBLIC / 'icon-512.png', optimize=True)
+# 20 x 20 at 14x is 280 px (diagonal 396), inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
+on_square(512, emblem.at(14), BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)

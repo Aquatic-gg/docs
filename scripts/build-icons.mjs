@@ -1,6 +1,6 @@
 // Plugin icons: scripts/icons/<slug>.txt (a 20 x 17 pixel drawing) -> public/icons/<slug>.svg (24 x 21, outlined)
 // and the review page public/icons/review.html. `node scripts/build-icons.mjs --check` fails when the committed files are stale.
-// The brand mark gets the same frame, grown over diagonals too: scripts/icons/aquatic.txt -> public/aquatic.svg (48 x 60),
+// The brand mark gets the same frame, grown over diagonals too: scripts/icons/aquatic.txt -> public/aquatic.svg (16 x 16 drawing, 20 x 20 with the frame),
 // aquatic-small.txt (12 x 12) -> public/favicon.svg (16 x 16).
 // How to draw an icon: see "Plugin icons" in README.md.
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const outDir = path.join(root, 'public/icons');
 const W = 20;
 const H = 17;
 const BRAND = [
-  { slug: 'aquatic', w: 44, h: 56, out: 'aquatic.svg' },
+  { slug: 'aquatic', w: 16, h: 16, out: 'aquatic.svg' },
   { slug: 'aquatic-small', w: 12, h: 12, out: 'favicon.svg' },
 ];
 const OUT = 2; // 1 px black outline + 1 px white outline around the drawing

@@ -80,7 +80,7 @@ const head = [
   { tag: 'meta', attrs: { name: 'twitter:image:alt', content: ogAlt } },
   { tag: 'meta', attrs: { name: 'theme-color', content: '#0a2440' } },
   { tag: 'link', attrs: { rel: 'icon', href: '/favicon-32.png', type: 'image/png', sizes: '32x32' } },
-  { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '48x48' } },
+  { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '16x16 32x32 48x48' } },
   { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' } },
   { tag: 'link', attrs: { rel: 'manifest', href: '/site.webmanifest' } },
   // Paper is light: print always in the light theme, then put the reader's theme back.

@@ -468,6 +468,17 @@ const heroBg = '#eaf6fd';
     content: '';
     flex: 0 1 300px;
   }
+  @media (min-width: 64rem) {
+    .aq-landing .depths a {
+      flex-basis: auto;
+    }
+    .aq-landing .depths a span {
+      white-space: nowrap;
+    }
+    .aq-landing .depths-row::after {
+      flex: 0 1 0;
+    }
+  }
 
   /* Surface band */
   .aq-landing .surface {

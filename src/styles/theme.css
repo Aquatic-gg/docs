@@ -802,12 +802,9 @@ header.header kbd {
     overflow: visible;
   }
   /* A table longer than a page flows across pages (one that must stay whole left a blank page and an orphaned heading);
-     its rows stay whole and the header row repeats. */
+     its rows stay whole. */
   tr {
     break-inside: avoid;
-  }
-  thead {
-    display: table-header-group;
   }
   h1,
   h2,
@@ -821,7 +818,7 @@ header.header kbd {
   }
   /* The landing is light text on dark bands; paper and a printer without backgrounds turn that into white on white. */
   html:has(.aq-landing) body {
-    background: #fff;
+    background: #fff !important;
   }
   .aq-landing {
     margin-inline: 0;

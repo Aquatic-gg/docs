@@ -743,6 +743,7 @@ header.header kbd {
     --aq-note: #f1f5f9;
     --sl-color-bg: #fff;
     --sl-color-text: #000;
+    --frame-print: var(--aq-ln);
   }
   body {
     background: #fff;
@@ -771,17 +772,8 @@ header.header kbd {
   .aq-status,
   .aq-table-scroll,
   .starlight-aside,
-  .pagination-links a,
   .sl-markdown-content :not(pre) > code,
-  .sl-markdown-content .card,
-  .sl-markdown-content .card .icon,
-  .sl-markdown-content .sl-link-card,
-  .sl-markdown-content .sl-link-button,
-  .sl-markdown-content .sl-badge,
-  mobile-starlight-toc .toggle,
-  starlight-menu-button button,
-  header.header site-search dialog,
-  .expressive-code figure.frame {
+  .sl-markdown-content .sl-badge {
     border-color: var(--aq-ln);
     background-image: none;
     box-shadow: none;

@@ -35,7 +35,7 @@
   --frame: var(--aq-radius-control);
   --frame-lit: var(--frame-line);
   --frame-shade: var(--frame-line);
-  border: var(--frame) solid transparent;
+  border: var(--frame) solid var(--frame-print, transparent);
   background-image:
     linear-gradient(to bottom, var(--frame-lit) calc(100% / 3), transparent 0 calc(200% / 3), var(--frame-shade) 0),
     linear-gradient(to right, var(--frame-line) calc(100% / 3), transparent 0 calc(200% / 3), var(--frame-line) 0),

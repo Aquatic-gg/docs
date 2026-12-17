@@ -36,7 +36,7 @@ const { name, icon, planned = [] } = Astro.props;
       )
     }
     <div class="actions">
-      <a class="primary" href={discord}>Get notified on Discord</a>
+      <a class="primary aq-frame aq-raised" href={discord}>Get notified on Discord</a>
       <a href="/waves/">How Waves works</a>
       <a href="/#plugins">All plugins</a>
     </div>
@@ -123,10 +123,11 @@ const { name, icon, planned = [] } = Astro.props;
   }
   .actions a.primary {
     padding: 0 20px;
-    background: var(--aq-on);
+    --frame-line: var(--aq-ac);
+    --frame-lit: var(--aq-white);
+    --frame-shade: var(--aq-shade);
+    background-color: var(--aq-on);
     color: var(--aq-ontx);
-    border: 2px solid var(--aq-ac);
-    border-radius: 4px;
     text-decoration: none;
   }
 </style>

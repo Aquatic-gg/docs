@@ -15,9 +15,9 @@ const frontmatter = {
   <div class="lost">
     <p>It may have moved. Search the docs, pick a plugin below, or ask on Discord.</p>
     <p class="actions">
-      <button type="button" class="primary" data-open-search>Search the docs</button>
-      <a class="secondary" href="/">Start page</a>
-      <a class="secondary" href={discord}>Ask on Discord</a>
+      <button type="button" class="primary aq-frame aq-raised" data-open-search>Search the docs</button>
+      <a class="secondary aq-frame" href="/">Start page</a>
+      <a class="secondary aq-frame" href={discord}>Ask on Discord</a>
     </p>
 
     <h2 id="plugins">Plugins</h2>
@@ -63,20 +63,24 @@ const frontmatter = {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 18px;
-    border: 1px solid var(--aq-ln);
-    border-radius: 8px;
+    padding: 0 17px;
+    --frame-line: var(--aq-ln);
+    --frame-lit: var(--frame-line);
+    --frame-shade: var(--frame-line);
     font: 600 15px var(--aq-hf);
     text-decoration: none;
     cursor: pointer;
   }
   .primary {
-    border-color: var(--aq-on);
-    background: var(--aq-on);
+    --frame-line: var(--aq-on);
+    --frame-lit: var(--aq-white);
+    --frame-shade: var(--aq-shade);
+    background-color: var(--aq-on);
     color: var(--aq-ontx);
   }
   .secondary {
-    background: var(--aq-sf);
+    --frame-line: var(--aq-ac);
+    background-color: var(--aq-sf);
     color: var(--aq-tx);
   }
   .columns {

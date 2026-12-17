@@ -257,10 +257,9 @@ const sections = [
     min-height: 44px;
     max-width: 100%;
     box-sizing: border-box;
-    padding: 0 14px;
-    border: 1px solid var(--sw-border);
-    border-radius: 8px;
-    background: var(--sw-bg);
+    padding: 0 13px;
+    --frame-line: var(--sw-border);
+    background-color: var(--sw-bg);
     color: var(--sw-fg);
     font: 600 15px var(--aq-hf);
     cursor: pointer;
@@ -286,10 +285,10 @@ const sections = [
     flex: none;
   }
   .trigger[aria-expanded='true'] {
-    border-color: var(--aq-ac);
+    --frame-line: var(--aq-ac);
   }
   aq-plugin-switcher[data-variant='header'] .trigger[aria-expanded='true'] {
-    border-color: var(--aq-hd-wl);
+    --frame-line: var(--aq-hd-wl);
   }
   .icon {
     flex: none;
@@ -305,10 +304,9 @@ const sections = [
     padding: 0;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--aq-ln);
-    border-top: 3px solid var(--aq-ac);
-    border-radius: 8px;
-    background: var(--aq-sf);
+    --frame-line: var(--aq-ln);
+    --frame-lit: var(--aq-ac);
+    background-color: var(--aq-sf);
     color: var(--aq-tx);
     font-family: var(--aq-bf);
     font-size: 15px;
@@ -435,9 +433,9 @@ const sections = [
     width: 32px;
     height: 32px;
     box-sizing: border-box;
-    border: 1px solid var(--aq-ln);
-    border-radius: 6px;
-    background: var(--aq-side);
+    --frame: var(--aq-radius-thumb);
+    --frame-line: var(--aq-ln);
+    background-color: var(--aq-side);
   }
   /* Neutral placeholder until the plugin has a pixel icon. */
   .slot:empty::after {

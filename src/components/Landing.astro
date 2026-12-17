@@ -279,9 +279,28 @@ const heroBg = '#eaf6fd';
     gap: 10px;
     min-height: 48px;
     padding: 0 20px;
-    border-radius: 8px;
     font-weight: 600;
     font-size: 16px;
+    text-decoration: none;
+    --frame-lit: var(--frame-line);
+    --frame-shade: var(--frame-line);
+    position: relative;
+    top: 0;
+    left: 0;
+    box-shadow: var(--aq-shadow-button);
+  }
+  .aq-landing .btn:hover {
+    box-shadow: var(--aq-shadow-button-hover);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .aq-landing .btn {
+      transition: top var(--aq-duration-fast) var(--aq-ease), left var(--aq-duration-fast) var(--aq-ease),
+        box-shadow var(--aq-duration-fast) var(--aq-ease);
+    }
+    .aq-landing .btn:hover {
+      top: calc(var(--aq-lift-sm) * -1);
+      left: calc(var(--aq-lift-sm) * -1);
+    }
   }
   .aq-landing .split {
     display: flex;
@@ -361,12 +380,15 @@ const heroBg = '#eaf6fd';
     margin-bottom: 20px;
   }
   .aq-landing .primary-btn {
-    background: #0b2238;
+    --frame-line: #0b2238;
+    --frame-lit: #3a648c;
+    --frame-shade: #040d17;
+    background-color: #0b2238;
     color: #fff;
-    border: 2px solid #0b2238;
   }
   .aq-landing .outline-btn {
-    border: 2px solid #0b2238;
+    --frame-line: #0b2238;
+    background-color: transparent;
     color: #0b2238;
   }
   .aq-landing .search {
@@ -383,9 +405,8 @@ const heroBg = '#eaf6fd';
     height: 56px;
     box-sizing: border-box;
     padding: 0 18px;
-    background: #fff;
-    border: 2px solid #0b2238;
-    border-radius: 8px;
+    --frame-line: #0b2238;
+    background-color: #fff;
     color: #33506b;
     font-size: 16px;
     cursor: text;
@@ -399,11 +420,11 @@ const heroBg = '#eaf6fd';
     margin-inline-start: auto;
     font-family: var(--aq-mf);
     font-size: 12px;
-    border: 1px solid #9db6cb;
-    border-radius: 4px;
-    padding: 2px 8px;
+    --frame: var(--aq-radius-thumb);
+    --frame-line: #9db6cb;
+    padding: 1px 7px;
     color: #33506b;
-    background: transparent;
+    background-color: transparent;
   }
   .aq-landing .hero :focus-visible {
     outline-color: #1d4fc4;
@@ -486,19 +507,23 @@ const heroBg = '#eaf6fd';
   }
   .aq-landing .aqua-btn {
     margin-top: 24px;
-    background: #b2fcfe;
+    --frame-line: #b2fcfe;
+    --frame-lit: #fff;
+    --frame-shade: #3f9cc7;
+    background-color: #b2fcfe;
     color: #06121f;
   }
   .aq-landing .ghost-btn {
-    border: 1px solid #b2fcfe;
+    --frame-line: #b2fcfe;
+    padding: 0 19px;
+    background-color: transparent;
     color: #b2fcfe;
   }
 
   /* Code panels: dark in both themes */
   .aq-landing .code {
-    background: #040d17;
-    border: 1px solid #2a4a6b;
-    border-radius: 8px;
+    --frame-line: #2a4a6b;
+    background-color: #040d17;
     font-family: var(--aq-mf);
     font-size: 14px;
     line-height: 1.75;
@@ -521,11 +546,10 @@ const heroBg = '#eaf6fd';
   .aq-landing .code .bar button {
     min-height: 44px;
     min-width: 64px;
-    padding: 0 12px;
-    background: transparent;
+    padding: 0 11px;
+    --frame-line: #47698c;
+    background-color: transparent;
     color: #e8f1f8;
-    border: 1px solid #47698c;
-    border-radius: 6px;
     font: 500 13px var(--aq-bf);
     cursor: pointer;
   }
@@ -567,10 +591,22 @@ const heroBg = '#eaf6fd';
     align-items: center;
     gap: 20px 28px;
     margin: 24px 0 36px;
-    padding: 24px 28px;
-    background: #12467a;
-    border: 1px solid #7fdffe;
-    border-radius: 8px;
+    padding: 23px 27px;
+    --frame-line: #7fdffe;
+    background-color: #12467a;
+    position: relative;
+    top: 0;
+  }
+  .aq-landing .waves-card:hover {
+    box-shadow: 0 var(--aq-lift) 0 var(--aq-shadow-edge);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .aq-landing .waves-card {
+      transition: top var(--aq-duration-base) var(--aq-ease), box-shadow var(--aq-duration-base) var(--aq-ease);
+    }
+    .aq-landing .waves-card:hover {
+      top: calc(var(--aq-lift) * -1);
+    }
   }
   .aq-landing .waves-card img {
     flex: none;
@@ -646,7 +682,7 @@ const heroBg = '#eaf6fd';
     line-height: 1.4;
   }
   .aq-landing .aq-chip[data-status] {
-    border-color: #47698c;
+    --frame-line: #47698c;
     color: #d6e4f0;
   }
   .aq-landing .legend {

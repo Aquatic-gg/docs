@@ -229,6 +229,18 @@ header.header dialog {
 header.header :focus-visible {
   outline-color: var(--aq-ring);
 }
+/* Pagefind draws its icons as a mask over a background colour and marks matches with a background; forced colors
+   repaint both as the canvas, so the icons and the matched words vanish. System colors survive the override. */
+@media (forced-colors: active) {
+  #starlight__search
+    :is(.pagefind-ui__form, .pagefind-ui__search-clear, .pagefind-ui__result-title, .pagefind-ui__result-nested)::before {
+    background-color: CanvasText;
+  }
+  #starlight__search mark {
+    background-color: Mark;
+    color: MarkText;
+  }
+}
 .expressive-code :focus-visible {
   outline-color: var(--aq-ring);
 }
@@ -789,11 +801,46 @@ header.header kbd {
   .aq-table-scroll {
     overflow: visible;
   }
-  table {
+  /* A table longer than a page flows across pages (one that must stay whole left a blank page and an orphaned heading);
+     its rows stay whole and the header row repeats. */
+  tr {
     break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
   }
   .expressive-code pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  /* The landing is light text on dark bands; paper and a printer without backgrounds turn that into white on white. */
+  html:has(.aq-landing) body {
+    background: #fff;
+  }
+  .aq-landing {
+    margin-inline: 0;
+  }
+  .aq-landing canvas,
+  .aq-landing .hero-visual,
+  .aq-landing .depths,
+  .aq-landing .search,
+  .aq-landing .code .bar button {
+    display: none !important;
+  }
+  .aq-landing,
+  .aq-landing * {
+    background: none !important;
+    color: #000 !important;
+    text-shadow: none !important;
+  }
+  .aq-landing a {
+    color: #0a3a99 !important;
+    text-decoration: underline;
   }
 }

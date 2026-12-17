@@ -1,4 +1,3 @@
-@import '@fontsource-variable/space-grotesk/wght.css';
 @import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 
@@ -9,14 +8,6 @@
   size-adjust: 107.4%;
   ascent-override: 90.2%;
   descent-override: 22.5%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Space Grotesk Fallback';
-  src: local('Arial');
-  size-adjust: 100.4%;
-  ascent-override: 98.4%;
-  descent-override: 29.5%;
   line-gap-override: 0%;
 }
 @font-face {

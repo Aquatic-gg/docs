@@ -1,12 +1,11 @@
 /* A2 "Deep sea": depth is structure. Flat bands, one waterline, no gradients, glows or shadows. */
 
 :root {
-  --aq-hf: 'Space Grotesk Variable', 'Space Grotesk Fallback', system-ui, sans-serif;
   --aq-bf: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
   --aq-mf: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
   /* Display face for the logo text, H1/H2 and the landing labels only. Monocraft draws on 9 px per em: stay on whole
      multiples (18, 27, 36 px) so the pixels keep their size. */
-  --aq-df: 'Monocraft', 'Monocraft Fallback', var(--aq-hf);
+  --aq-df: 'Monocraft', 'Monocraft Fallback', var(--aq-bf);
   --aq-d1: 36px;
   --aq-d2: 27px;
   --aq-d3: 18px;
@@ -16,7 +15,7 @@
   --sl-line-height: 1.65;
   --sl-text-h1: var(--aq-d1);
   --sl-text-h2: var(--aq-d2);
-  --sl-text-h3: 1.25rem;
+  --sl-text-h3: var(--aq-d3);
   --sl-text-h4: 1.0625rem;
   --sl-content-width: 46.25rem;
   --sl-sidebar-width: 16rem;
@@ -62,7 +61,7 @@
 
   /* Header and the fields in it: deep navy closed by the waterline */
   --aq-hd-bg: var(--aq-deep);
-  --aq-hd-wl: var(--aq-aqua);
+  --aq-hd-wl: var(--aq-line-strong);
   --aq-hd-tx: var(--aq-white);
   --aq-hd-mu: #b5c7d9;
   --aq-hd-field: var(--aq-trench);
@@ -157,7 +156,7 @@ h2,
 h3,
 h4,
 .sl-markdown-content :is(h1, h2, h3, h4) {
-  font-family: var(--aq-hf);
+  font-family: var(--aq-bf);
   letter-spacing: -0.01em;
 }
 .sl-markdown-content h2 {
@@ -168,11 +167,14 @@ h4,
   letter-spacing: 0;
   overflow-wrap: break-word;
 }
-/* H1 36 > H2 27 > H3 20 > H4 17 px on every viewport (Starlight raises H3 and H4 on wide screens, H4 then outgrew H3) */
+/* H1 36 > H2 27 > H3 18 (Monocraft, whole pixel multiple) > H4 17 px on every viewport (Starlight raises H3 and H4 on wide screens) */
 .sl-markdown-content h3 {
-  font-size: var(--sl-text-h3);
-  font-weight: 600;
-  line-height: 1.35;
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
+  font-weight: 400;
+  line-height: var(--aq-leading-subhead);
+  letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 .sl-markdown-content h4 {
   font-size: var(--sl-text-h4);
@@ -190,11 +192,11 @@ h4,
 }
 
 
-/* Header: deep navy in dark and pale water in light, closed by the calm flat 3 px line in --aq-hd-wl; the animated
+/* Header: deep navy in dark and pale water in light, closed by the Website's 2 px rule in --aq-hd-wl; the animated
    waterline lives on the landing hero only */
 header.header {
   background: var(--aq-hd-bg);
-  border-bottom: 3px solid var(--aq-hd-wl);
+  border-bottom: 2px solid var(--aq-hd-wl);
   color: var(--aq-hd-tx);
 }
 /* Dark only: the Starlight tokens inside the header keep their dark values, the light theme uses its own */

@@ -1,0 +1,267 @@
+/* Mirrored from the Aquatic Website, design/tokens.css. Keep in step: copy the file over, do not edit it here (no cross-repo import exists).
+   Docs-only names live in theme.css and never reuse an --aq-* name from this file. */
+/* Aquatic website tokens: one theme ("Deep sea", continued from docs.aquatic.gg).
+   Primitives first, then roles. site.css reads roles and the scales only through var(--aq-*). */
+
+:root {
+  /* Colour primitives: light to dark */
+  --aq-white: #ffffff;
+  --aq-pale: #eaf6fd;
+  --aq-glint: #b9e6ff;
+  --aq-foam: #b2fcfe;
+  --aq-aqua: #7fdffe;
+  --aq-swell: #7fb8e8;
+  --aq-azure: #4a86d9;
+  --aq-shade: #3f9cc7;
+  --aq-water: #12467a;
+  --aq-deep: #0a2440;
+  --aq-dusk: #0d2238;
+  --aq-midnight: #08192b;
+  --aq-trench: #06121f;
+  --aq-hadal: #040d17;
+  --aq-abyss: #03090f;
+
+  /* Homepage reef and treasure */
+  --aq-reef: #0f3866;
+  --aq-shelf: #102943;
+  --aq-shelf-far: #0c2036;
+  --aq-shelf-edge: #163654;
+  --aq-shelf-shadow: #15344a;
+  --aq-treasure: #ffe27a;
+
+  /* Text on dark water */
+  --aq-haze: #e8f1f8;
+  --aq-haze-soft: #d6e4f0;
+  --aq-haze-dim: #a9bdd0;
+
+  /* Rules and outlines */
+  --aq-rule-dark: #27435f;
+  --aq-rule-sea: #2a4a6b;
+  --aq-rule-water: #47769f;
+
+  /* Translucent mixes: each equals the primitive at that alpha */
+  --aq-trench-a35: color-mix(in srgb, var(--aq-trench) 35%, transparent);
+  --aq-trench-a52: color-mix(in srgb, var(--aq-trench) 52%, transparent);
+  --aq-trench-a60: color-mix(in srgb, var(--aq-trench) 60%, transparent);
+  --aq-trench-a82: color-mix(in srgb, var(--aq-trench) 82%, transparent);
+  --aq-abyss-a45: color-mix(in srgb, var(--aq-abyss) 45%, transparent);
+  --aq-abyss-a55: color-mix(in srgb, var(--aq-abyss) 55%, transparent);
+  --aq-foam-a7: color-mix(in srgb, var(--aq-foam) 7%, transparent);
+  --aq-foam-a25: color-mix(in srgb, var(--aq-foam) 25%, transparent);
+  --aq-foam-a70: color-mix(in srgb, var(--aq-foam) 70%, transparent);
+  --aq-swell-a40: color-mix(in srgb, var(--aq-swell) 40%, transparent);
+
+  /* Roles: page defaults. A band overrides what differs (see [data-band] below). */
+  --aq-page: var(--aq-abyss);
+  --aq-bg: var(--aq-hadal);
+  --aq-surface: var(--aq-trench);
+  --aq-surface-hover: var(--aq-trench);
+  --aq-surface-line: var(--aq-rule-dark);
+  --aq-surface-line-hover: var(--aq-swell);
+  --aq-sunk: var(--aq-deep);
+  --aq-control-bg: var(--aq-trench);
+  --aq-heading: var(--aq-white);
+  --aq-text: var(--aq-haze);
+  --aq-text-muted: var(--aq-haze-soft);
+  --aq-text-dim: var(--aq-haze-dim);
+  --aq-line: var(--aq-rule-dark);
+  --aq-line-strong: var(--aq-rule-water);
+  --aq-accent: var(--aq-foam);
+  --aq-accent-alt: var(--aq-aqua);
+  --aq-focus: var(--aq-foam);
+  --aq-action-bg: var(--aq-foam);
+  --aq-action-text: var(--aq-trench);
+  --aq-action-lit: var(--aq-white);
+  --aq-action-shade: var(--aq-shade);
+  --aq-decor: var(--aq-water);
+  --aq-decor-far: var(--aq-deep);
+  --aq-decor-ray: var(--aq-foam-a7);
+  --aq-decor-bubble: var(--aq-foam-a70);
+  --aq-marker-ring: var(--aq-foam-a25);
+  --aq-decor-ground: var(--aq-midnight);
+  --aq-decor-ground-far: var(--aq-dusk);
+
+  /* Hard pixel shadows */
+  --aq-shadow-button: 4px 4px 0 var(--aq-abyss-a45);
+  --aq-shadow-button-hover: 6px 6px 0 var(--aq-abyss-a55);
+  --aq-shadow-edge: var(--aq-abyss-a55);
+  --aq-shadow-figure: 8px 8px 0 var(--aq-water);
+  --aq-shadow-icon: var(--aq-trench-a35);
+
+  /* Type */
+  --aq-font-display: 'Monocraft', ui-monospace, monospace;
+  --aq-font-text: 'Inter', system-ui, sans-serif;
+  --aq-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --aq-weight-regular: 400;
+  --aq-weight-medium: 500;
+  --aq-weight-semibold: 600;
+
+  --aq-size-2xs: 10px;
+  --aq-size-xs: 12px;
+  --aq-size-sm: 13px;
+  --aq-size-md: 14px;
+  --aq-size-nav: 15px;
+  --aq-size-base: 16px;
+  --aq-size-lg: 18px;
+  --aq-size-xl: 20px;
+  /* The fluid sizes reach the artboard's value from about 650 px up and only shrink on phones. */
+  --aq-size-display: clamp(22px, 5.6vw, 36px);
+  --aq-size-h2: clamp(32px, 8.4vw, 54px);
+  --aq-size-h1: clamp(36px, 5vw, 72px);
+  --aq-size-figure: clamp(72px, 14vw, 198px);
+
+  --aq-leading-none: 1;
+  --aq-leading-h1: 1.125;
+  --aq-leading-h2: calc(63 / 54);
+  --aq-leading-micro: 1.2;
+  --aq-leading-subhead: 1.25;
+  --aq-leading-pixel: calc(24 / 18);
+  --aq-leading-desc: calc(19 / 13);
+  --aq-leading-body: 1.5;
+  --aq-leading-lead: calc(28 / 18);
+  --aq-leading-card: 1.625;
+  --aq-tracking-label: 0.1em;
+
+  /* Spacing: the step is its size in px */
+  --aq-space-2: 2px;
+  --aq-space-4: 4px;
+  --aq-space-6: 6px;
+  --aq-space-8: 8px;
+  --aq-space-10: 10px;
+  --aq-space-12: 12px;
+  --aq-space-14: 14px;
+  --aq-space-16: 16px;
+  --aq-space-18: 18px;
+  --aq-space-20: 20px;
+  --aq-space-22: 22px;
+  --aq-space-24: 24px;
+  --aq-space-26: 26px;
+  --aq-space-28: 28px;
+  --aq-space-32: 32px;
+  --aq-space-36: 36px;
+  --aq-space-40: 40px;
+  --aq-space-44: 44px;
+  --aq-space-48: 48px;
+  --aq-space-52: 52px;
+  --aq-space-56: 56px;
+  --aq-space-60: 60px;
+  --aq-space-80: 80px;
+  --aq-space-96: 96px;
+
+  /* Layout: the band paddings reach the artboard's value on desktop and shrink with the viewport */
+  --aq-content-max: 1240px;
+  --aq-gutter: clamp(20px, 5vw, 40px);
+  --aq-band-top: clamp(64px, 12vw, 104px);
+  --aq-band-bottom: clamp(72px, 13vw, 112px);
+  --aq-band-top-hero: clamp(56px, 11vw, 92px);
+  --aq-band-bottom-deep: clamp(96px, 17vw, 150px);
+  --aq-band-bottom-seabed: 260px;
+  /* The bar leaves a 44 px control a focus ring of room (offset + width) inside its frame */
+  --aq-header-height: 70px;
+  --aq-bar-height: 58px;
+  --aq-strip-height: 140px;
+  --aq-waterline-cell: 3px;
+
+  /* Controls */
+  --aq-control-sm: 40px;
+  --aq-control-chip: 42px;
+  --aq-control-touch: 44px;
+  --aq-control-link: 46px;
+  --aq-control-md: 52px;
+  --aq-control-lg: 56px;
+
+  /* Component sizes */
+  --aq-icon-box: 60px;
+  --aq-icon-art: 48px;
+  --aq-avatar-sm: 40px;
+  --aq-avatar-md: 48px;
+  --aq-avatar-lg: 56px;
+  --aq-logo: 96px;
+  --aq-badge: 84px;
+  --aq-badge-art: 52px;
+  --aq-tile-min: 92px;
+  --aq-toggle-width: 68px;
+  --aq-seabed-height: 160px;
+  --aq-measure-lead: 520px;
+  --aq-measure-hero: 540px;
+  --aq-measure-centre: 560px;
+  --aq-column-hero: 640px;
+  --aq-column-side: 400px;
+  --aq-column-brand: 360px;
+  /* Depth gauge: the marker travels this far over the whole page (site.js reads it) */
+  --aq-gauge-travel: 288px;
+
+  /* Corners and border. One art pixel is 2 CSS px, the scale the pixel buttons are drawn at.
+     Nothing is rounded: a box is framed one art pixel thick and its four corner pixels are left out,
+     so the radius of a size class is the size of that corner pixel and the weight of its frame. */
+  --aq-px: 2px;
+  --aq-radius-thumb: var(--aq-px);
+  --aq-radius-control: var(--aq-px);
+  --aq-radius-card: var(--aq-px);
+  --aq-radius-panel: var(--aq-px);
+  --aq-border-thin: 1px;
+  --aq-border-thick: 2px;
+  --aq-border-heavy: 3px;
+  --aq-focus-width: 2px;
+  --aq-focus-offset: 3px;
+
+  /* Motion */
+  --aq-duration-fast: 0.15s;
+  --aq-duration-base: 0.2s;
+  --aq-ease: ease;
+  --aq-ease-ambient: ease-in-out;
+  --aq-ease-out: ease-out;
+  --aq-lift-sm: 2px;
+  --aq-lift: 4px;
+  --aq-ambient-bob: 5s;
+  --aq-ambient-sway: 6s;
+  --aq-ambient-ray: 6s;
+  --aq-ambient-bubble: 9s;
+  --aq-ambient-twinkle: 3.4s;
+  --aq-ambient-ping: 2.6s;
+}
+
+/* Bands, top to bottom of the dive. An element with data-band sets the roles for everything inside it. */
+[data-band='pale'] {
+  --aq-bg: var(--aq-pale);
+}
+
+[data-band='water'] {
+  --aq-bg: var(--aq-water);
+  --aq-surface: var(--aq-deep);
+  --aq-line-strong: var(--aq-swell);
+}
+
+[data-band='deep'] {
+  --aq-bg: var(--aq-deep);
+  --aq-surface: var(--aq-trench-a52);
+  --aq-surface-hover: var(--aq-trench-a82);
+  --aq-surface-line: var(--aq-swell-a40);
+  --aq-surface-line-hover: var(--aq-foam);
+  --aq-sunk: var(--aq-deep);
+  --aq-control-bg: var(--aq-trench-a60);
+}
+
+[data-band='dusk'] {
+  --aq-bg: var(--aq-dusk);
+  --aq-surface: var(--aq-midnight);
+  --aq-surface-line: var(--aq-rule-sea);
+}
+
+[data-band='midnight'] {
+  --aq-bg: var(--aq-midnight);
+  --aq-sunk: var(--aq-dusk);
+}
+
+[data-band='trench'] {
+  --aq-bg: var(--aq-trench);
+  --aq-surface: var(--aq-dusk);
+  --aq-sunk: var(--aq-midnight);
+}
+
+[data-band='hadal'] {
+  --aq-bg: var(--aq-hadal);
+  --aq-sunk: var(--aq-water);
+  --aq-shadow-button: 4px 4px 0 var(--aq-water);
+  --aq-shadow-edge: var(--aq-water);
+}

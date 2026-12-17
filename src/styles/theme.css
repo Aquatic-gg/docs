@@ -773,6 +773,14 @@ header.header kbd {
   .starlight-aside,
   .pagination-links a,
   .sl-markdown-content :not(pre) > code,
+  .sl-markdown-content .card,
+  .sl-markdown-content .card .icon,
+  .sl-markdown-content .sl-link-card,
+  .sl-markdown-content .sl-link-button,
+  .sl-markdown-content .sl-badge,
+  mobile-starlight-toc .toggle,
+  starlight-menu-button button,
+  header.header site-search dialog,
   .expressive-code figure.frame {
     border-color: var(--aq-ln);
     background-image: none;

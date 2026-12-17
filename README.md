@@ -61,7 +61,7 @@ Two levels: the header holds a plugin switcher (one wide panel: a rail of guides
 
 ## Website tokens and pixel frame
 
-`src/styles/tokens.css` and `src/styles/frame.css` mirror the Aquatic Website's `design/tokens.css` and `frontend/src/styles/frame.css` (there is no cross-repo import). Docs boxes are not rounded: like the Website they are framed one art pixel thick with the four corner pixels left out (`frame.css` lists the Docs selectors). To resync, copy the two Website files over, keep the first-line comment and the Docs selector list in `frame.css`, then run `npm run build`; `theme.css` only derives its colours from the tokens. The light theme palette is Docs' own.
+`src/styles/tokens.css` and `src/styles/frame.css` mirror the Aquatic Website's `design/tokens.css` and `frontend/src/styles/frame.css` (there is no cross-repo import). Docs boxes are not rounded: like the Website they are framed one art pixel thick with the four corner pixels left out. `frame.css` holds the explanation and the `--frame-line` property only; the mechanism and the Docs selector list, the raised and lifted faces, the Copy button and the squared Starlight corners are Docs' own in `src/styles/frame-docs.css` (loaded right after it). To resync, copy the two Website files over `tokens.css` and `frame.css`, carry any change of the Website's frame mechanism (the `:where(...)` block) into `frame-docs.css` keeping the Docs selector list, then run `npm run build`; `theme.css` only derives its colours from the tokens. The light theme palette is Docs' own.
 
 ## Plugin icons
 

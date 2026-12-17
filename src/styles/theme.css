@@ -49,6 +49,7 @@
   --aq-st-soon: var(--aq-aqua);
   --aq-on: var(--aq-water);
   --aq-ontx: var(--aq-white);
+  --aq-lit: var(--aq-white);
 
   /* The four asides: accent (icon, rule, title) and flat tint */
   --aq-note-ac: var(--aq-aqua);
@@ -107,6 +108,8 @@
   --aq-st-soon: #1d4fc4;
   --aq-on: #d5e8fa;
   --aq-ontx: #0b2238;
+  /* white would vanish against the white page: the lit top edge of a raised face is a mid blue here */
+  --aq-lit: #8fb4e0;
 
   --aq-note-ac: #1d4fc4;
   --aq-tip-ac: #11663a;
@@ -774,6 +777,9 @@ header.header kbd {
     border-color: var(--aq-ln);
     background-image: none;
     box-shadow: none;
+  }
+  .aq-status {
+    border-inline-start: 4px solid var(--aq-status-ac, var(--aq-ac));
   }
   .starlight-aside {
     border-inline-start: 4px solid var(--aq-as-ac);

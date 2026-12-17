@@ -14,7 +14,7 @@ and 36 px (2x, 3x, 4x); between those the pixels blur. Only the regular weight s
 
 # Typefaces in use (DOCS-20 measurement, 2026-12-10)
 
-Three faces ship (Space Grotesk was dropped in DOCS-33 to match the Website: Inter 600 now sets the plugin names and labels). Visible characters per face, counted in the built
+Three faces ship (the Website's set: Inter 600 sets the plugin names and labels). Visible characters per face, counted in the built
 pages (desktop width, only text that is rendered, a face counts once its own text is on screen):
 
 | Face | Role | Landing | Plugin page | Getting started | Transfer when loaded (woff2) |

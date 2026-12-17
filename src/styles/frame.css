@@ -1,5 +1,4 @@
-/* Mirror of the Aquatic Website's frontend/src/styles/frame.css mechanism (keep in step); only the selector list is Docs' own.
-   Pixel frame: the one corner every boxed component shares. The frame is one art pixel thick
+/* Pixel frame: the one corner every boxed component shares. The frame is one art pixel thick
    (--frame, a radius token) and its four corner pixels are left out, the way pixel art rounds a box.
    It is painted inside a transparent border by two gradients, each three times the padding box and
    centred on it: the first holds the top and bottom edge, the second the left and right one. Every
@@ -7,108 +6,9 @@
    device pixel at any zoom or display scale. The fill stays a plain rectangle, so outline, box-shadow
    and overflow behave as on any other box, and forced colours show the border itself.
    A component sets --frame-line and background-color (never the background shorthand);
-   --frame-lit and --frame-shade bevel the top and bottom edge of a raised face.
-   The code figure is listed with its own specificity: Expressive Code resets it with `all: unset`. */
+   --frame-lit and --frame-shade bevel the top and bottom edge of a raised face. */
 @property --frame-line {
   syntax: '<color>';
   inherits: false;
   initial-value: transparent;
-}
-
-:where(
-    .aq-meta,
-    .aq-status,
-    .aq-table-scroll,
-    .starlight-aside,
-    .pagination-links a,
-    .sl-markdown-content :not(pre) > code,
-    header.header site-search button[data-open-modal],
-    header.header starlight-theme-select select,
-    .aq-frame,
-    .aq-chip,
-    .aq-landing .btn,
-    .aq-landing .search button[data-open-modal],
-    .aq-landing .search button[data-open-modal] kbd,
-    .aq-landing .code,
-    .aq-landing .code .bar button,
-    .aq-landing .waves-card,
-    aq-plugin-switcher .trigger,
-    aq-plugin-switcher .panel,
-    aq-plugin-switcher .slot
-  ),
-.expressive-code figure.frame,
-.expressive-code figure.frame .copy button::before {
-  --frame: var(--aq-radius-control);
-  --frame-lit: var(--frame-line);
-  --frame-shade: var(--frame-line);
-  border: var(--frame) solid transparent;
-  background-image:
-    linear-gradient(to bottom, var(--frame-lit) calc(100% / 3), transparent 0 calc(200% / 3), var(--frame-shade) 0),
-    linear-gradient(to right, var(--frame-line) calc(100% / 3), transparent 0 calc(200% / 3), var(--frame-line) 0),
-    none;
-  background-position: 50% 50%;
-  background-size:
-    100% 300%,
-    300% 100%,
-    auto;
-  background-repeat: no-repeat;
-  background-origin: padding-box;
-  background-clip: border-box, border-box, padding-box;
-}
-
-.expressive-code figure.frame .copy button,
-.expressive-code figure.frame .copy button div,
-.expressive-code figure.frame .copy .feedback {
-  border-radius: 0;
-}
-
-.expressive-code figure.frame .copy button::before {
-  --frame-line: var(--ec-frames-inlineButtonBorder);
-  border-radius: 0;
-}
-
-/* Raised button: the face is lit along its top edge and shaded along its bottom one, and rises by an offset
-   (not a transform, which would park the frame on half a pixel) leaving a hard shadow. Reduced motion keeps it still. */
-.aq-raised {
-  position: relative;
-  top: 0;
-  left: 0;
-  box-shadow: var(--aq-shadow-button);
-}
-
-.aq-raised:hover {
-  box-shadow: var(--aq-shadow-button-hover);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .aq-raised {
-    transition: top var(--aq-duration-fast) var(--aq-ease), left var(--aq-duration-fast) var(--aq-ease),
-      box-shadow var(--aq-duration-fast) var(--aq-ease);
-  }
-
-  .aq-raised:hover {
-    top: calc(var(--aq-lift-sm) * -1);
-    left: calc(var(--aq-lift-sm) * -1);
-  }
-}
-
-/* Card: hover rises by an offset and leaves a hard edge where it stood. */
-.aq-lift {
-  position: relative;
-  top: 0;
-}
-
-.aq-lift:hover {
-  box-shadow: 0 var(--aq-lift) 0 var(--aq-shadow-edge);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .aq-lift {
-    transition: top var(--aq-duration-base) var(--aq-ease), box-shadow var(--aq-duration-base) var(--aq-ease),
-      --frame-line var(--aq-duration-base) var(--aq-ease);
-  }
-
-  .aq-lift:hover {
-    top: calc(var(--aq-lift) * -1);
-  }
 }

@@ -27,8 +27,8 @@ const heroBg = '#eaf6fd';
           option is a documented YAML key, and developers extend it through the Waves API.
         </p>
         <div class="cta">
-          <a href="/getting-started/installation/" class="btn primary-btn">Installation guide</a>
-          <a href="#plugins" class="btn outline-btn">Browse plugins</a>
+          <a href="/getting-started/installation/" class="btn aq-raised primary-btn">Installation guide</a>
+          <a href="#plugins" class="btn aq-raised outline-btn">Browse plugins</a>
         </div>
         <div class="search"><Search /></div>
       </div>
@@ -74,7 +74,7 @@ const heroBg = '#eaf6fd';
             </div>
           </li>
         </ol>
-        <a href="/getting-started/installation/" class="btn aqua-btn">
+        <a href="/getting-started/installation/" class="btn aq-raised aqua-btn">
           Installation guide
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
         </a>
@@ -110,7 +110,7 @@ const heroBg = '#eaf6fd';
           ))
         }
       </dl>
-      <a href="/waves/" class="waves-card">
+      <a href="/waves/" class="waves-card aq-lift">
         <img src="/waves.svg" alt="" width="96" height="84" />
         <div class="waves-text">
           <div class="hf waves-name">Waves</div>
@@ -119,7 +119,7 @@ const heroBg = '#eaf6fd';
             messages, packets and storage. Install it once.
           </div>
         </div>
-        <span class="btn ghost-btn">Waves docs</span>
+        <span class="btn aq-raised ghost-btn">Waves docs</span>
       </a>
       <div class="columns">
         {
@@ -239,9 +239,6 @@ const heroBg = '#eaf6fd';
   .aq-landing .mono {
     font-family: var(--aq-mf);
   }
-  .aq-landing .hf {
-    font-family: var(--aq-bf);
-  }
   /* Section labels: the display face at its 2x size, the one small size the pixels stay sharp at. */
   .aq-landing .tag {
     margin: 0;
@@ -282,25 +279,6 @@ const heroBg = '#eaf6fd';
     font-weight: 600;
     font-size: 16px;
     text-decoration: none;
-    --frame-lit: var(--frame-line);
-    --frame-shade: var(--frame-line);
-    position: relative;
-    top: 0;
-    left: 0;
-    box-shadow: var(--aq-shadow-button);
-  }
-  .aq-landing .btn:hover {
-    box-shadow: var(--aq-shadow-button-hover);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .aq-landing .btn {
-      transition: top var(--aq-duration-fast) var(--aq-ease), left var(--aq-duration-fast) var(--aq-ease),
-        box-shadow var(--aq-duration-fast) var(--aq-ease);
-    }
-    .aq-landing .btn:hover {
-      top: calc(var(--aq-lift-sm) * -1);
-      left: calc(var(--aq-lift-sm) * -1);
-    }
   }
   .aq-landing .split {
     display: flex;
@@ -605,19 +583,6 @@ const heroBg = '#eaf6fd';
     padding: 23px 27px;
     --frame-line: #7fdffe;
     background-color: #12467a;
-    position: relative;
-    top: 0;
-  }
-  .aq-landing .waves-card:hover {
-    box-shadow: 0 var(--aq-lift) 0 var(--aq-shadow-edge);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .aq-landing .waves-card {
-      transition: top var(--aq-duration-base) var(--aq-ease), box-shadow var(--aq-duration-base) var(--aq-ease);
-    }
-    .aq-landing .waves-card:hover {
-      top: calc(var(--aq-lift) * -1);
-    }
   }
   .aq-landing .waves-card img {
     flex: none;

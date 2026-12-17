@@ -1,12 +1,11 @@
 /* A2 "Deep sea": depth is structure. Flat bands, one waterline, no gradients, glows or shadows. */
 
 :root {
-  --aq-hf: 'Space Grotesk Variable', 'Space Grotesk Fallback', system-ui, sans-serif;
   --aq-bf: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
   --aq-mf: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace;
   /* Display face for the logo text, H1/H2 and the landing labels only. Monocraft draws on 9 px per em: stay on whole
      multiples (18, 27, 36 px) so the pixels keep their size. */
-  --aq-df: 'Monocraft', 'Monocraft Fallback', var(--aq-hf);
+  --aq-df: 'Monocraft', 'Monocraft Fallback', var(--aq-bf);
   --aq-d1: 36px;
   --aq-d2: 27px;
   --aq-d3: 18px;
@@ -16,12 +15,12 @@
   --sl-line-height: 1.65;
   --sl-text-h1: var(--aq-d1);
   --sl-text-h2: var(--aq-d2);
-  --sl-text-h3: 1.25rem;
+  --sl-text-h3: var(--aq-d3);
   --sl-text-h4: 1.0625rem;
   --sl-content-width: 46.25rem;
   --sl-sidebar-width: 16rem;
   --aq-toc-width: 15rem;
-  --aq-frame: 90rem;
+  --aq-page-frame: 90rem;
   --sl-nav-height: 4rem;
   --sl-nav-pad-y: 0.625rem;
 
@@ -35,23 +34,25 @@
 /* Dark (default) */
 :root,
 :root[data-theme='dark'] {
-  --aq-sf: #0d2238;
-  --aq-ln: #27435f;
-  --aq-tx: #e8f1f8;
-  --aq-mu: #a9bdd0;
-  --aq-ac: #7fdffe;
+  --aq-sf: var(--aq-dusk);
+  --aq-ln: var(--aq-rule-dark);
+  --aq-tx: var(--aq-haze);
+  --aq-mu: var(--aq-haze-dim);
+  --aq-ac: var(--aq-aqua);
+  --aq-ring: var(--aq-focus);
   --aq-side: #0a1e33;
   --aq-note: #0e2c4a;
   --aq-warn: #33280d;
   --aq-wlt: #ffc98a;
   --aq-st-available: #b9f5c9;
   --aq-st-beta: #ffc98a;
-  --aq-st-soon: #7fdffe;
-  --aq-on: #12467a;
-  --aq-ontx: #ffffff;
+  --aq-st-soon: var(--aq-aqua);
+  --aq-on: var(--aq-water);
+  --aq-ontx: var(--aq-white);
+  --aq-lit: var(--aq-white);
 
   /* The four asides: accent (icon, rule, title) and flat tint */
-  --aq-note-ac: #7fdffe;
+  --aq-note-ac: var(--aq-aqua);
   --aq-tip-ac: #8be9b0;
   --aq-tip-bg: #0e3326;
   --aq-caution-ac: #ffc98a;
@@ -60,34 +61,34 @@
   --aq-danger-bg: #3a1418;
 
   /* Header and the fields in it: deep navy closed by the waterline */
-  --aq-hd-bg: #0a2440;
-  --aq-hd-wl: #7fdffe;
-  --aq-hd-tx: #ffffff;
+  --aq-hd-bg: var(--aq-deep);
+  --aq-hd-wl: var(--aq-line-strong);
+  --aq-hd-tx: var(--aq-white);
   --aq-hd-mu: #b5c7d9;
-  --aq-hd-field: #06121f;
+  --aq-hd-field: var(--aq-trench);
   --aq-hd-bd: #47698c;
 
-  --sl-color-white: #e8f1f8;
-  --sl-color-gray-1: #e8f1f8;
-  --sl-color-gray-2: #e8f1f8;
-  --sl-color-gray-3: #a9bdd0;
+  --sl-color-white: var(--aq-haze);
+  --sl-color-gray-1: var(--aq-haze);
+  --sl-color-gray-2: var(--aq-haze);
+  --sl-color-gray-3: var(--aq-haze-dim);
   --sl-color-gray-4: #7993ad;
-  --sl-color-gray-5: #27435f;
-  --sl-color-gray-6: #0d2238;
+  --sl-color-gray-5: var(--aq-rule-dark);
+  --sl-color-gray-6: var(--aq-dusk);
   --sl-color-gray-7: #0a1e33;
-  --sl-color-black: #08192b;
+  --sl-color-black: var(--aq-midnight);
   --sl-color-accent-low: #0e2c4a;
-  --sl-color-accent: #12467a;
-  --sl-color-accent-high: #7fdffe;
-  --sl-color-text-accent: #7fdffe;
-  --sl-color-text-invert: #06121f;
-  --sl-color-bg: #08192b;
-  --sl-color-bg-nav: #0a2440;
+  --sl-color-accent: var(--aq-water);
+  --sl-color-accent-high: var(--aq-aqua);
+  --sl-color-text-accent: var(--aq-aqua);
+  --sl-color-text-invert: var(--aq-trench);
+  --sl-color-bg: var(--aq-midnight);
+  --sl-color-bg-nav: var(--aq-deep);
   --sl-color-bg-sidebar: #0a1e33;
   --sl-color-bg-inline-code: #0e2c4a;
-  --sl-color-hairline: #27435f;
-  --sl-color-hairline-light: #27435f;
-  --sl-color-hairline-shade: #27435f;
+  --sl-color-hairline: var(--aq-rule-dark);
+  --sl-color-hairline-light: var(--aq-rule-dark);
+  --sl-color-hairline-shade: var(--aq-rule-dark);
 }
 
 /* Light */
@@ -97,6 +98,7 @@
   --aq-tx: #0b2238;
   --aq-mu: #46607a;
   --aq-ac: #1d4fc4;
+  --aq-ring: #1d4fc4;
   --aq-side: #eaf3fa;
   --aq-note: #e1effb;
   --aq-warn: #fff1d6;
@@ -106,6 +108,8 @@
   --aq-st-soon: #1d4fc4;
   --aq-on: #d5e8fa;
   --aq-ontx: #0b2238;
+  /* white would vanish against the white page: the lit top edge of a raised face is a mid blue here */
+  --aq-lit: #8fb4e0;
 
   --aq-note-ac: #1d4fc4;
   --aq-tip-ac: #11663a;
@@ -155,7 +159,7 @@ h2,
 h3,
 h4,
 .sl-markdown-content :is(h1, h2, h3, h4) {
-  font-family: var(--aq-hf);
+  font-family: var(--aq-bf);
   letter-spacing: -0.01em;
 }
 .sl-markdown-content h2 {
@@ -166,11 +170,14 @@ h4,
   letter-spacing: 0;
   overflow-wrap: break-word;
 }
-/* H1 36 > H2 27 > H3 20 > H4 17 px on every viewport (Starlight raises H3 and H4 on wide screens, H4 then outgrew H3) */
+/* H1 36 > H2 27 > H3 18 (Monocraft, whole pixel multiple) > H4 17 px on every viewport (Starlight raises H3 and H4 on wide screens) */
 .sl-markdown-content h3 {
-  font-size: var(--sl-text-h3);
-  font-weight: 600;
-  line-height: 1.35;
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
+  font-weight: 400;
+  line-height: var(--aq-leading-subhead);
+  letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 .sl-markdown-content h4 {
   font-size: var(--sl-text-h4);
@@ -183,16 +190,16 @@ h4,
 }
 
 :focus-visible {
-  outline: 3px solid var(--aq-ac);
-  outline-offset: 2px;
+  outline: var(--aq-focus-width) solid var(--aq-ring);
+  outline-offset: var(--aq-focus-offset);
 }
 
 
-/* Header: deep navy in dark and pale water in light, closed by the calm flat 3 px line in --aq-hd-wl; the animated
+/* Header: deep navy in dark and pale water in light, closed by the Website's 2 px rule in --aq-hd-wl; the animated
    waterline lives on the landing hero only */
 header.header {
   background: var(--aq-hd-bg);
-  border-bottom: 3px solid var(--aq-hd-wl);
+  border-bottom: 2px solid var(--aq-hd-wl);
   color: var(--aq-hd-tx);
 }
 /* Dark only: the Starlight tokens inside the header keep their dark values, the light theme uses its own */
@@ -220,21 +227,20 @@ header.header dialog {
   color: var(--aq-hd-tx);
 }
 header.header :focus-visible {
-  outline-color: var(--aq-hd-wl);
+  outline-color: var(--aq-ring);
 }
 .expressive-code :focus-visible {
-  outline-color: var(--aq-ac);
+  outline-color: var(--aq-ring);
 }
 header.header site-search button[data-open-modal],
 header.header starlight-theme-select select {
+  --frame-line: var(--aq-hd-bd);
   min-height: 44px;
-  border: 1px solid var(--aq-hd-bd);
-  border-radius: 8px;
-  background: var(--aq-hd-field);
+  background-color: var(--aq-hd-field);
   color: var(--aq-hd-tx);
 }
 header.header starlight-theme-select select {
-  background: transparent;
+  background-color: transparent;
 }
 header.header .social-icons a {
   min-width: 44px;
@@ -390,10 +396,9 @@ header.header kbd {
   flex-wrap: wrap;
   gap: 8px 20px;
   margin: 18px 0 0;
-  padding: 12px 16px;
-  background: var(--aq-sf);
-  border: 1px solid var(--aq-ln);
-  border-radius: 8px;
+  padding: 11px 15px;
+  background-color: var(--aq-sf);
+  --frame-line: var(--aq-ln);
   font-size: 14px;
 }
 .aq-meta dt {
@@ -419,11 +424,10 @@ header.header kbd {
   align-items: center;
   gap: 8px 14px;
   margin: 18px 0 0;
-  padding: 12px 16px;
-  background: var(--aq-note);
-  border: 1px solid var(--aq-ln);
-  border-inline-start: 3px solid var(--aq-ac);
-  border-radius: 0 8px 8px 0;
+  padding: 11px 15px 11px 17px;
+  background-color: var(--aq-note);
+  --frame-line: var(--aq-ln);
+  box-shadow: inset 4px 0 0 var(--aq-status-ac, var(--aq-ac));
   font-size: 15px;
 }
 .aq-status a {
@@ -435,14 +439,14 @@ header.header kbd {
   color: var(--aq-ac);
 }
 .aq-status-beta {
-  border-inline-start-color: var(--aq-wlt);
+  --aq-status-ac: var(--aq-wlt);
 }
 
 /* Inline code, blockquotes, tables */
 .sl-markdown-content :not(pre) > code {
-  padding: 2px 6px;
-  border: 1px solid var(--aq-ln);
-  border-radius: 4px;
+  --frame: var(--aq-radius-thumb);
+  --frame-line: var(--aq-ln);
+  padding: 1px 5px;
   font-size: 14px;
   color: var(--aq-tx);
 }
@@ -458,13 +462,8 @@ header.header kbd {
 .aq-table-scroll {
   margin-block: 1.5rem;
   overflow-x: auto;
-  border: 1px solid var(--aq-ln);
-  border-radius: 8px;
-  background: var(--aq-sf);
-}
-.aq-table-scroll:focus-visible {
-  outline: 2px solid var(--aq-ac);
-  outline-offset: 2px;
+  --frame-line: var(--aq-ln);
+  background-color: var(--aq-sf);
 }
 .sl-markdown-content .aq-table-scroll > table {
   display: table;
@@ -520,11 +519,10 @@ header.header kbd {
   --aq-as-ac: var(--aq-note-ac);
   --aq-as-icon: var(--aq-i-note);
   margin-block: 1.5rem;
-  padding: 14px 18px;
-  border: 0;
-  border-inline-start: 3px solid var(--aq-as-ac);
-  border-radius: 0 8px 8px 0;
-  background: var(--aq-note);
+  padding: 12px 16px 12px 20px;
+  --frame-line: var(--aq-ln);
+  box-shadow: inset 4px 0 0 var(--aq-as-ac);
+  background-color: var(--aq-note);
   color: var(--aq-tx);
   --sl-color-asides-text-accent: var(--aq-as-ac);
   --sl-color-asides-border: var(--aq-as-ac);
@@ -575,14 +573,13 @@ header.header kbd {
 /* Previous / next */
 .pagination-links a {
   min-height: 64px;
-  padding: 8px 16px;
-  background: var(--aq-sf);
-  border: 1px solid var(--aq-ln);
-  border-radius: 8px;
+  padding: 7px 15px;
+  background-color: var(--aq-sf);
+  --frame-line: var(--aq-ln);
   box-shadow: none;
 }
 .pagination-links a:hover {
-  border-color: var(--aq-ac);
+  --frame-line: var(--aq-ac);
 }
 .pagination-links .link-title {
   font-size: 16px;
@@ -642,16 +639,16 @@ header.header kbd {
     --sl-content-width: 52rem;
     /* A percentage resolves against the width without the scrollbar in every use below (padding: the full-width
        parent; fixed offset: the viewport), unlike 100vw, which counts the scrollbar. */
-    --aq-gutter: max(0px, calc((100% - var(--aq-frame)) / 2));
+    --aq-page-gutter: max(0px, calc((100% - var(--aq-page-frame)) / 2));
   }
   header.header {
-    padding-inline: calc(var(--sl-nav-pad-x) + var(--aq-gutter));
+    padding-inline: calc(var(--sl-nav-pad-x) + var(--aq-page-gutter));
   }
   .sidebar-pane {
-    inset-inline-start: var(--aq-gutter);
+    inset-inline-start: var(--aq-page-gutter);
   }
   .main-frame {
-    padding-inline: calc(var(--sl-content-inline-start) + var(--aq-gutter)) var(--aq-gutter);
+    padding-inline: calc(var(--sl-content-inline-start) + var(--aq-page-gutter)) var(--aq-page-gutter);
   }
 }
 
@@ -659,7 +656,7 @@ header.header kbd {
    against every surface it can sit on (sidebar, page, code block). Starlight hides the TOC scrollbar; it stays. */
 :root {
   --aq-sb-thumb: #5a7d9f;
-  --aq-sb-hover: #7fdffe;
+  --aq-sb-hover: var(--aq-aqua);
 }
 :root[data-theme='light'] {
   --aq-sb-thumb: #5d7791;
@@ -676,7 +673,6 @@ header.header kbd {
   }
   ::-webkit-scrollbar-thumb {
     background-color: var(--aq-sb-thumb);
-    border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover,
   ::-webkit-scrollbar-thumb:active {
@@ -697,9 +693,25 @@ header.header kbd {
 @supports selector(::-webkit-scrollbar) {
   .expressive-code pre::-webkit-scrollbar-thumb {
     border: 0;
-    border-radius: 4px;
+    border-radius: 0;
     background-clip: border-box;
   }
+}
+
+/* The code figure carries the pixel frame (frame.css), so the block inside drops Expressive Code's own border and corners. */
+.expressive-code figure.frame {
+  --frame-line: var(--aq-ln);
+}
+:root[data-theme='light'] .expressive-code figure.frame {
+  --frame-line: #a9c0d3;
+}
+.expressive-code figure.frame pre,
+.expressive-code figure.frame.is-terminal .header {
+  border: 0;
+  border-radius: 0;
+}
+.expressive-code figure.frame .header {
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -731,6 +743,7 @@ header.header kbd {
     --aq-note: #f1f5f9;
     --sl-color-bg: #fff;
     --sl-color-text: #000;
+    --frame-print: var(--aq-ln);
   }
   body {
     background: #fff;
@@ -755,8 +768,20 @@ header.header kbd {
     color: #0a3a99;
     text-decoration: underline;
   }
+  .aq-meta,
+  .aq-status,
+  .aq-table-scroll,
+  .starlight-aside,
+  .sl-markdown-content :not(pre) > code,
+  .sl-markdown-content .sl-badge {
+    border-color: var(--aq-ln);
+    background-image: none;
+    box-shadow: none;
+  }
+  .aq-status {
+    border-inline-start: 4px solid var(--aq-status-ac, var(--aq-ac));
+  }
   .starlight-aside {
-    border: 1px solid var(--aq-ln);
     border-inline-start: 4px solid var(--aq-as-ac);
     background: #fff !important;
     break-inside: avoid;

@@ -96,7 +96,7 @@ export default defineConfig({
       title: 'Aquatic Docs',
       favicon: '/favicon.svg',
       head,
-      customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
+      customCss: ['./src/styles/tokens.css', './src/styles/frame.css', './src/styles/frame-docs.css', './src/styles/fonts.css', './src/styles/theme.css'],
       components: {
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
@@ -109,7 +109,8 @@ export default defineConfig({
         themes: [deepSea, deepSeaLight].map((theme) => ExpressiveCodeTheme.fromJSONString(JSON.stringify(theme))),
         useStarlightUiThemeColors: false,
         styleOverrides: {
-          borderRadius: '8px',
+          borderRadius: '0px',
+          borderWidth: '2px',
           borderColor: ['#27435f', '#a9c0d3'],
           scrollbarThumbColor: ['#5a7d9f', '#5d7791'],
           scrollbarThumbHoverColor: ['#7fdffe', '#1d4fc4'],
@@ -119,6 +120,7 @@ export default defineConfig({
           frames: {
             frameBoxShadowCssValue: 'none',
             editorTabBarBackground: ['#040d17', '#dbe9f5'],
+            editorTabBarBorderColor: 'transparent',
             editorTabBarBorderBottomColor: ['#27435f', '#a9c0d3'],
             editorActiveTabBackground: ['#040d17', '#e8f2fa'],
             editorActiveTabForeground: ['#b5c7d9', '#2c4660'],

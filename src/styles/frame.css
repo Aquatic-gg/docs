@@ -1,0 +1,14 @@
+/* Pixel frame: the one corner every boxed component shares. The frame is one art pixel thick
+   (--frame, a radius token) and its four corner pixels are left out, the way pixel art rounds a box.
+   It is painted inside a transparent border by two gradients, each three times the padding box and
+   centred on it: the first holds the top and bottom edge, the second the left and right one. Every
+   edge therefore comes from the padding box and the border box, never from a length, and lands on a
+   device pixel at any zoom or display scale. The fill stays a plain rectangle, so outline, box-shadow
+   and overflow behave as on any other box, and forced colours show the border itself.
+   A component sets --frame-line and background-color (never the background shorthand);
+   --frame-lit and --frame-shade bevel the top and bottom edge of a raised face. */
+@property --frame-line {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}

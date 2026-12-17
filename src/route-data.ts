@@ -1,7 +1,6 @@
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
 import { structuredData } from './structured-data';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import spaceGrotesk from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import { isNoindexStatus } from './data/status.mjs';
 
 type Entry = StarlightRouteData['sidebar'][number];
@@ -19,11 +18,11 @@ const tocEntries = (items: TocItems): number => items.reduce((sum, item) => sum 
 // Legacy pages (folders `legacy` and `legacy-<name>`) are migrated as they were and are not being developed further.
 const isLegacy = (id: string) => /(^|\/)legacy(-[^/]+)?(\/|$)/.test(id);
 
-// The web fonts the first screen of every page is set in (body, headings). Monocraft is small enough for Vite to inline it into
+// The web font the first screen of every page is set in (body). Monocraft is small enough for Vite to inline it into
 // the CSS (no request, nothing to preload). The mono face is only small UI text (kbd, labels, breadcrumbs, code): with swap and
 // its metric-matched fallback it neither shifts the layout nor decides the largest paint, so it stays on demand. A font request
 // is always anonymous CORS, even from the same origin, hence the crossorigin attribute.
-const preloadFonts = [inter, spaceGrotesk].map((href) => ({
+const preloadFonts = [inter].map((href) => ({
   tag: 'link' as const,
   attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href, crossorigin: '' },
 }));

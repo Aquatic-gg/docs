@@ -1,0 +1,150 @@
+/* Docs' own use of the pixel frame (frame.css, the Website mirror): which boxes carry it, and the raised and lifted faces.
+   Docs boxes are not rounded, so every corner Starlight rounds is squared here (unlayered, so it wins over Starlight's layers).
+   The code figure is listed with its own specificity: Expressive Code resets it with `all: unset`. */
+:where(
+    .aq-meta,
+    .aq-status,
+    .aq-table-scroll,
+    .starlight-aside,
+    .pagination-links a,
+    .sl-markdown-content :not(pre) > code,
+    .sl-markdown-content .card,
+    .sl-markdown-content .card .icon,
+    .sl-markdown-content .sl-link-card,
+    .sl-markdown-content .sl-link-button,
+    .sl-markdown-content .sl-badge,
+    mobile-starlight-toc .toggle,
+    starlight-menu-button button,
+    header.header site-search button[data-open-modal],
+    header.header site-search dialog,
+    header.header starlight-theme-select select,
+    .aq-frame,
+    .aq-chip,
+    .aq-landing .btn,
+    .aq-landing .search button[data-open-modal],
+    .aq-landing .search button[data-open-modal] kbd,
+    .aq-landing .code,
+    .aq-landing .code .bar button,
+    .aq-landing .waves-card,
+    aq-plugin-switcher .trigger,
+    aq-plugin-switcher .panel,
+    aq-plugin-switcher .slot
+  ),
+.expressive-code figure.frame,
+.expressive-code figure.frame .copy button::before {
+  --frame: var(--aq-radius-control);
+  --frame-lit: var(--frame-line);
+  --frame-shade: var(--frame-line);
+  border: var(--frame) solid var(--frame-print, transparent);
+  background-image:
+    linear-gradient(to bottom, var(--frame-lit) calc(100% / 3), transparent 0 calc(200% / 3), var(--frame-shade) 0),
+    linear-gradient(to right, var(--frame-line) calc(100% / 3), transparent 0 calc(200% / 3), var(--frame-line) 0),
+    none;
+  background-position: 50% 50%;
+  background-size:
+    100% 300%,
+    300% 100%,
+    auto;
+  background-repeat: no-repeat;
+  background-origin: padding-box;
+  background-clip: border-box, border-box, padding-box;
+}
+
+/* Starlight's own rounded corners (all of them inside cascade layers) */
+.sl-markdown-content .card,
+.sl-markdown-content .card .icon,
+.sl-markdown-content .sl-link-card,
+.sl-markdown-content .sl-link-button,
+.sl-badge,
+.sl-markdown-content starlight-file-tree .highlight,
+.sl-markdown-content .sl-steps > li::before,
+.pagination-links a,
+mobile-starlight-toc .toggle,
+starlight-menu-button button,
+.sl-menu-button,
+.sidebar-content a,
+.right-sidebar a,
+mobile-starlight-toc a,
+site-search button[data-open-modal],
+site-search button > kbd,
+site-search dialog,
+#starlight__search,
+#starlight__search *,
+.expressive-code figure.frame .copy button,
+.expressive-code figure.frame .copy button div,
+.expressive-code figure.frame .copy .feedback,
+.expressive-code figure.frame .copy button::before {
+  border-radius: 0;
+}
+
+.sl-markdown-content .card,
+.sl-markdown-content .sl-link-card {
+  --frame-line: var(--aq-ln);
+}
+.sl-markdown-content .card .icon,
+.sl-markdown-content .sl-badge {
+  --frame: var(--aq-radius-thumb);
+  --frame-line: var(--aq-ln);
+}
+.sl-markdown-content .sl-link-button {
+  --frame-line: var(--sl-color-accent);
+}
+mobile-starlight-toc .toggle {
+  --frame-line: var(--aq-ln);
+}
+starlight-menu-button button {
+  --frame-line: var(--aq-hd-bd);
+}
+header.header site-search dialog {
+  --frame-line: var(--aq-hd-bd);
+}
+
+.expressive-code figure.frame .copy button::before {
+  --frame-line: var(--ec-frm-inlBtnBrd);
+}
+
+/* Raised button: the face is lit along its top edge and shaded along its bottom one, and rises by an offset
+   (not a transform, which would park the frame on half a pixel) leaving a hard shadow. Reduced motion keeps it still. */
+.aq-raised {
+  position: relative;
+  top: 0;
+  left: 0;
+  box-shadow: var(--aq-shadow-button);
+}
+
+.aq-raised:hover {
+  box-shadow: var(--aq-shadow-button-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aq-raised {
+    transition: top var(--aq-duration-fast) var(--aq-ease), left var(--aq-duration-fast) var(--aq-ease),
+      box-shadow var(--aq-duration-fast) var(--aq-ease);
+  }
+
+  .aq-raised:hover {
+    top: calc(var(--aq-lift-sm) * -1);
+    left: calc(var(--aq-lift-sm) * -1);
+  }
+}
+
+/* Card: hover rises by an offset and leaves a hard edge where it stood. */
+.aq-lift {
+  position: relative;
+  top: 0;
+}
+
+.aq-lift:hover {
+  box-shadow: 0 var(--aq-lift) 0 var(--aq-shadow-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aq-lift {
+    transition: top var(--aq-duration-base) var(--aq-ease), box-shadow var(--aq-duration-base) var(--aq-ease),
+      --frame-line var(--aq-duration-base) var(--aq-ease);
+  }
+
+  .aq-lift:hover {
+    top: calc(var(--aq-lift) * -1);
+  }
+}

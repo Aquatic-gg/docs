@@ -1,0 +1,305 @@
+/* Article pages as one column of the sea. Dark theme: under the surface, light at the top of the page and deep water at its
+   end. Light theme: above it, a pale sky with block clouds that ends in the sea. Both reach the same sea floor (Seabed). */
+
+:root,
+:root[data-theme='dark'] {
+  --aq-page: linear-gradient(#0f3c6a, #0c2f54 360px, #08192b 1000px, #08192b calc(100% - 1100px), #050f1d calc(100% - 300px));
+}
+:root[data-theme='light'] {
+  --aq-page: linear-gradient(#bfe2f6, #dff0fa 260px, #f4f9fd 620px);
+}
+body {
+  background: var(--sl-color-bg) var(--aq-page) no-repeat;
+}
+
+.main-frame {
+  position: relative;
+  /* the surface and the sea floor run past the reading frame to both edges of the window */
+  overflow-x: clip;
+}
+
+/* The top of the water column */
+.aq-surface {
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height));
+  inset-inline: 0;
+  height: 620px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aq-surface::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 51px;
+  background: url('../assets/ui/surface.svg') 0 0 / 288px 51px repeat-x;
+  image-rendering: pixelated;
+}
+.aq-surface i {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--w);
+  height: 100%;
+  background: linear-gradient(rgb(127 223 254 / 0.13), rgb(127 223 254 / 0.04) 55%, transparent);
+  clip-path: polygon(62% 0, 100% 0, 38% 100%, 0 100%);
+}
+.aq-surface i:nth-child(1) {
+  --x: 22%;
+  --w: 190px;
+}
+.aq-surface i:nth-child(2) {
+  --x: 41%;
+  --w: 330px;
+}
+.aq-surface i:nth-child(3) {
+  --x: 66%;
+  --w: 150px;
+}
+.aq-surface i:nth-child(4) {
+  --x: 81%;
+  --w: 260px;
+}
+:root[data-theme='light'] .aq-surface::before {
+  top: 4px;
+  height: 72px;
+  background: url('../assets/ui/clouds.svg') 0 0 / 1440px 72px repeat-x;
+}
+:root[data-theme='light'] .aq-surface i {
+  display: none;
+}
+.main-frame > :not(.aq-surface) {
+  position: relative;
+}
+/* The first line starts below the surface, in the reading column and in "On this page" */
+main > .content-panel:first-of-type {
+  padding-top: 72px;
+}
+main > .content-panel + .content-panel {
+  border-top: 0;
+  padding-top: 4px;
+}
+@media (min-width: 72rem) {
+  .right-sidebar {
+    padding-top: 60px !important;
+  }
+}
+
+/* The end of the water column: the sea floor with the site's footer in the rock below it */
+.aq-seabed {
+  --block: 32px;
+  position: relative;
+  margin-top: 40px;
+  padding: calc(var(--block) * 9 + 14px) 1.5rem 22px;
+  color: var(--aq-haze);
+  font-size: 14px;
+}
+.aq-seabed::before,
+.aq-seabed::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -100vw;
+  pointer-events: none;
+}
+.aq-seabed::before {
+  background:
+    linear-gradient(var(--aq-abyss), var(--aq-abyss)) 0 calc(var(--block) * 9) no-repeat,
+    linear-gradient(transparent, #050f1d) 0 0 / 100% calc(var(--block) * 9) no-repeat;
+}
+.aq-seabed::after {
+  height: calc(var(--block) * 9);
+  background: url('../assets/sea/seabed.webp') 50% 0 / calc(var(--block) * 48) auto repeat-x;
+  image-rendering: pixelated;
+  border-bottom: 2px solid var(--aq-rule-dark);
+}
+/* Little daylight reaches the floor under the dark theme's page */
+:root[data-theme='dark'] .aq-seabed::after {
+  filter: brightness(0.74) saturate(1.1);
+}
+:root[data-theme='light'] .aq-seabed {
+  padding-top: calc(var(--block) * 9 + 14px + 96px);
+}
+:root[data-theme='light'] .aq-seabed::before {
+  background:
+    linear-gradient(var(--aq-abyss), var(--aq-abyss)) 0 calc(var(--block) * 9 + 96px) no-repeat,
+    url('../assets/ui/waterline.svg') 50% 0 / 288px 66px repeat-x,
+    linear-gradient(#1d6399, var(--aq-water) 45%, var(--aq-deep)) 0 64px / 100% calc(var(--block) * 9 + 96px - 64px) no-repeat;
+  image-rendering: pixelated;
+}
+:root[data-theme='light'] .aq-seabed::after {
+  top: 96px;
+}
+.aq-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+}
+.aq-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--aq-white);
+  text-decoration: none;
+}
+.aq-foot a:hover {
+  color: var(--aq-foam);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.aq-foot a:focus-visible {
+  outline-color: var(--aq-foam);
+}
+.aq-foot .site {
+  gap: 10px;
+  font: 400 var(--aq-d3) / 1 var(--aq-df);
+}
+.aq-foot .site img {
+  image-rendering: pixelated;
+}
+.aq-foot p {
+  margin: 0;
+  margin-inline-start: auto;
+  color: var(--aq-haze-dim);
+}
+@media (min-width: 72rem) {
+  .aq-seabed {
+    padding-inline: 3rem;
+  }
+}
+@media (max-width: 40rem) {
+  .aq-seabed {
+    --block: 24px;
+  }
+  .aq-foot p {
+    margin-inline-start: 0;
+  }
+}
+
+/* Section pictures (SectionBanner) */
+.aq-banner {
+  --frame-line: var(--aq-rule-water);
+  position: relative;
+  display: block;
+  margin: 0 0 26px;
+  background-color: var(--aq-water);
+  box-shadow: 0 6px 0 var(--aq-shadow-edge);
+}
+.aq-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4;
+  object-fit: cover;
+}
+@media (min-width: 72rem) {
+  .aq-banner img {
+    aspect-ratio: 5;
+  }
+}
+@media (max-width: 40rem) {
+  .aq-banner img {
+    aspect-ratio: 5 / 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aq-surface i {
+    animation: aq-shaft 11s ease-in-out infinite alternate;
+  }
+  .aq-surface i:nth-child(2) {
+    animation-duration: 15s;
+    animation-delay: -6s;
+  }
+  .aq-surface i:nth-child(3) {
+    animation-delay: -9s;
+  }
+  .aq-surface i:nth-child(4) {
+    animation-duration: 18s;
+    animation-delay: -3s;
+  }
+
+  /* From page to page only the reading column moves: the bar and the sidebar are pictures of their own and stand still.
+     Head.astro turns the transitions on. */
+  header.header {
+    view-transition-name: aq-bar;
+  }
+  .sidebar-pane {
+    view-transition-name: aq-side;
+  }
+  /* On a phone the menu button lies outside the bar, over it. */
+  .sl-menu-button {
+    view-transition-name: aq-menu;
+  }
+  ::view-transition {
+    background: var(--sl-color-bg);
+  }
+  ::view-transition-group(aq-bar),
+  ::view-transition-group(aq-side),
+  ::view-transition-group(aq-menu),
+  ::view-transition-new(aq-bar),
+  ::view-transition-new(aq-side),
+  ::view-transition-new(aq-menu) {
+    animation: none;
+  }
+  ::view-transition-group(aq-menu) {
+    z-index: 1;
+  }
+  ::view-transition-old(aq-bar),
+  ::view-transition-old(aq-side),
+  ::view-transition-old(aq-menu) {
+    display: none;
+  }
+  ::view-transition-old(root) {
+    animation: 90ms ease-out both aq-page-out;
+  }
+  ::view-transition-new(root) {
+    animation: 200ms ease-out both aq-page-in;
+  }
+}
+@keyframes aq-shaft {
+  from {
+    opacity: 0.35;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(18px);
+  }
+}
+@keyframes aq-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes aq-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (forced-colors: active) {
+  .aq-surface,
+  .aq-seabed::before,
+  .aq-seabed::after {
+    display: none;
+  }
+  .aq-seabed,
+  :root[data-theme='light'] .aq-seabed {
+    padding-top: 14px;
+  }
+}
+@media print {
+  :root[data-theme] {
+    --aq-page: none;
+  }
+  .aq-surface,
+  .aq-banner {
+    display: none;
+  }
+}

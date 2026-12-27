@@ -5,6 +5,7 @@ import { discord } from '../data/links.mjs';
 import { statusInfo } from '../data/status.mjs';
 import StatusChip from './StatusChip.astro';
 import PluginPlaceholder from './PluginPlaceholder.astro';
+import SectionBanner from './SectionBanner.astro';
 
 const PAGE_TITLE_ID = '_top';
 
@@ -30,6 +31,7 @@ const crumbs = parts.slice(0, -1).map((part, index) => {
   };
 });
 
+const isSectionStart = parts.length === (parts[0] === 'plugins' ? 2 : 1);
 const pluginIcon = parts[0] === 'plugins' && parts[1] ? pluginIconOf(parts[1]) : null;
 const depth = sectionDepth(id);
 // The strip appears only on pages that state a time or requirements; the sidebar already shows the depth.
@@ -53,6 +55,7 @@ const searchTitle = section && section !== title ? `${section} · ${title}` : ti
     </ol>
   </nav>
 )}
+{!isLanding && isSectionStart && <SectionBanner section={parts[0]!} />}
 {!isLanding && (
   <h1
     id={PAGE_TITLE_ID}

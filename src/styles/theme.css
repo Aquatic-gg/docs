@@ -1,4 +1,4 @@
-/* A2 "Deep sea": depth is structure. Flat bands, one waterline, no gradients, glows or shadows. */
+/* Colours and type of the documentation. The sea around the pages is in water.css, the pixel frame in frame-docs.css. */
 
 :root {
   --aq-bf: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
@@ -19,6 +19,7 @@
   --sl-text-h4: 1.0625rem;
   --sl-content-width: 46.25rem;
   --sl-sidebar-width: 16rem;
+  --sl-menu-button-size: 44px;
   --aq-toc-width: 15rem;
   --aq-page-frame: 90rem;
   --sl-nav-height: 4rem;
@@ -31,9 +32,11 @@
   --aq-i-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h6v1h-6zM1 1h8v1h-8zM0 2h2v1h-2zM3 2h4v1h-4zM8 2h2v1h-2zM0 3h3v1h-3zM4 3h2v1h-2zM7 3h3v1h-3zM0 4h4v1h-4zM6 4h4v1h-4zM0 5h4v1h-4zM6 5h4v1h-4zM0 6h3v1h-3zM4 6h2v1h-2zM7 6h3v1h-3zM0 7h2v1h-2zM3 7h4v1h-4zM8 7h2v1h-2zM1 8h8v1h-8zM2 9h6v1h-6z'/%3E%3C/svg%3E");
 }
 
-/* Dark (default) */
+/* Dark (default). The header with everything it opens, and the landing, are deep water in both themes. */
 :root,
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+header.header,
+.aq-landing {
   --aq-sf: var(--aq-dusk);
   --aq-ln: var(--aq-rule-dark);
   --aq-tx: var(--aq-haze);
@@ -50,6 +53,7 @@
   --aq-on: var(--aq-water);
   --aq-ontx: var(--aq-white);
   --aq-lit: var(--aq-white);
+  --aq-line-page: var(--aq-rule-water);
 
   /* The four asides: accent (icon, rule, title) and flat tint */
   --aq-note-ac: var(--aq-aqua);
@@ -60,8 +64,8 @@
   --aq-danger-ac: #ff9b9b;
   --aq-danger-bg: #3a1418;
 
-  /* Header and the fields in it: deep navy closed by the waterline */
-  --aq-hd-bg: var(--aq-deep);
+  /* Header and the fields in it */
+  --aq-hd-bg: var(--aq-abyss);
   --aq-hd-wl: var(--aq-line-strong);
   --aq-hd-tx: var(--aq-white);
   --aq-hd-mu: #b5c7d9;
@@ -110,6 +114,8 @@
   --aq-ontx: #0b2238;
   /* white would vanish against the white page: the lit top edge of a raised face is a mid blue here */
   --aq-lit: #8fb4e0;
+  --aq-line-page: #9dbbd3;
+  --aq-shadow-edge: #c5dbea;
 
   --aq-note-ac: #1d4fc4;
   --aq-tip-ac: #11663a;
@@ -118,13 +124,6 @@
   --aq-caution-bg: #fff1d6;
   --aq-danger-ac: #a61b1b;
   --aq-danger-bg: #fde4e4;
-
-  --aq-hd-bg: #eaf6fd;
-  --aq-hd-wl: #1d4fc4;
-  --aq-hd-tx: #0b2238;
-  --aq-hd-mu: #46607a;
-  --aq-hd-field: #ffffff;
-  --aq-hd-bd: #5d7791;
 
   --sl-color-white: #0b2238;
   --sl-color-gray-1: #0b2238;
@@ -185,7 +184,7 @@ h4,
   line-height: 1.4;
   color: var(--aq-mu);
 }
-.sl-markdown-content a:not(.not-content a) {
+.sl-markdown-content a:not(.not-content a, .aq-button) {
   color: var(--aq-ac);
 }
 
@@ -195,16 +194,15 @@ h4,
 }
 
 
-/* Header: deep navy in dark and pale water in light, closed by the Website's 2 px rule in --aq-hd-wl; the animated
-   waterline lives on the landing hero only */
+/* Header: the Website's near-black bar, closed by its 2 px rule */
 header.header {
   background: var(--aq-hd-bg);
   border-bottom: 2px solid var(--aq-hd-wl);
   color: var(--aq-hd-tx);
 }
-/* Dark only: the Starlight tokens inside the header keep their dark values, the light theme uses its own */
-:root:not([data-theme='light']) header.header {
-
+header.header,
+.aq-landing {
+  color-scheme: dark;
   --sl-color-white: #fff;
   --sl-color-gray-1: #fff;
   --sl-color-gray-2: #e8f1f8;
@@ -222,8 +220,7 @@ header.header {
   --sl-color-bg-nav: #0a2440;
   --sl-color-hairline: #47698c;
 }
-/* The search dialog lives inside the header and follows its theme */
-header.header dialog {
+site-search dialog {
   color: var(--aq-hd-tx);
 }
 header.header :focus-visible {
@@ -254,6 +251,45 @@ header.header starlight-theme-select select {
 header.header starlight-theme-select select {
   background-color: transparent;
 }
+:root .sl-menu-button {
+  align-items: center;
+  justify-content: center;
+  background-color: var(--aq-hd-field);
+  color: var(--aq-hd-tx);
+  box-shadow: none;
+}
+.mobile-preferences {
+  align-items: center;
+}
+@media (max-width: 49.99rem) {
+  header.header site-search button[data-open-modal] {
+    justify-content: center;
+    width: 44px;
+  }
+}
+.aq-to-site {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  font: 400 var(--aq-d3) / 1 var(--aq-df);
+  color: var(--aq-tx);
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* A tablet's bar has no room for it; the footer links the website too */
+@media (min-width: 50rem) and (max-width: 64rem) {
+  header.header .social-icons .aq-to-site {
+    display: none;
+  }
+}
+.aq-to-site:hover {
+  color: var(--aq-ac);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 header.header .social-icons a {
   min-width: 44px;
   min-height: 44px;
@@ -262,6 +298,9 @@ header.header .social-icons a {
   justify-content: center;
   color: var(--aq-hd-tx);
 }
+header.header .social-icons a:hover {
+  color: var(--aq-foam);
+}
 header.header kbd {
   font-family: var(--aq-mf);
   font-size: 12px;
@@ -269,9 +308,10 @@ header.header kbd {
   color: var(--aq-hd-mu);
 }
 
-/* Sidebar: depth label per group, flat 44 px items */
+/* Sidebar: a solid board beside the water, a depth label per group, 44 px items */
 #starlight__sidebar {
   background: var(--aq-side);
+  border-inline-end: 2px solid var(--aq-ln);
 }
 .sidebar-content ul.top-level > li > details > summary {
   padding-top: 18px;
@@ -304,15 +344,21 @@ header.header kbd {
   display: flex;
   align-items: center;
   min-height: 44px;
+  border: 2px solid transparent;
   font-size: 15px;
   color: var(--aq-tx);
 }
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover {
-  background: var(--aq-on);
+  --frame-line: var(--aq-on);
+  --frame-lit: color-mix(in srgb, var(--aq-ac) 55%, var(--aq-on));
+  background-color: var(--aq-on);
   color: var(--aq-ontx);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--aq-ac);
+  box-shadow: inset 4px 0 0 var(--aq-ac);
+}
+.sidebar-content a[href]:not([aria-current='page']):hover {
+  background-color: var(--aq-note);
 }
 .sidebar-content summary {
   min-height: 44px;
@@ -327,12 +373,15 @@ header.header kbd {
   padding-inline-start: 12px;
   font-size: 14px;
   color: var(--aq-mu);
-  box-shadow: inset 1px 0 0 var(--aq-ln);
+  box-shadow: inset 2px 0 0 var(--aq-ln);
+}
+.right-sidebar starlight-toc a:hover {
+  color: var(--aq-tx);
 }
 .right-sidebar starlight-toc a[aria-current='true'] {
   color: var(--aq-tx);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--aq-ac);
+  box-shadow: inset 6px 0 0 var(--aq-ac);
 }
 .right-sidebar starlight-toc h2 {
   font-family: var(--aq-mf);
@@ -343,6 +392,11 @@ header.header kbd {
   color: var(--aq-mu);
 }
 
+/* Code is dark in both themes, so its marks are the dark theme's */
+.expressive-code {
+  --aq-ac: var(--aq-aqua);
+  --aq-ring: var(--aq-focus);
+}
 /* A code block that scrolls sideways shows a flat accent bar on the edge that still hides code (CodeScroll.astro); on a phone a scrollbar is not visible */
 @media (max-width: 37.5rem) {
   .expressive-code pre[data-more-right] {
@@ -455,6 +509,13 @@ header.header kbd {
 }
 
 /* Inline code, blockquotes, tables */
+.aq-meta,
+.aq-table-scroll,
+.starlight-aside,
+.sl-markdown-content :is(.card, starlight-file-tree),
+.expressive-code figure.frame {
+  box-shadow: 0 4px 0 var(--aq-shadow-edge);
+}
 .sl-markdown-content :not(pre) > code {
   --frame: var(--aq-radius-thumb);
   --frame-line: var(--aq-ln);
@@ -530,11 +591,15 @@ header.header kbd {
 .starlight-aside {
   --aq-as-ac: var(--aq-note-ac);
   --aq-as-icon: var(--aq-i-note);
-  margin-block: 1.5rem;
-  padding: 12px 16px 12px 20px;
-  --frame-line: var(--aq-ln);
-  box-shadow: inset 4px 0 0 var(--aq-as-ac);
-  background-color: var(--aq-note);
+  --aq-as-bg: var(--aq-note);
+  margin-block: 1.75rem;
+  padding: 14px 18px 16px 22px;
+  --frame-line: color-mix(in srgb, var(--aq-as-ac) 38%, var(--aq-as-bg));
+  --frame-lit: color-mix(in srgb, var(--aq-as-ac) 70%, var(--aq-as-bg));
+  box-shadow:
+    inset 4px 0 0 var(--aq-as-ac),
+    0 4px 0 var(--aq-shadow-edge);
+  background-color: var(--aq-as-bg);
   color: var(--aq-tx);
   --sl-color-asides-text-accent: var(--aq-as-ac);
   --sl-color-asides-border: var(--aq-as-ac);
@@ -542,25 +607,24 @@ header.header kbd {
 .starlight-aside--tip {
   --aq-as-ac: var(--aq-tip-ac);
   --aq-as-icon: var(--aq-i-tip);
-  background-color: var(--aq-tip-bg);
+  --aq-as-bg: var(--aq-tip-bg);
 }
 .starlight-aside--caution {
   --aq-as-ac: var(--aq-caution-ac);
   --aq-as-icon: var(--aq-i-caution);
-  background-color: var(--aq-caution-bg);
+  --aq-as-bg: var(--aq-caution-bg);
 }
 .starlight-aside--danger {
   --aq-as-ac: var(--aq-danger-ac);
   --aq-as-icon: var(--aq-i-danger);
-  background-color: var(--aq-danger-bg);
+  --aq-as-bg: var(--aq-danger-bg);
 }
 .starlight-aside__title {
   gap: 10px;
-  font-family: var(--aq-mf);
-  font-size: 12px;
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
   font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  line-height: 1.35;
 }
 .starlight-aside__icon {
   display: none;
@@ -582,46 +646,75 @@ header.header kbd {
   }
 }
 
+/* Steps: the numbered plates of the landing */
+.sl-markdown-content .sl-steps {
+  --bullet-size: 36px;
+}
+.sl-markdown-content .sl-steps > li {
+  padding-block: 4px 14px;
+}
+.sl-markdown-content .sl-steps > li::after {
+  --guide-width: 2px;
+}
+.sl-markdown-content .sl-steps > li::before {
+  --frame-line: var(--aq-ac);
+  background-color: var(--aq-note);
+  box-shadow: none;
+  font: 400 var(--aq-d3) / calc(var(--bullet-size) - 4px) var(--aq-df);
+  color: var(--aq-ac);
+}
+
+/* Cards */
+.sl-markdown-content .card {
+  padding: 20px 22px 22px;
+  gap: 10px;
+  background-color: var(--aq-sf);
+}
+.sl-markdown-content :is(.card, .sl-link-card) .title {
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
+  font-weight: 400;
+}
+.sl-markdown-content .sl-link-card {
+  background-color: var(--aq-sf);
+  box-shadow: 0 4px 0 var(--aq-shadow-edge);
+}
+.sl-markdown-content .sl-link-card:hover {
+  --frame-line: var(--aq-ac);
+  background-color: var(--aq-note);
+}
+
 /* Previous / next */
 .pagination-links a {
-  min-height: 64px;
-  padding: 7px 15px;
+  position: relative;
+  top: 0;
+  min-height: 78px;
+  padding: 10px 18px;
   background-color: var(--aq-sf);
-  --frame-line: var(--aq-ln);
-  box-shadow: none;
+  --frame-line: var(--aq-line-page);
+  box-shadow: 0 4px 0 var(--aq-shadow-edge);
 }
 .pagination-links a:hover {
   --frame-line: var(--aq-ac);
+  top: -2px;
+  box-shadow: 0 6px 0 var(--aq-shadow-edge);
+}
+.pagination-links svg {
+  color: var(--aq-ac);
 }
 .pagination-links .link-title {
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
+  font-weight: 400;
+  line-height: 1.35;
+  text-transform: none;
   color: var(--aq-tx);
 }
-.pagination-links span:first-child {
+.pagination-links a > span {
   font-family: var(--aq-mf);
   font-size: 12px;
   text-transform: uppercase;
   color: var(--aq-mu);
-}
-
-/* Footer strip */
-.aq-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  margin-top: 3rem;
-  padding-top: 16px;
-  border-top: 1px solid var(--aq-ln);
-  font-size: 14px;
-  color: var(--aq-mu);
-}
-.aq-strip a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--aq-ac);
 }
 
 /* Wide viewports (A2-Docs artboards): the content column sits left against the sidebar, and "On this page"
@@ -630,8 +723,13 @@ header.header kbd {
   [data-has-sidebar][data-has-toc] .right-sidebar-container {
     width: var(--aq-toc-width);
   }
+  /* Sticky, not fixed: at the end of the page it leaves the sea floor alone. */
   [data-has-sidebar][data-has-toc] .right-sidebar {
+    position: sticky;
+    top: var(--sl-nav-height);
     width: var(--aq-toc-width);
+    height: calc(100vh - var(--sl-nav-height));
+    border-inline-start: 0;
   }
   [data-has-sidebar][data-has-toc] .right-sidebar .sl-container {
     width: auto;
@@ -712,10 +810,7 @@ header.header kbd {
 
 /* The code figure carries the pixel frame (frame.css), so the block inside drops Expressive Code's own border and corners. */
 .expressive-code figure.frame {
-  --frame-line: var(--aq-ln);
-}
-:root[data-theme='light'] .expressive-code figure.frame {
-  --frame-line: #a9c0d3;
+  --frame-line: var(--aq-rule-dark);
 }
 .expressive-code figure.frame pre,
 .expressive-code figure.frame.is-terminal .header {
@@ -757,6 +852,12 @@ header.header kbd {
     --sl-color-text: #000;
     --frame-print: var(--aq-ln);
   }
+  :root[data-theme] {
+    --sl-color-white: #000;
+    --sl-color-gray-1: #000;
+    --sl-color-gray-2: #000;
+    --sl-color-gray-3: #333;
+  }
   body {
     background: #fff;
     color: #000;
@@ -766,7 +867,6 @@ header.header kbd {
   .right-sidebar-container,
   mobile-starlight-toc,
   .pagination-links,
-  .aq-strip,
   footer {
     display: none !important;
   }
@@ -816,6 +916,10 @@ header.header kbd {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+  .expressive-code figure.frame :is(pre, pre *, .header, .header *) {
+    background: none !important;
+    color: #000 !important;
+  }
   /* The landing is light text on dark bands; paper and a printer without backgrounds turn that into white on white. */
   html:has(.aq-landing) body {
     background: #fff !important;
@@ -823,15 +927,29 @@ header.header kbd {
   .aq-landing {
     margin-inline: 0;
   }
-  .aq-landing canvas,
-  .aq-landing .hero-visual,
-  .aq-landing .depths,
+  .aq-landing :is(.sea, .bubbles, .turtle, .reef, .view, .ray),
+  .aq-landing .floor > img,
   .aq-landing .search,
   .aq-landing .code .bar button {
     display: none !important;
   }
+  .aq-landing .hero::before {
+    display: none;
+  }
+  .aq-landing :is(.hero, .hero .wrap) {
+    height: auto;
+  }
+  .aq-landing .hero .hero-copy {
+    position: static;
+    padding-bottom: 64px;
+  }
+  .aq-landing .aq-button {
+    border-image: none;
+    border: 2px solid var(--aq-ln);
+  }
   .aq-landing,
   .aq-landing * {
+    box-shadow: none !important;
     background: none !important;
     color: #000 !important;
     text-shadow: none !important;

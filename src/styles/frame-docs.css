@@ -14,15 +14,20 @@
     .sl-markdown-content .sl-link-button,
     .sl-markdown-content .sl-badge,
     mobile-starlight-toc .toggle,
-    starlight-menu-button button,
+    .sl-menu-button,
     header.header site-search button[data-open-modal],
-    header.header site-search dialog,
+    site-search dialog,
     header.header starlight-theme-select select,
+    .sidebar-content a[aria-current='page'],
+    .sl-markdown-content starlight-file-tree,
     .aq-frame,
     .aq-chip,
-    .aq-landing .btn,
+    .aq-landing-header,
+    .aq-landing-header .site-link,
+    .aq-landing .door,
+    .aq-landing .tile,
+    .aq-landing .number,
     .aq-landing .search button[data-open-modal],
-    .aq-landing .search button[data-open-modal] kbd,
     .aq-landing .code,
     .aq-landing .code .bar button,
     .aq-landing .waves-card,
@@ -30,6 +35,7 @@
     aq-plugin-switcher .panel,
     aq-plugin-switcher .slot
   ),
+.sl-markdown-content .sl-steps > li::before,
 .expressive-code figure.frame,
 .expressive-code figure.frame .copy button::before {
   --frame: var(--aq-radius-control);
@@ -60,7 +66,6 @@
 .sl-markdown-content .sl-steps > li::before,
 .pagination-links a,
 mobile-starlight-toc .toggle,
-starlight-menu-button button,
 .sl-menu-button,
 .sidebar-content a,
 .right-sidebar a,
@@ -89,14 +94,17 @@ site-search dialog,
 .sl-markdown-content .sl-link-button {
   --frame-line: var(--sl-color-accent);
 }
+.sl-markdown-content starlight-file-tree {
+  --frame-line: var(--aq-ln);
+}
 mobile-starlight-toc .toggle {
   --frame-line: var(--aq-ln);
 }
-starlight-menu-button button {
+.sl-menu-button {
   --frame-line: var(--aq-hd-bd);
 }
-header.header site-search dialog {
-  --frame-line: var(--aq-hd-bd);
+site-search dialog {
+  --frame-line: var(--aq-aqua);
 }
 
 .expressive-code figure.frame .copy button::before {

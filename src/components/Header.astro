@@ -1,7 +1,6 @@
 ---
 import Default from '@astrojs/starlight/components/Header.astro';
-import SiteTitle from './SiteTitle.astro';
-import { discord, githubDocs } from '../data/links.mjs';
+import { discord, website } from '../data/links.mjs';
 
 const isLanding = Astro.url.pathname === '/';
 ---
@@ -9,83 +8,124 @@ const isLanding = Astro.url.pathname === '/';
 {
   isLanding ? (
     <div class="aq-landing-header">
-      <SiteTitle />
-      <nav aria-label="Main" class="links">
-        <a href="/getting-started/" class="hide-narrow">Server owners</a>
-        <a href="/#plugins">Plugins</a>
-        <a href="/developer-api/" class="hide-narrow">Developers</a>
+      <a href="/" class="brand">
+        <img src="/aquatic.svg" alt="" width="40" height="40" />
+        <span translate="no">
+          Aquatic <i>Docs</i>
+        </span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/getting-started/">Getting started</a>
+        <a href="#plugins">Plugins</a>
+        <a href="/waves/">Waves</a>
+        <a href="/developer-api/">Developer API</a>
         <a href={discord}>Discord</a>
-        <a href={githubDocs}>GitHub</a>
       </nav>
+      <a href={website} class="aq-raised site-link">
+        aquatic.gg
+      </a>
     </div>
   ) : (
-    <Default {...Astro.props}><slot /></Default>
+    <Default {...Astro.props}>
+      <slot />
+    </Default>
   )
 }
 
 <style is:global>
+  /* The Website's bar: a framed dark plate that floats over the picture */
   html:has(.aq-landing) {
     --sl-nav-height: 4.5rem;
   }
   html:has(.aq-landing) header.header {
-    background: #eaf6fd;
-    border-bottom: 0;
-    color: #0b2238;
+    padding: 12px 12px 0;
+    background: transparent;
+    border: 0;
+    pointer-events: none;
   }
   .aq-landing-header {
+    --frame-line: var(--aq-rule-water);
     display: flex;
     align-items: center;
-    gap: 8px 28px;
-    width: 100%;
-    max-width: 1160px;
-    margin: 0 auto;
-    padding: 0 40px;
+    gap: 24px;
     box-sizing: border-box;
+    width: 100%;
+    max-width: var(--aq-content-max);
+    min-height: 58px;
+    margin: 0 auto;
+    padding: 0 8px 0 14px;
+    background-color: var(--aq-abyss);
+    color: var(--aq-white);
+    pointer-events: auto;
   }
-  .aq-landing-header .site-title {
-    color: #0b2238;
-    font-size: var(--aq-d3);
-    filter: drop-shadow(0 0 1px rgba(16, 48, 63, 0.45));
-  }
-  .aq-landing-header .links {
-    display: flex;
-    gap: 28px;
-    margin-inline-start: auto;
-  }
-  .aq-landing-header .links a {
+  .aq-landing-header a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-weight: 500;
-    color: #0b2238;
+    color: inherit;
     text-decoration: none;
   }
-  .aq-landing-header .links a:hover {
-    color: #1d4fc4;
+  .aq-landing-header .brand {
+    gap: 12px;
+    font: 400 var(--aq-d3) / 1 var(--aq-df);
+    white-space: nowrap;
+  }
+  .aq-landing-header .brand img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+  .aq-landing-header .brand i {
+    font-style: normal;
+    color: var(--aq-foam);
+  }
+  .aq-landing-header nav {
+    display: flex;
+    gap: 26px;
+    margin-inline-start: auto;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .aq-landing-header nav a:hover {
+    color: var(--aq-foam);
     text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
-  html:has(.aq-landing) header.header :focus-visible {
-    outline-color: #1d4fc4;
+  .aq-landing-header .site-link {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 16px;
+    background-color: var(--aq-foam);
+    color: var(--aq-trench);
+    font: 400 var(--aq-d3) / 1 var(--aq-df);
   }
-  @media (max-width: 40rem) {
+  @media (max-width: 30rem) {
     .aq-landing-header {
-      padding: 0 12px;
+      gap: 8px;
+      padding: 0 6px 0 10px;
+    }
+    .aq-landing-header .brand {
       gap: 8px;
     }
-    .aq-landing-header .site-title {
-      gap: 8px;
+    .aq-landing-header .brand img {
+      width: 32px;
+      height: 32px;
     }
-    .aq-landing-header .links {
-      gap: 12px;
+    .aq-landing-header .site-link {
+      padding: 0 10px;
     }
-    .aq-landing-header .links .hide-narrow {
+  }
+  @media (max-width: 56rem) {
+    .aq-landing-header nav {
       display: none;
     }
+    .aq-landing-header .site-link {
+      margin-inline-start: auto;
+    }
   }
-  /* Logo, 144 px wordmark, Plugins and GitHub need about 365 px: below 24rem only the logo stays visible and the
-     name stays for screen readers. */
-  @media (max-width: 24rem) {
-    .aq-landing-header .site-title span {
+  /* Logo, wordmark and button need about 360 px: below that only the logo stays visible, the name for screen readers. */
+  @media (max-width: 22.9rem) {
+    .aq-landing-header .brand span {
       position: absolute;
       width: 1px;
       height: 1px;

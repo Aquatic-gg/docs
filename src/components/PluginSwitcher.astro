@@ -274,6 +274,12 @@ const sections = [
   aq-plugin-switcher[data-variant='header'] .trigger {
     width: min(14rem, 24vw);
   }
+  /* A tablet's bar: the logo, the search and the theme leave the switcher this much */
+  @media (min-width: 50rem) and (max-width: 56rem) {
+    aq-plugin-switcher[data-variant='header'] .trigger {
+      width: 21vw;
+    }
+  }
   .trigger .name {
     flex: 1;
     overflow: hidden;

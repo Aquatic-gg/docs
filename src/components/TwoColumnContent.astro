@@ -1,0 +1,29 @@
+---
+// Starlight's two columns between the surface (top of the page) and the sea floor with the site's footer (its end).
+// The landing brings its own sea.
+import Default from '@astrojs/starlight/components/TwoColumnContent.astro';
+import { discord, githubDocs, website } from '../data/links.mjs';
+
+const isLanding = Astro.url.pathname === '/';
+---
+
+{!isLanding && <div class="aq-surface" aria-hidden="true"><i></i><i></i><i></i><i></i></div>}
+<Default {...Astro.props}>
+  <slot name="right-sidebar" slot="right-sidebar" />
+  <slot />
+</Default>
+{
+  !isLanding && (
+    <footer class="aq-seabed">
+      <div class="aq-foot">
+        <a class="site" href={website}>
+          <img src="/aquatic.svg" alt="" width="32" height="32" />
+          aquatic.gg
+        </a>
+        <a href={discord}>Discord</a>
+        <a href={githubDocs}>GitHub</a>
+        <p>Not affiliated with Mojang or Microsoft.</p>
+      </div>
+    </footer>
+  )
+}

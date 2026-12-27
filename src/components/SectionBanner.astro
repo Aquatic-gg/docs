@@ -1,0 +1,28 @@
+---
+// A strip of the sea above the title of a section's first page; the deeper the section, the deeper the picture.
+import { Image } from 'astro:assets';
+import surface from '../assets/sea/banner-surface.webp';
+import reef from '../assets/sea/banner-reef.webp';
+import wall from '../assets/sea/banner-wall.webp';
+import floor from '../assets/sea/banner-floor.webp';
+
+interface Props {
+  section: string;
+}
+
+const pictures = {
+  'getting-started': surface,
+  plugins: reef,
+  waves: wall,
+  contributing: wall,
+  'developer-api': floor,
+  api: floor,
+};
+const picture = pictures[Astro.props.section as keyof typeof pictures];
+---
+
+{picture && (
+  <span class="aq-banner aq-frame" data-pagefind-ignore>
+    <Image src={picture} alt="" loading="eager" fetchpriority="high" widths={[600, 1200]} sizes="(max-width: 52rem) 100vw, 832px" quality={60} />
+  </span>
+)}

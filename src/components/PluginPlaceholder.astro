@@ -13,49 +13,51 @@ interface Props {
 const { name, icon, planned = [] } = Astro.props;
 ---
 
-<section class="aq-soon" aria-labelledby="aq-soon-title">
-  <div class="inner">
-    <div class="head">
-      {icon && <img src={icon} alt="" width="72" height="63" />}
-      <div>
-        <StatusChip status="soon" />
-        <h2 id="aq-soon-title">Documentation coming</h2>
+<section class="aq-soon aq-frame" aria-labelledby="aq-soon-title">
+  <div class="head">
+    {icon && <span class="stage aq-frame"><img src={icon} alt="" width="96" height="84" /></span>}
+    <div>
+      <StatusChip status="soon" />
+      <h2 id="aq-soon-title">Documentation coming</h2>
+    </div>
+  </div>
+  <p class="lead">{name} is still in development. Its documentation appears here once it is released.</p>
+  {
+    planned.length > 0 && (
+      <div class="planned">
+        <p class="label">What is planned</p>
+        <ul>
+          {planned.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
       </div>
-    </div>
-    <p class="lead">{name} is still in development. Its documentation appears here once it is released.</p>
-    {
-      planned.length > 0 && (
-        <div class="planned">
-          <p class="label">What is planned</p>
-          <ul>
-            {planned.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
-    <div class="actions">
-      <a class="primary aq-frame aq-raised" href={discord}>Get notified on Discord</a>
-      <a href="/waves/">How Waves works</a>
-      <a href="/#plugins">All plugins</a>
-    </div>
+    )
+  }
+  <div class="actions">
+    <a class="aq-button" href={discord}>Get notified on Discord</a>
+    <a href="/waves/">How Waves works</a>
+    <a href="/#plugins">All plugins</a>
   </div>
 </section>
 
 <style>
-  /* A flat pixel frame: a 3 px border with notched corners, no shadow. */
   .aq-soon {
-    --n: 3px;
-    margin: 28px 0 8px;
-    padding: var(--n);
-    background: var(--aq-ac);
-    clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+    --frame-line: var(--aq-line-page);
+    --frame-lit: var(--aq-ac);
+    margin: 28px 0 12px;
+    padding: 22px 24px 26px;
+    background-color: var(--aq-note);
+    box-shadow: 0 6px 0 var(--aq-shadow-edge);
   }
-  .inner {
-    padding: 24px 28px 28px;
-    background: var(--aq-note);
-    clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+  .stage {
+    --frame-line: var(--aq-rule-water);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 132px;
+    height: 116px;
+    background-color: var(--aq-water);
   }
   .head {
     display: flex;
@@ -85,10 +87,8 @@ const { name, icon, planned = [] } = Astro.props;
   }
   .label {
     margin: 24px 0 8px;
-    font: 500 12px var(--aq-mf);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--aq-mu);
+    font: 400 var(--aq-d3) / 1.35 var(--aq-df);
+    color: var(--aq-ac);
   }
   ul {
     margin: 0;
@@ -111,23 +111,15 @@ const { name, icon, planned = [] } = Astro.props;
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 20px;
+    align-items: center;
+    gap: 12px 24px;
     margin-top: 28px;
   }
-  .actions a {
+  .actions a:not(.aq-button) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     font-weight: 600;
     color: var(--aq-ac);
-  }
-  .actions a.primary {
-    padding: 0 20px;
-    --frame-line: var(--aq-ac);
-    --frame-lit: var(--aq-lit);
-    --frame-shade: var(--aq-shade);
-    background-color: var(--aq-on);
-    color: var(--aq-ontx);
-    text-decoration: none;
   }
 </style>

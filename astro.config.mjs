@@ -11,7 +11,6 @@ import { noindexPaths } from './src/data/noindex.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { tableScroll } from './src/plugins/tableScroll.mjs';
 import deepSea from './src/styles/deep-sea.theme.json' with { type: 'json' };
-import deepSeaLight from './src/styles/deep-sea-light.theme.json' with { type: 'json' };
 
 const docsRoot = fileURLToPath(new URL('./src/content/docs', import.meta.url));
 const legacyDirs = {
@@ -96,44 +95,47 @@ export default defineConfig({
       title: 'Aquatic Docs',
       favicon: '/favicon.svg',
       head,
-      customCss: ['./src/styles/dive-cover.css', './src/styles/tokens.css', './src/styles/frame.css', './src/styles/frame-docs.css', './src/styles/fonts.css', './src/styles/theme.css'],
+      customCss: ['./src/styles/dive-cover.css', './src/styles/tokens.css', './src/styles/frame.css', './src/styles/frame-docs.css', './src/styles/button.css', './src/styles/fonts.css', './src/styles/theme.css', './src/styles/water.css'],
       components: {
         Head: './src/components/Head.astro',
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
         SiteTitle: './src/components/SiteTitle.astro',
+        SocialIcons: './src/components/SocialIcons.astro',
+        TwoColumnContent: './src/components/TwoColumnContent.astro',
         PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
         EditLink: './src/components/EditLink.astro',
       },
       expressiveCode: {
-        themes: [deepSea, deepSeaLight].map((theme) => ExpressiveCodeTheme.fromJSONString(JSON.stringify(theme))),
+        // One theme: code is dark in both themes of the site.
+        themes: [ExpressiveCodeTheme.fromJSONString(JSON.stringify(deepSea))],
         useStarlightUiThemeColors: false,
         styleOverrides: {
           borderRadius: '0px',
           borderWidth: '2px',
-          borderColor: ['#27435f', '#a9c0d3'],
-          scrollbarThumbColor: ['#5a7d9f', '#5d7791'],
-          scrollbarThumbHoverColor: ['#7fdffe', '#1d4fc4'],
+          borderColor: '#27435f',
+          scrollbarThumbColor: '#5a7d9f',
+          scrollbarThumbHoverColor: '#7fdffe',
           codeFontFamily: "'JetBrains Mono Variable', 'JetBrains Mono Fallback', ui-monospace, monospace",
           codeFontSize: '14px',
           codeLineHeight: '1.75',
           frames: {
             frameBoxShadowCssValue: 'none',
-            editorTabBarBackground: ['#040d17', '#dbe9f5'],
+            editorTabBarBackground: '#040d17',
             editorTabBarBorderColor: 'transparent',
-            editorTabBarBorderBottomColor: ['#27435f', '#a9c0d3'],
-            editorActiveTabBackground: ['#040d17', '#e8f2fa'],
-            editorActiveTabForeground: ['#b5c7d9', '#2c4660'],
+            editorTabBarBorderBottomColor: '#27435f',
+            editorActiveTabBackground: '#040d17',
+            editorActiveTabForeground: '#b5c7d9',
             editorActiveTabBorderColor: 'transparent',
             editorActiveTabIndicatorTopColor: 'transparent',
-            editorActiveTabIndicatorBottomColor: ['#7fdffe', '#1d4fc4'],
-            terminalTitlebarBackground: ['#040d17', '#dbe9f5'],
-            terminalTitlebarForeground: ['#b5c7d9', '#2c4660'],
-            terminalTitlebarBorderBottomColor: ['#27435f', '#a9c0d3'],
-            terminalBackground: ['#040d17', '#e8f2fa'],
-            inlineButtonForeground: ['#e8f1f8', '#0b2238'],
-            inlineButtonBackground: ['#47698c', '#c4d6e5'],
+            editorActiveTabIndicatorBottomColor: '#7fdffe',
+            terminalTitlebarBackground: '#040d17',
+            terminalTitlebarForeground: '#b5c7d9',
+            terminalTitlebarBorderBottomColor: '#27435f',
+            terminalBackground: '#040d17',
+            inlineButtonForeground: '#e8f1f8',
+            inlineButtonBackground: '#47698c',
           },
         },
       },

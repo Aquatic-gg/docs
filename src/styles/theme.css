@@ -308,10 +308,48 @@ header.header kbd {
   color: var(--aq-hd-mu);
 }
 
-/* Sidebar: a solid board beside the water, a depth label per group, 44 px items */
+/* Sidebar: a depth label per group, 44 px items. On a phone the menu is a solid board; beside the article it stands in
+   the water itself and, like "On this page", ends above the sea floor instead of cutting through it. */
 #starlight__sidebar {
   background: var(--aq-side);
-  border-inline-end: 2px solid var(--aq-ln);
+}
+@media (min-width: 50rem) {
+  .page {
+    --aq-bars: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height));
+    position: relative;
+  }
+  nav.sidebar {
+    position: absolute;
+    inset-block: var(--aq-bars) var(--aq-sea-end);
+    inset-inline-start: 0;
+    width: var(--sl-sidebar-width);
+  }
+  #starlight__sidebar {
+    position: sticky;
+    inset-block: var(--aq-bars) auto;
+    max-height: calc(100vh - var(--aq-bars));
+    background: transparent;
+    border: 0;
+  }
+  /* The first label stands below the waves, on the line of the breadcrumb. */
+  .sidebar-content {
+    padding-top: 54px;
+  }
+  /* "On this page" as a bar (below 72rem) runs over the menu's column too. */
+  mobile-starlight-toc nav::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 100%;
+    width: var(--sl-sidebar-width);
+    height: var(--sl-mobile-toc-height);
+    background: inherit;
+    border-bottom: 1px solid var(--sl-color-hairline-shade);
+  }
+  /* A short article still leaves the menu a whole window above the sea floor. */
+  [data-has-sidebar] .main-frame > :has(> .main-pane) {
+    min-height: calc(100vh - var(--aq-bars));
+  }
 }
 .sidebar-content ul.top-level > li > details > summary {
   padding-top: 18px;
@@ -754,7 +792,7 @@ header.header kbd {
   header.header {
     padding-inline: calc(var(--sl-nav-pad-x) + var(--aq-page-gutter));
   }
-  .sidebar-pane {
+  nav.sidebar {
     inset-inline-start: var(--aq-page-gutter);
   }
   .main-frame {

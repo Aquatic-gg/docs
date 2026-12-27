@@ -88,6 +88,13 @@ main > .content-panel + .content-panel {
 }
 
 /* The end of the water column: the sea floor with the site's footer in the rock below it */
+:root {
+  /* floor, footer line and its padding: how far above the page's end the sidebar stops (theme.css) */
+  --aq-sea-end: calc(32px * 9 + 14px + 44px + 22px);
+}
+:root[data-theme='light'] {
+  --aq-sea-end: calc(32px * 9 + 14px + 44px + 22px + 96px);
+}
 .aq-seabed {
   --block: 32px;
   position: relative;
@@ -166,9 +173,17 @@ main > .content-panel + .content-panel {
   margin-inline-start: auto;
   color: var(--aq-haze-dim);
 }
-@media (min-width: 72rem) {
-  .aq-seabed {
-    padding-inline: 3rem;
+/* Beside a sidebar the footer spans the whole frame, from the logo of the bar to its last button. */
+@media (min-width: 50rem) {
+  [data-has-sidebar] .aq-seabed {
+    margin-inline-start: calc(-1 * var(--sl-sidebar-width));
+    padding-inline: var(--sl-nav-pad-x);
+  }
+}
+/* Without one (404) nothing holds it in the frame of the bar. */
+@media (min-width: 90rem) {
+  :root:not([data-has-sidebar]) .aq-seabed {
+    padding-inline: calc(var(--sl-nav-pad-x) + var(--aq-page-gutter));
   }
 }
 @media (max-width: 40rem) {
@@ -284,6 +299,10 @@ main > .content-panel + .content-panel {
 }
 
 @media (forced-colors: active) {
+  :root,
+  :root[data-theme='light'] {
+    --aq-sea-end: calc(14px + 44px + 22px);
+  }
   .aq-surface,
   .aq-seabed::before,
   .aq-seabed::after {

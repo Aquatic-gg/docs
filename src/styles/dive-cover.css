@@ -1,0 +1,95 @@
+/* The water between aquatic.gg and docs.aquatic.gg. The same file serves both sites, together with dive-cover.js: keep the two copies equal.
+   One sheet of water, one screen tall, with a wave on its top edge and on its bottom edge. Leaving a site it rises from below and fills
+   the screen (out); on the other site it is there from the first paint (hold) and goes on up until its lower edge has left the screen (in).
+   The state is html[data-dive-cover], set by the script; the sheet is html::before, its bubbles are html::after. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-dive-cover] {
+    --dive-cell: 6px;
+    --dive-screen: 100vh;
+    --dive-edge: calc(22 * var(--dive-cell));
+    --dive-drift: calc(16 * var(--dive-cell));
+  }
+
+  @supports (height: 100lvh) {
+    [data-dive-cover] { --dive-screen: 100lvh; }
+  }
+
+  @media (max-width: 640px) {
+    [data-dive-cover] { --dive-cell: 4px; }
+  }
+
+  [data-dive-cover]::before,
+  [data-dive-cover]::after {
+    content: '';
+    position: fixed;
+    z-index: 2147483647;
+    left: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  [data-dive-cover]::before {
+    top: calc(-1 * var(--dive-edge));
+    width: calc(100% + var(--dive-drift));
+    height: calc(var(--dive-screen) + 2 * var(--dive-edge));
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22' shape-rendering='crispEdges'%3E%3Cpath fill='%23eaf6fd' d='M5 3h1v1h-1zM14 3h1v1h-1zM31 8h1v1h-1zM40 3h1v1h-1zM58 1h1v1h-1zM66 4h1v1h-1zM83 6h1v1h-1z'/%3E%3Cpath fill='%23eaf6fd' d='M0 22V3H2V4H4V5H6V4H10V5H12V6H16V4H20V5H22V6H26V7H28V9H30V10H32V9H34V7H40V6H42V5H46V7H50V6H52V4H58V3H60V2H62V3H64V6H66V7H68V6H70V7H72V8H76V6H80V7H82V8H92V7H94V5H96V22z'/%3E%3Cpath fill='%23b2fcfe' d='M0 22V4H2V5H4V6H6V5H10V6H12V7H16V5H20V6H22V7H26V8H28V10H30V11H32V10H34V8H40V7H42V6H46V8H50V7H52V5H58V4H60V3H62V4H64V7H66V8H68V7H70V8H72V9H76V7H80V8H82V9H92V8H94V6H96V22z'/%3E%3Cpath fill='%237fdffe' d='M0 22V5H2V6H4V7H6V6H10V7H12V8H16V6H20V7H22V8H26V9H28V11H30V12H32V11H34V9H40V8H42V7H46V9H50V8H52V6H58V5H60V4H62V5H64V8H66V9H68V8H70V9H72V10H76V8H80V9H82V10H92V9H94V7H96V22z'/%3E%3Cpath fill='%2349afd8' d='M0 22V7H2V8H4V9H6V8H10V9H12V10H16V8H20V9H22V10H26V11H28V13H30V14H32V13H34V11H40V10H42V9H46V11H50V10H52V8H58V7H60V6H62V7H64V10H66V11H68V10H70V11H72V12H76V10H80V11H82V12H92V11H94V9H96V22z'/%3E%3Cpath fill='%233182b3' d='M0 22V10H2V12H8V11H10V13H14V14H16V11H18V12H22V14H24V13H26V15H28V16H30V18H32V16H34V15H36V14H38V15H40V13H44V12H46V15H48V14H52V11H54V12H56V11H60V9H62V11H64V13H66V15H68V13H70V15H74V16H76V13H78V14H82V16H84V15H86V16H88V15H90V16H92V14H94V13H96V22z'/%3E%3Cpath fill='%2312467a' d='M0 22V14H2V16H8V15H10V17H14V18H16V15H18V16H22V18H24V17H26V19H28V20H30V22H32V20H34V19H36V18H38V19H40V17H44V16H46V19H48V18H52V15H54V16H56V15H60V13H62V15H64V17H66V19H68V17H70V19H74V20H76V17H78V18H82V20H84V19H86V20H88V19H90V20H92V18H94V17H96V22z'/%3E%3C/svg%3E") 0 0 / calc(96 * var(--dive-cell)) var(--dive-edge) repeat-x,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22' shape-rendering='crispEdges'%3E%3Cpath fill='%23b2fcfe' d='M5 19h1v1h-1zM14 16h1v1h-1zM31 17h1v1h-1zM40 22h1v1h-1zM58 17h1v1h-1zM66 17h1v1h-1zM83 20h1v1h-1z'/%3E%3Cpath fill='%23eaf6fd' d='M0 0V17H4V18H6V17H8V15H10V13H14V14H16V13H20V15H22V17H26V16H28V15H30V16H32V17H34V16H38V18H40V20H42V19H44V18H46V17H50V16H52V14H56V15H58V16H60V15H68V14H70V13H74V15H76V17H82V19H86V18H88V16H92V17H96V0z'/%3E%3Cpath fill='%23b2fcfe' d='M0 0V16H4V17H6V16H8V14H10V12H14V13H16V12H20V14H22V16H26V15H28V14H30V15H32V16H34V15H38V17H40V19H42V18H44V17H46V16H50V15H52V13H56V14H58V15H60V14H68V13H70V12H74V14H76V16H82V18H86V17H88V15H92V16H96V0z'/%3E%3Cpath fill='%237fdffe' d='M0 0V15H4V16H6V15H8V13H10V11H14V12H16V11H20V13H22V15H26V14H28V13H30V14H32V15H34V14H38V16H40V18H42V17H44V16H46V15H50V14H52V12H56V13H58V14H60V13H68V12H70V11H74V13H76V15H82V17H86V16H88V14H92V15H96V0z'/%3E%3Cpath fill='%233f9cc7' d='M0 0V14H4V15H6V14H8V12H10V10H14V11H16V10H20V12H22V14H26V13H28V12H30V13H32V14H34V13H38V15H40V17H42V16H44V15H46V14H50V13H52V11H56V12H58V13H60V12H68V11H70V10H74V12H76V14H82V16H86V15H88V13H92V14H96V0z'/%3E%3Cpath fill='%233182b3' d='M0 0V12H2V11H4V13H6V11H8V10H10V7H12V8H18V7H20V10H22V11H24V12H26V10H32V12H34V10H36V11H38V12H40V15H42V13H46V11H48V12H50V10H52V9H54V8H56V10H62V9H64V10H66V9H70V7H72V8H74V9H76V12H78V11H80V12H82V13H84V14H86V12H88V11H90V10H92V12H94V11H96V0z'/%3E%3Cpath fill='%2312467a' d='M0 0V9H2V8H4V10H6V8H8V7H10V4H12V5H18V4H20V7H22V8H24V9H26V7H32V9H34V7H36V8H38V9H40V12H42V10H46V8H48V9H50V7H52V6H54V5H56V7H62V6H64V7H66V6H70V4H72V5H74V6H76V9H78V8H80V9H82V10H84V11H86V9H88V8H90V7H92V9H94V8H96V0z'/%3E%3Cpath fill='%230a2440' d='M0 0V5H2V4H4V6H6V4H8V3H10V0H12V1H18V0H20V3H22V4H24V5H26V3H32V5H34V3H36V4H38V5H40V8H42V6H46V4H48V5H50V3H52V2H54V1H56V3H62V2H64V3H66V2H70V0H72V1H74V2H76V5H78V4H80V5H82V6H84V7H86V5H88V4H90V3H92V5H94V4H96V0z'/%3E%3C/svg%3E") 0 100% / calc(96 * var(--dive-cell)) var(--dive-edge) repeat-x,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100' preserveAspectRatio='none'%3E%3ClinearGradient id='r' x2='0' y2='1'%3E%3Cstop stop-color='%237fdffe' stop-opacity='0'/%3E%3Cstop offset='.12' stop-color='%237fdffe' stop-opacity='.3'/%3E%3Cstop offset='.8' stop-color='%237fdffe' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23r)' opacity='0.7' d='M24 0h9l-26 100h-17.099999999999998z'/%3E%3Cpath fill='url(%23r)' opacity='0.5' d='M43 0h4l-26 100h-7.6z'/%3E%3Cpath fill='url(%23r)' opacity='0.8' d='M72 0h14l-26 100h-26.599999999999998z'/%3E%3Cpath fill='url(%23r)' opacity='0.5' d='M101 0h5l-26 100h-9.5z'/%3E%3Cpath fill='url(%23r)' opacity='0.65' d='M127 0h10l-26 100h-19z'/%3E%3Cpath fill='url(%23r)' opacity='0.5' d='M156 0h6l-26 100h-11.399999999999999z'/%3E%3C/svg%3E") 0 var(--dive-edge) / 100% var(--dive-screen) no-repeat,
+      linear-gradient(#12467a, #0a2440) 0 var(--dive-edge) / 100% var(--dive-screen) no-repeat;
+  }
+
+  [data-dive-cover]::after {
+    top: 0;
+    width: 100%;
+    height: calc(1.5 * var(--dive-screen));
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 144' shape-rendering='crispEdges'%3E%3Cpath fill='%23b9e6ff' d='M7 12h2v1h-2zM7 15h2v1h-2zM6 13h1v2h-1zM9 13h1v2h-1zM7 13h1v1h-1zM22 40h1v1h-1zM22 42h1v1h-1zM21 41h1v1h-1zM23 41h1v1h-1zM33 7h2v2h-2zM45 62h3v1h-3zM45 66h3v1h-3zM44 63h1v3h-1zM48 63h1v3h-1zM45 63h1v1h-1zM59 25h1v1h-1zM59 27h1v1h-1zM58 26h1v1h-1zM60 26h1v1h-1zM71 88h2v1h-2zM71 91h2v1h-2zM70 89h1v2h-1zM73 89h1v2h-1zM71 89h1v1h-1zM84 50h2v2h-2zM98 14h1v1h-1zM98 16h1v1h-1zM97 15h1v1h-1zM99 15h1v1h-1zM14 78h1v1h-1zM14 80h1v1h-1zM13 79h1v1h-1zM15 79h1v1h-1zM31 101h4v1h-4zM31 106h4v1h-4zM30 102h1v4h-1zM35 102h1v4h-1zM31 102h1v1h-1zM52 118h2v2h-2zM77 5h2v2h-2zM3 55h2v2h-2zM64 70h2v2h-2zM38 30h2v2h-2zM113 36h4v1h-4zM113 41h4v1h-4zM112 37h1v4h-1zM117 37h1v4h-1zM113 37h1v1h-1zM125 92h1v1h-1zM125 94h1v1h-1zM124 93h1v1h-1zM126 93h1v1h-1zM139 20h2v2h-2zM149 66h2v1h-2zM149 69h2v1h-2zM148 67h1v2h-1zM151 67h1v2h-1zM149 67h1v1h-1zM104 74h2v2h-2zM119 122h2v1h-2zM119 125h2v1h-2zM118 123h1v2h-1zM121 123h1v2h-1zM119 123h1v1h-1zM91 104h1v1h-1zM91 106h1v1h-1zM90 105h1v1h-1zM92 105h1v1h-1zM152 110h2v2h-2zM131 53h2v2h-2zM19 129h2v2h-2zM69 134h1v1h-1zM69 136h1v1h-1zM68 135h1v1h-1zM70 135h1v1h-1zM146 137h1v1h-1zM146 139h1v1h-1zM145 138h1v1h-1zM147 138h1v1h-1zM109 100h2v2h-2z'/%3E%3C/svg%3E") 0 0 / calc(160 * var(--dive-cell)) calc(144 * var(--dive-cell));
+    opacity: 0.5;
+  }
+
+  /* Without a word from the script the water leaves on its own. */
+  [data-dive-cover='hold']::before { animation: dive-sheet-in 700ms cubic-bezier(0.5, 0, 0.5, 1) 1500ms both; }
+  [data-dive-cover='hold']::after { animation: dive-bubbles-in 700ms cubic-bezier(0.4, 0, 0.6, 1) 1500ms both, dive-bubbles-rise 4s linear; }
+
+  [data-dive-cover='in']::before { animation: dive-drain 700ms cubic-bezier(0.5, 0, 0.5, 1) both; }
+  [data-dive-cover='in']::after { animation: dive-bubbles-drain 700ms cubic-bezier(0.4, 0, 0.6, 1) both, dive-bubbles-rise 4s linear; }
+
+  [data-dive-cover='out']::before { animation: dive-fill 450ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+  [data-dive-cover='out']::after { animation: dive-bubbles-fill 450ms cubic-bezier(0.3, 0, 0.2, 1) both, dive-bubbles-rise 4s linear; }
+}
+
+@keyframes dive-fill {
+  from { transform: translate3d(calc(-1 * var(--dive-drift)), calc(100% - var(--dive-edge)), 0); }
+  to { transform: none; }
+}
+
+@keyframes dive-drain {
+  from { transform: none; }
+  to { transform: translate3d(calc(-1 * var(--dive-drift)), calc(-100% + var(--dive-edge)), 0); }
+}
+
+@keyframes dive-sheet-in {
+  from { transform: none; }
+  to { transform: translate3d(calc(-1 * var(--dive-drift)), calc(-100% + var(--dive-edge)), 0); }
+}
+
+@keyframes dive-bubbles-fill {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes dive-bubbles-drain {
+  from { transform: none; }
+  70% { opacity: 0.5; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes dive-bubbles-in {
+  from { transform: none; }
+  70% { opacity: 0.5; }
+  to { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes dive-bubbles-rise {
+  to { translate: 0 calc(-24 * var(--dive-cell)); }
+}

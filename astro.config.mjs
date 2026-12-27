@@ -96,8 +96,9 @@ export default defineConfig({
       title: 'Aquatic Docs',
       favicon: '/favicon.svg',
       head,
-      customCss: ['./src/styles/tokens.css', './src/styles/frame.css', './src/styles/frame-docs.css', './src/styles/fonts.css', './src/styles/theme.css'],
+      customCss: ['./src/styles/dive-cover.css', './src/styles/tokens.css', './src/styles/frame.css', './src/styles/frame-docs.css', './src/styles/fonts.css', './src/styles/theme.css'],
       components: {
+        Head: './src/components/Head.astro',
         Header: './src/components/Header.astro',
         Sidebar: './src/components/Sidebar.astro',
         SiteTitle: './src/components/SiteTitle.astro',

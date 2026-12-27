@@ -1,0 +1,9 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+import cover from '../scripts/dive-cover.js?url&no-inline';
+import { websiteOrigins } from '../data/links.mjs';
+---
+
+{/* First of all: a visitor from the website arrives under water, and has to do so before anything is painted. */}
+<script is:inline src={cover} data-peers={websiteOrigins.join(' ')}></script>
+<Default {...Astro.props}><slot /></Default>

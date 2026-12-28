@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import floor from '../assets/sea/banner-floor.webp';
+import floor from '../assets/sea/banner-floor-2160.webp';
 import { categories } from '../data/plugins.mjs';
 import { discord } from '../data/links.mjs';
 
@@ -16,7 +16,7 @@ const frontmatter = {
 <StarlightPage frontmatter={frontmatter}>
   <div class="lost">
     <div class="aq-banner aq-frame not-content">
-      <Image src={floor} alt="" loading="eager" widths={[600, 1200]} sizes="(max-width: 72rem) 100vw, 1080px" quality={60} />
+      <Image src={floor} alt="" loading="eager" widths={[640, 1200, 2160]} sizes="(max-width: 72rem) 100vw, 1080px" quality={82} />
     </div>
     <p class="say">It may have moved. Search the docs, pick a plugin below, or ask on Discord.</p>
     <p class="actions">

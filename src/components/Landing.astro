@@ -6,43 +6,35 @@ import { discord, githubDocs, website } from '../data/links.mjs';
 import { statusOrder, statusInfo } from '../data/status.mjs';
 import { pluginStatuses } from '../data/pluginStatus';
 import StatusChip from './StatusChip.astro';
-import hero from '../assets/sea/hero.webp';
-import heroTall from '../assets/sea/hero-tall.webp';
-import turtle from '../assets/sea/turtle.webp';
-import reef from '../assets/sea/reef.webp';
-import floor from '../assets/sea/floor.webp';
-import viewSurface from '../assets/sea/view-surface.webp';
-import viewReef from '../assets/sea/view-reef.webp';
-import viewWall from '../assets/sea/view-wall.webp';
-import viewFloor from '../assets/sea/view-floor.webp';
+import SeaPicture from './SeaPicture.astro';
 
 // The plugin list lives in src/data/plugins.mjs; the header switcher is built from the same list. The status of each
 // plugin comes from the frontmatter of its index page.
 const statuses = await pluginStatuses();
 
+// How wide the hero's picture is drawn: as .sea in landing.css, and 3 % more, because it drifts.
+const heroSizes = 'max(103vw, clamp(1355px, 168.5svh, 1795px))';
+
 // The four ways into the documentation, each a window into the sea at the depth of its pages.
 const doors = [
-  { id: 'getting-started', href: '/getting-started/', title: 'Getting started', text: 'Install a plugin, start the server, change your first option.', view: viewSurface },
-  { id: 'plugins', href: '#plugins', title: 'Plugins', text: 'Every plugin with its options, commands and permissions.', view: viewReef },
-  { id: 'waves', href: '/waves/', title: 'Waves', text: 'The framework under every plugin, module by module.', view: viewWall },
-  { id: 'developer-api', href: '/developer-api/', title: 'Developer API', text: 'Build your own plugin on Waves, in Kotlin.', view: viewFloor },
+  { id: 'getting-started', href: '/getting-started/', title: 'Getting started', text: 'Install a plugin, start the server, change your first option.', view: 'view-surface' },
+  { id: 'plugins', href: '#plugins', title: 'Plugins', text: 'Every plugin with its options, commands and permissions.', view: 'view-reef' },
+  { id: 'waves', href: '/waves/', title: 'Waves', text: 'The framework under every plugin, module by module.', view: 'view-wall' },
+  { id: 'developer-api', href: '/developer-api/', title: 'Developer API', text: 'Build your own plugin on Waves, in Kotlin.', view: 'view-floor' },
 ];
 ---
 
 <div class="aq-landing not-content">
   <section class="hero">
     <div class="sea" aria-hidden="true">
-      <picture>
-        <source media="(max-width: 40rem)" srcset={heroTall.src} width={heroTall.width} height={heroTall.height} />
-        <img src={hero.src} width={hero.width} height={hero.height} alt="" fetchpriority="high" />
-      </picture>
-      <i class="swell"></i>
+      <SeaPicture name="hero" sizes={heroSizes} phone="hero-tall" phoneSizes="max(103vw, 475px)" fetchpriority="high" />
+      <SeaPicture class="swell" name="swell" sizes={heroSizes} loading="lazy" decoding="async" />
       <i class="ray"></i><i class="ray"></i><i class="ray"></i>
     </div>
     <div class="bubbles" aria-hidden="true">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
-    <img class="turtle" src={turtle.src} width={turtle.width} height={turtle.height} alt="" />
+    <SeaPicture class="turtle" name="turtle" sizes="(max-width: 52rem) clamp(180px, 42vw, 242px), (max-width: 64rem) 340px, min(36vw, 560px)" />
     <div class="wrap">
       <div class="hero-copy">
         <h1 id="_top">Every option, <span>documented.</span></h1>
@@ -63,7 +55,7 @@ const doors = [
     {
       doors.map((door) => (
         <a class="door aq-lift" href={door.href}>
-          <span class="view"><img src={door.view.src} width={door.view.width} height={door.view.height} alt="" loading="lazy" decoding="async" /></span>
+          <span class="view"><SeaPicture name={door.view} sizes="(max-width: 40rem) 220px, (max-width: 72rem) 48vw, 320px" loading="lazy" decoding="async" /></span>
           <span class="door-text">
             <span class="depth">{sectionDepth(door.id)}</span>
             <b>{door.title}</b>
@@ -123,7 +115,7 @@ const doors = [
   </section>
 
   <section id="plugins" class="band plugins">
-    <img class="reef" src={reef.src} width={reef.width} height={reef.height} alt="" loading="lazy" decoding="async" />
+    <SeaPicture class="reef" name="reef" sizes="max(100vw, 1180px)" phone="reef-tall" phoneSizes="640px" loading="lazy" decoding="async" />
     <div class="wrap">
       <p class="tag">20 m / the plugins</p>
       <h2>One framework, and everything built on it</h2>
@@ -202,7 +194,7 @@ const doors = [
   </section>
 
   <section class="floor">
-    <img src={floor.src} width={floor.width} height={floor.height} alt="" loading="lazy" decoding="async" />
+    <SeaPicture name="floor" sizes="max(100vw, 1268px)" phone="floor-tall" phoneSizes="640px" loading="lazy" decoding="async" />
     <div class="wrap">
       <h2>Reached the bottom?</h2>
       <p class="sub">If the answer is not down here, ask us on Discord.</p>
@@ -212,7 +204,7 @@ const doors = [
 
   <footer class="foot">
     <div class="wrap foot-row">
-      <span class="foot-brand"><img src="/aquatic.svg" alt="" width="20" height="20" />Aquatic</span>
+      <span class="foot-brand"><img src="/aquatic.svg" alt="" width="26" height="26" />Aquatic</span>
       <a href={website}>aquatic.gg</a>
       <a href={discord}>Discord</a>
       <a href={githubDocs}>GitHub</a>

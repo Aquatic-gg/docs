@@ -20,9 +20,11 @@ html:has(.aq-landing) body {
 .aq-landing {
   /* The water below the hero, from the colour the picture ends in to the one the sea floor starts with */
   --floor-top: #050a20;
+  /* Height of the hero */
+  --h: clamp(740px, 92svh, 980px);
   position: relative;
   margin-inline: calc(50% - 50vw);
-  background: linear-gradient(#135083, var(--aq-water) 900px, #0c2f57 45%, var(--aq-dusk) 70%, #06112a 85%, var(--floor-top));
+  background: linear-gradient(#135083 var(--h), var(--aq-water) calc(var(--h) + 500px), #0c2f57 45%, var(--aq-dusk) 70%, #06112a 85%, var(--floor-top));
   font-family: var(--aq-bf);
   line-height: 1.6;
   color: var(--aq-white);
@@ -79,9 +81,13 @@ html:has(.aq-landing) body {
   min-width: 0;
 }
 
+/* A picture only offers its files; the image inside it is what gets laid out */
+.aq-landing picture {
+  display: contents;
+}
+
 /* Hero -------------------------------------------------------------------------------------------------------------- */
 .aq-landing .hero {
-  --h: clamp(740px, 92svh, 980px);
   position: relative;
   height: var(--h);
   overflow: clip;
@@ -101,11 +107,11 @@ html:has(.aq-landing) body {
   width: 100%;
   height: 100%;
 }
-.aq-landing .swell {
+/* The waterline a moment later, over the same place of the picture */
+.aq-landing .sea .swell {
   position: absolute;
   inset: 31.11% 0 auto;
   height: 13.34%;
-  background: url('../assets/sea/swell.webp') 0 0 / 100% 100% no-repeat;
   opacity: 0;
 }
 .aq-landing .ray {
@@ -567,7 +573,7 @@ html:has(.aq-landing) body {
   overflow: clip;
   text-align: center;
 }
-.aq-landing .floor > img {
+.aq-landing .floor img {
   display: block;
   width: 100%;
   height: auto;
@@ -687,7 +693,7 @@ html:has(.aq-landing) body {
   .aq-landing .wrap {
     padding: 0 16px;
   }
-  .aq-landing .hero {
+  .aq-landing {
     --h: 880px;
   }
   .aq-landing .sea {
@@ -697,8 +703,7 @@ html:has(.aq-landing) body {
     left: calc((100vw - var(--w)) * 0.5);
     aspect-ratio: 800 / 1674;
   }
-  .aq-landing .swell,
-  .aq-landing .ray {
+  .aq-landing .sea :is(.swell, .ray) {
     display: none;
   }
   .aq-landing .hero-copy {
@@ -758,8 +763,14 @@ html:has(.aq-landing) body {
   .aq-landing .stage {
     height: 104px;
   }
-  .aq-landing .floor > img {
-    min-height: 620px;
+  /* cut to the parts of the pictures a phone shows, at the size they have in the whole ones */
+  .aq-landing .reef {
+    width: 640px;
+    mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent), linear-gradient(90deg, rgb(0 0 0 / 78%), #000 17%);
+  }
+  .aq-landing .floor img {
+    width: 100%;
+    height: 620px;
   }
 }
 
@@ -774,10 +785,10 @@ html:has(.aq-landing) body {
   .aq-landing .ray {
     animation: aq-ray 9s ease-in-out infinite alternate;
   }
-  .aq-landing .ray:nth-of-type(3) {
+  .aq-landing .ray:nth-of-type(2) {
     animation-delay: -4s;
   }
-  .aq-landing .ray:nth-of-type(4) {
+  .aq-landing .ray:nth-of-type(3) {
     animation-delay: -7s;
   }
   .aq-landing .bubbles i {
@@ -806,12 +817,17 @@ html:has(.aq-landing) body {
   }
   /* Parallax while the page dives: the picture sinks slower than the page, the turtle a little faster */
   @supports (animation-timeline: scroll()) {
-    .aq-landing .hero picture {
-      display: block;
-      height: 100%;
+    .aq-landing .sea img {
       animation: aq-sink linear both;
       animation-timeline: scroll(root);
       animation-range: 0 900px;
+    }
+    .aq-landing .sea .swell {
+      animation:
+        aq-swell 5.2s ease-in-out infinite alternate,
+        aq-sink linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 900px;
     }
     .aq-landing .bubbles {
       animation: aq-rise linear both;

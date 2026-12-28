@@ -1,7 +1,7 @@
 """Regenerates the brand files in public/ from the Aquatic pixel emblem (public/aquatic.svg), its 16 px drawing
 (public/favicon.svg) and the Monocraft display font.
 
-    node scripts/build-icons.mjs              # scripts/icons/aquatic*.txt -> public/aquatic*.svg, public/favicon.svg
+    node scripts/build-icons.mjs              # scripts/icons/aquatic*.txt -> public/aquatic.svg, public/favicon.svg
     python scripts/brand-assets.py            # needs: pip install pillow fonttools brotli
 
 Writes favicon-32.png and favicon.ico (16/32/48) from the small drawing, apple-touch-icon.png, the manifest icons
@@ -66,8 +66,9 @@ def og() -> Image.Image:
     d.fontmode = '1'
     d.rectangle([0, 520, 1199, 629], fill=BAND)
     d.rectangle([0, 516, 1199, 519], fill=WATERLINE)
-    art = emblem.at(15)
-    im.paste(art, (96, 165), art)
+    art = emblem.at(12)
+    # one empty pixel around the drop: 84 puts its edge above the address at 96
+    im.paste(art, (84, 159), art)
     d.text((440, 150), 'Aquatic Docs', font=monocraft(72), fill=TEXT)
     d.text((440, 262), 'Minecraft plugin', font=monocraft(36), fill=MUTED)
     d.text((440, 312), 'documentation', font=monocraft(36), fill=MUTED)
@@ -80,8 +81,8 @@ og().save(PUBLIC / 'og.png', optimize=True)
 on_square(32, small.at(2), None).save(PUBLIC / 'favicon-32.png', optimize=True)
 ico = [on_square(16 * s, small.at(s), None) for s in (1, 2, 3)]
 ico[2].save(PUBLIC / 'favicon.ico', format='ICO', sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
-on_square(180, emblem.at(8), BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
-on_square(192, emblem.at(8), BG).save(PUBLIC / 'icon-192.png', optimize=True)
-on_square(512, emblem.at(20), BG).save(PUBLIC / 'icon-512.png', optimize=True)
-# 20 x 20 at 14x is 280 px (diagonal 396), inside the 410 px safe circle of 512; the background bleeds to the edge for any mask.
-on_square(512, emblem.at(14), BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)
+on_square(180, emblem.at(6), BG).save(PUBLIC / 'apple-touch-icon.png', optimize=True)
+on_square(192, emblem.at(6), BG).save(PUBLIC / 'icon-192.png', optimize=True)
+on_square(512, emblem.at(16), BG).save(PUBLIC / 'icon-512.png', optimize=True)
+# The drop's farthest corner is 13.5 px from its centre: at 13x that is 175 px, inside the 205 px radius of the safe circle of 512; the background bleeds to the edge for any mask.
+on_square(512, emblem.at(13), BG).save(PUBLIC / 'icon-maskable-512.png', optimize=True)

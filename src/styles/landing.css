@@ -93,11 +93,12 @@ html:has(.aq-landing) body {
   overflow: clip;
   background: linear-gradient(var(--aq-sky), var(--aq-horizon) 33%, var(--aq-shallows) 36%, var(--aq-shoal) 60%, var(--aq-water));
 }
-/* The picture covers the hero as a box of its own proportions, so the strip of the waterline finds its place in it */
+/* The picture covers the hero as a box of its own proportions, so the strip of the waterline finds its place in it. On a
+   wide window it grows taller than the hero and moves up, so its waterline stays above the words. */
 .aq-landing .sea {
   --w: max(100vw, var(--h) * 16 / 9);
   position: absolute;
-  top: 0;
+  top: calc((var(--h) - var(--w) * 9 / 16) * 0.34);
   left: calc((100vw - var(--w)) * 0.7);
   width: var(--w);
   aspect-ratio: 16 / 9;
@@ -815,23 +816,27 @@ html:has(.aq-landing) body {
   .aq-landing .waves-card:hover .more {
     translate: 6px 0;
   }
-  /* Parallax while the page dives: the picture sinks slower than the page, the turtle a little faster */
+  /* Parallax while the page dives: the picture sinks slower than the page, the bubbles rise. The timeline goes through a
+     property, because the minifier would fold a plain scroll(root) into the shorthand, which browsers then drop. */
   @supports (animation-timeline: scroll()) {
+    .aq-landing .hero {
+      --page-scroll: scroll(root);
+    }
     .aq-landing .sea img {
       animation: aq-sink linear both;
-      animation-timeline: scroll(root);
+      animation-timeline: var(--page-scroll);
       animation-range: 0 900px;
     }
     .aq-landing .sea .swell {
       animation:
         aq-swell 5.2s ease-in-out infinite alternate,
         aq-sink linear both;
-      animation-timeline: auto, scroll(root);
+      animation-timeline: auto, var(--page-scroll);
       animation-range: normal, 0 900px;
     }
     .aq-landing .bubbles {
       animation: aq-rise linear both;
-      animation-timeline: scroll(root);
+      animation-timeline: var(--page-scroll);
       animation-range: 0 900px;
     }
   }

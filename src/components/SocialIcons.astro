@@ -1,0 +1,8 @@
+---
+// The way back to the website stands before the social links, in the header and in the phone's menu.
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { website } from '../data/links.mjs';
+---
+
+<a href={website} class="aq-to-site">aquatic.gg</a>
+<Default {...Astro.props} />

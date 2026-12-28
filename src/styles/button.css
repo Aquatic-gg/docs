@@ -1,0 +1,53 @@
+/* The Website's pixel buttons without their lettering (src/assets/ui, one art pixel = 2 px): the caps keep their size, the
+   plain column between them stretches to the label. 58 px high, like the originals. */
+.aq-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 170px;
+  height: 58px;
+  /* The face sits 6 px above the middle of the picture: its lower edge is the side of the button. */
+  padding: 0 6px 6px;
+  border-style: solid;
+  border-width: 0 24px;
+  border-image: url('../assets/ui/button-primary-rest.png') 0 52 0 60 fill / 0 52px 0 60px stretch;
+  background: none;
+  image-rendering: pixelated;
+  font: 400 var(--aq-size-lg) / 1 var(--aq-df);
+  color: var(--aq-trench);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.aq-button-dark {
+  border-image-source: url('../assets/ui/button-secondary-rest.png');
+  color: var(--aq-white);
+}
+.aq-button:hover {
+  filter: brightness(1.08);
+  text-decoration: none;
+}
+.aq-button:focus-visible {
+  outline: 0;
+  border-image-source: url('../assets/ui/button-primary-focus.png');
+}
+.aq-button-dark:focus-visible {
+  border-image-source: url('../assets/ui/button-secondary-focus.png');
+}
+.aq-button:active {
+  padding-bottom: 2px;
+  border-image-source: url('../assets/ui/button-primary-down.png');
+}
+.aq-button-dark:active {
+  border-image-source: url('../assets/ui/button-secondary-down.png');
+}
+/* Without backgrounds (forced colors, print) the button is a plain outlined box. */
+@media (forced-colors: active) {
+  .aq-button {
+    border: 2px solid LinkText;
+    border-image: none;
+  }
+  .aq-button:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

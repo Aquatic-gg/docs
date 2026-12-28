@@ -29,6 +29,17 @@
   --aq-shelf-shadow: #15344a;
   --aq-treasure: #ffe27a;
 
+  /* The sea in 3D: the sky and the first metres of water until the scene is there, the water behind words, the letters on the wooden sign */
+  --aq-sky: #bfe2ef;
+  --aq-horizon: #deecef;
+  --aq-shallows: #49afd8;
+  --aq-shoal: #3182b3;
+  --aq-sea-veil: #072652;
+  --aq-sign-ink: #1c0d03;
+
+  /* The dark room a rendered portrait stands in */
+  --aq-studio: #040706;
+
   /* Text on dark water */
   --aq-haze: #e8f1f8;
   --aq-haze-soft: #d6e4f0;

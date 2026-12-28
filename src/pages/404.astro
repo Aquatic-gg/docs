@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import floor from '../assets/sea/banner-floor.webp';
 import { categories } from '../data/plugins.mjs';
 import { discord } from '../data/links.mjs';
 
@@ -13,11 +15,14 @@ const frontmatter = {
 
 <StarlightPage frontmatter={frontmatter}>
   <div class="lost">
-    <p>It may have moved. Search the docs, pick a plugin below, or ask on Discord.</p>
+    <div class="aq-banner aq-frame not-content">
+      <Image src={floor} alt="" loading="eager" widths={[600, 1200]} sizes="(max-width: 72rem) 100vw, 1080px" quality={60} />
+    </div>
+    <p class="say">It may have moved. Search the docs, pick a plugin below, or ask on Discord.</p>
     <p class="actions">
-      <button type="button" class="primary aq-frame aq-raised" data-open-search>Search the docs</button>
-      <a class="secondary aq-frame" href="/">Start page</a>
-      <a class="secondary aq-frame" href={discord}>Ask on Discord</a>
+      <button type="button" class="aq-button" data-open-search>Search the docs</button>
+      <a class="aq-button aq-button-dark" href="/">Start page</a>
+      <a class="aq-button aq-button-dark" href={discord}>Ask on Discord</a>
     </p>
 
     <h2 id="plugins">Plugins</h2>
@@ -55,33 +60,14 @@ const frontmatter = {
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-block: 20px 32px;
+    gap: 14px 18px;
+    margin-block: 24px 44px;
   }
-  .primary,
-  .secondary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 17px;
-    --frame-line: var(--aq-ln);
-    --frame-lit: var(--frame-line);
-    --frame-shade: var(--frame-line);
-    font: 600 15px var(--aq-bf);
-    text-decoration: none;
+  .aq-button {
     cursor: pointer;
   }
-  .primary {
-    --frame-line: var(--aq-on);
-    --frame-lit: var(--aq-lit);
-    --frame-shade: var(--aq-shade);
-    background-color: var(--aq-on);
-    color: var(--aq-ontx);
-  }
-  .secondary {
-    --frame-line: var(--aq-ac);
-    background-color: var(--aq-sf);
-    color: var(--aq-tx);
+  .say {
+    font-size: 19px;
   }
   .columns {
     display: grid;
@@ -93,12 +79,10 @@ const frontmatter = {
   }
   h3 {
     margin: 16px 0 6px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--aq-ln);
-    font: 400 12px var(--aq-mf);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--aq-mu);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--aq-line-page);
+    font: 400 var(--aq-d3) / 1.35 var(--aq-df);
+    color: var(--aq-tx);
   }
   ul {
     margin: 0;

@@ -75,6 +75,13 @@ function inspect({ descriptionShare, descriptionFrom }) {
   const toc = document.querySelector('.right-sidebar');
   const barred = [['the sidebar', sidebar], ['"On this page"', toc]].filter(([, el]) => shown(el)).map(([name, el]) => [name, rect(el)]);
 
+  // Beside the article the menu stands in the water: its column ends where the sea floor starts (--aq-sea-end in water.css).
+  const menu = document.querySelector('nav.sidebar');
+  const seabed = document.querySelector('.aq-seabed');
+  if (shown(menu) && shown(seabed) && rect(menu).height > 0 && rect(menu).bottom > rect(seabed).top + 1) {
+    problems.push(`the sidebar's column runs ${round(rect(menu).bottom - rect(seabed).top)} px into the sea floor`);
+  }
+
   const blocks = column ? [...column.querySelectorAll('table, pre, img, svg, iframe, video')].filter((el) => !el.closest('svg') || el.tagName === 'svg') : [];
   for (const block of blocks) {
     if (!shown(block)) continue;

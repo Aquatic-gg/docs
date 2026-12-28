@@ -1,0 +1,880 @@
+/* The landing page: one dive from the sky to the sea floor. The pictures are stills of the Website's own 3D sea
+   (src/assets/sea, see README, "Landing pictures"); everything that moves is CSS and stays still under reduced motion. */
+
+/* Page shell: the sea starts at the top edge, under the floating bar */
+html:has(.aq-landing) :is(.content-panel, .sl-container) {
+  padding: 0;
+  max-width: none;
+}
+html:has(.aq-landing) .main-frame {
+  padding: 0;
+}
+html:has(.aq-landing) .sl-markdown-content {
+  margin: 0;
+}
+html:has(.aq-landing) body {
+  overflow-x: clip;
+  background: var(--aq-abyss);
+}
+
+.aq-landing {
+  /* The water below the hero, from the colour the picture ends in to the one the sea floor starts with */
+  --floor-top: #050a20;
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  background: linear-gradient(#135083, var(--aq-water) 900px, #0c2f57 45%, var(--aq-dusk) 70%, #06112a 85%, var(--floor-top));
+  font-family: var(--aq-bf);
+  line-height: 1.6;
+  color: var(--aq-white);
+}
+.aq-landing a:not(.aq-button) {
+  color: inherit;
+  text-decoration: none;
+}
+.aq-landing .wrap {
+  position: relative;
+  box-sizing: border-box;
+  max-width: calc(var(--aq-content-max) + 24px);
+  margin: 0 auto;
+  padding: 0 34px;
+}
+.aq-landing :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--aq-df);
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  color: inherit;
+}
+.aq-landing h2 {
+  margin: 10px 0 14px;
+  font-size: 27px;
+  line-height: 1.3;
+  text-shadow: 0 3px 0 var(--aq-abyss-a55);
+}
+.aq-landing .tag {
+  margin: 0;
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
+  color: var(--aq-aqua);
+}
+.aq-landing .sub {
+  margin: 0 0 24px;
+  max-width: 540px;
+  color: var(--aq-haze-soft);
+  font-size: 17px;
+}
+.aq-landing .band {
+  position: relative;
+  padding: 104px 0 0;
+}
+.aq-landing .split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  align-items: center;
+}
+.aq-landing .col {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+/* Hero -------------------------------------------------------------------------------------------------------------- */
+.aq-landing .hero {
+  --h: clamp(740px, 92svh, 980px);
+  position: relative;
+  height: var(--h);
+  overflow: clip;
+  background: linear-gradient(var(--aq-sky), var(--aq-horizon) 33%, var(--aq-shallows) 36%, var(--aq-shoal) 60%, var(--aq-water));
+}
+/* The picture covers the hero as a box of its own proportions, so the strip of the waterline finds its place in it */
+.aq-landing .sea {
+  --w: max(100vw, var(--h) * 16 / 9);
+  position: absolute;
+  top: 0;
+  left: calc((100vw - var(--w)) * 0.7);
+  width: var(--w);
+  aspect-ratio: 16 / 9;
+}
+.aq-landing .sea img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.aq-landing .swell {
+  position: absolute;
+  inset: 31.11% 0 auto;
+  height: 13.34%;
+  background: url('../assets/sea/swell.webp') 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+}
+.aq-landing .ray {
+  position: absolute;
+  top: 36%;
+  left: 8%;
+  width: 9%;
+  height: 64%;
+  background: linear-gradient(color-mix(in srgb, var(--aq-aqua) 26%, transparent), transparent 92%);
+  clip-path: polygon(62% 0, 100% 0, 38% 100%, 0 100%);
+  opacity: 0.55;
+}
+.aq-landing .ray + .ray {
+  left: 24%;
+  width: 6%;
+}
+.aq-landing .ray + .ray + .ray {
+  left: 39%;
+  width: 11%;
+}
+/* The water behind the words, and the seam into the water below */
+.aq-landing .hero::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 33% 0 0;
+  background:
+    linear-gradient(transparent 62%, #135083),
+    linear-gradient(90deg, color-mix(in srgb, var(--aq-sea-veil) 84%, transparent), color-mix(in srgb, var(--aq-sea-veil) 72%, transparent) 38%, transparent 68%);
+  mask-image: linear-gradient(transparent, #000 12%);
+}
+.aq-landing .turtle {
+  position: absolute;
+  z-index: 2;
+  top: 41%;
+  left: max(680px, min(56%, 50% + 90px));
+  width: min(36vw, 560px, 100% - 704px, var(--h) * 0.69);
+  height: auto;
+}
+.aq-landing .bubbles {
+  position: absolute;
+  z-index: 1;
+  inset: 37% 0 0;
+  overflow: clip;
+}
+.aq-landing .bubbles i {
+  position: absolute;
+  bottom: var(--y, 20%);
+  left: var(--x);
+  width: var(--s, 8px);
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--aq-foam) 34%, transparent);
+  box-shadow: inset 2px 2px 0 var(--aq-foam-a70), inset 0 0 0 2px color-mix(in srgb, var(--aq-foam) 45%, transparent);
+}
+.aq-landing .bubbles i:nth-child(1) { --x: 5%; --s: 10px; --y: 22%; --d: -2s; }
+.aq-landing .bubbles i:nth-child(2) { --x: 44%; --s: 6px; --y: 64%; --d: -9s; }
+.aq-landing .bubbles i:nth-child(3) { --x: 47%; --s: 14px; --y: 18%; --d: -5s; }
+.aq-landing .bubbles i:nth-child(4) { --x: 49%; --s: 8px; --y: 46%; --d: -12s; }
+.aq-landing .bubbles i:nth-child(5) { --x: 53%; --s: 6px; --y: 72%; --d: -7s; }
+.aq-landing .bubbles i:nth-child(6) { --x: 88%; --s: 10px; --y: 40%; --d: -1s; }
+.aq-landing .bubbles i:nth-child(7) { --x: 92%; --s: 6px; --y: 66%; --d: -14s; }
+.aq-landing .bubbles i:nth-child(8) { --x: 70%; --s: 8px; --y: 8%; --d: -10s; }
+
+.aq-landing .hero .wrap {
+  z-index: 3;
+  height: 100%;
+}
+.aq-landing .hero-copy {
+  position: absolute;
+  top: calc(var(--h) * 0.415);
+  width: min(100% - 68px, 620px);
+}
+/* Whole multiples of Monocraft's 9 px grid: 36, 45, 54, 63 */
+.aq-landing h1 {
+  font-size: 54px;
+  line-height: 1.17;
+  text-shadow: 0 4px 0 color-mix(in srgb, var(--aq-abyss) 70%, transparent);
+}
+.aq-landing h1 span {
+  display: block;
+  color: var(--aq-foam);
+}
+.aq-landing .lead {
+  margin: 14px 0 24px;
+  max-width: 560px;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--aq-haze);
+}
+.aq-landing .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 20px;
+}
+
+/* Search: the widest thing in the hero */
+.aq-landing .search site-search {
+  display: block;
+}
+.aq-landing .search button[data-open-modal] {
+  --frame-line: var(--aq-aqua);
+  --frame-lit: var(--aq-foam);
+  --frame-shade: var(--aq-shade);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  height: 58px;
+  padding: 0 14px 0 18px;
+  background-color: color-mix(in srgb, var(--aq-hadal) 88%, transparent);
+  color: var(--aq-haze);
+  font-size: 17px;
+  cursor: text;
+}
+.aq-landing .search button[data-open-modal]:hover {
+  background-color: var(--aq-hadal);
+}
+.aq-landing .search button[data-open-modal] > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--aq-aqua);
+}
+.aq-landing .search button[data-open-modal] > span {
+  display: block !important;
+  flex: 1;
+  text-align: start;
+}
+.aq-landing .search button[data-open-modal] kbd {
+  margin-inline-start: auto;
+  padding: 2px 5px;
+  font-family: var(--aq-mf);
+  font-size: 12px;
+  color: var(--aq-haze-soft);
+  background-color: transparent;
+}
+
+/* Doors: four windows into the sea, on the seam between the picture and the water --------------------------------- */
+.aq-landing .doors {
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: -26px;
+}
+.aq-landing .door {
+  --frame-line: var(--aq-rule-water);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--aq-trench);
+}
+.aq-landing :is(.door, .tile, .waves-card):is(:hover, :focus-visible) {
+  --frame-line: var(--aq-foam);
+}
+.aq-landing .view {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 2px solid var(--aq-rule-water);
+}
+.aq-landing .view img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.aq-landing .door-text {
+  position: relative;
+  display: block;
+  padding: 18px 18px 20px;
+}
+.aq-landing .door b,
+.aq-landing .tile b,
+.aq-landing .row b,
+.aq-landing .waves-card b {
+  display: block;
+  font: 400 var(--aq-d3) / 1.3 var(--aq-df);
+  color: var(--aq-white);
+}
+.aq-landing .door-blurb {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--aq-haze-dim);
+}
+/* The depth plate hangs on the frame of the window */
+.aq-landing .depth {
+  position: absolute;
+  top: -16px;
+  right: 14px;
+  padding: 3px 9px;
+  background: var(--aq-trench);
+  border: 2px solid var(--aq-rule-water);
+  font-family: var(--aq-mf);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--aq-foam);
+}
+
+/* Steps */
+.aq-landing .steps {
+  display: grid;
+  gap: 20px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.aq-landing .steps li {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+.aq-landing .number {
+  --frame-line: var(--aq-aqua);
+  --frame-shade: var(--aq-shade);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background-color: var(--aq-deep);
+  font: 400 27px / 1 var(--aq-df);
+  color: var(--aq-foam);
+}
+.aq-landing .step-title {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.aq-landing .step-text {
+  color: var(--aq-haze-soft);
+  font-size: 15px;
+}
+
+/* Code panels */
+.aq-landing .code {
+  --frame-line: var(--aq-rule-water);
+  background-color: var(--aq-hadal);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--aq-abyss) 45%, transparent);
+  font-family: var(--aq-mf);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--aq-haze);
+  overflow: hidden;
+}
+.aq-landing .code .bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 6px 0 16px;
+  border-bottom: 2px solid var(--aq-rule-dark);
+  background: var(--aq-trench);
+  color: var(--aq-haze-soft);
+  font-size: 13px;
+}
+.aq-landing .code .bar > span:first-child {
+  flex: 1;
+}
+.aq-landing .code .lang {
+  padding-inline-end: 10px;
+  color: var(--aq-haze-dim);
+}
+.aq-landing .code .bar button {
+  --frame-line: var(--aq-rule-water);
+  min-height: 36px;
+  min-width: 64px;
+  padding: 0 11px;
+  background-color: transparent;
+  color: var(--aq-haze);
+  font: 500 13px var(--aq-bf);
+  cursor: pointer;
+}
+.aq-landing .code .bar button:hover {
+  --frame-line: var(--aq-foam);
+}
+.aq-landing .code .body {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: transparent;
+  border: 0;
+  white-space: pre;
+  font: inherit;
+  color: inherit;
+}
+.aq-landing .code code {
+  padding: 0;
+  background: transparent;
+  font: inherit;
+}
+.aq-landing .k {
+  color: var(--aq-aqua);
+}
+.aq-landing .s {
+  color: #b9f5c9;
+}
+.aq-landing .c {
+  color: #8fa6bc;
+}
+.aq-landing .n {
+  color: #ffc98a;
+}
+
+/* Plugins --------------------------------------------------------------------------------------------------------- */
+.aq-landing .plugins {
+  margin-top: 40px;
+  padding-bottom: 40px;
+}
+.aq-landing .reef {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: max(100%, 1180px);
+  max-width: none;
+  height: auto;
+  mask-image: linear-gradient(transparent, #000 22%, #000 60%, transparent), linear-gradient(90deg, transparent 12%, #000 55%);
+  mask-composite: intersect;
+}
+.aq-landing .waves-card {
+  --frame-line: var(--aq-aqua);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin: 28px 0 36px;
+  padding: 24px 28px;
+  background-color: color-mix(in srgb, var(--aq-water) 88%, transparent);
+}
+.aq-landing .waves-card > img,
+.aq-landing .stage img {
+  flex: none;
+  image-rendering: pixelated;
+}
+.aq-landing .waves-text {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+.aq-landing .waves-card b {
+  font-size: 27px;
+}
+.aq-landing .waves-blurb {
+  display: block;
+  max-width: 640px;
+  color: var(--aq-haze-soft);
+  font-size: 16px;
+}
+.aq-landing .more {
+  flex: none;
+  color: var(--aq-foam);
+}
+.aq-landing .columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 18px;
+}
+/* Categories share a row while their tiles fit; a category that outgrows it takes a row of its own */
+.aq-landing .column {
+  flex: var(--count) 1 calc(var(--count) * 200px);
+  min-width: 0;
+}
+.aq-landing h3 {
+  margin-bottom: 14px;
+  font-size: var(--aq-d3);
+  line-height: 1.3;
+  color: var(--aq-aqua);
+  text-shadow: 0 2px 0 var(--aq-abyss-a55);
+}
+.aq-landing .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
+}
+.aq-landing .tile {
+  --frame-line: var(--aq-rule-water);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px 10px 16px;
+  background-color: color-mix(in srgb, var(--aq-trench) 92%, transparent);
+}
+.aq-landing .stage {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 124px;
+  margin-bottom: 14px;
+  background: linear-gradient(var(--aq-shoal), var(--aq-water));
+  overflow: hidden;
+}
+.aq-landing .tile > :not(.stage) {
+  margin-inline: 8px;
+}
+.aq-landing .tile .blurb {
+  flex: 1;
+  margin-block: 6px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--aq-haze-dim);
+}
+.aq-landing .aq-chip[data-status] {
+  --frame-line: var(--aq-rule-water);
+  color: var(--aq-haze-soft);
+}
+.aq-landing .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 28px 0 0;
+}
+.aq-landing .legend div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 300px;
+}
+.aq-landing .legend dt,
+.aq-landing .legend dd {
+  margin: 0;
+}
+.aq-landing .legend dd {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--aq-haze-soft);
+}
+
+/* Deep */
+.aq-landing .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  padding: 15px 0;
+  border-top: 2px solid var(--aq-rule-dark);
+}
+.aq-landing .row:last-child {
+  border-bottom: 2px solid var(--aq-rule-dark);
+}
+.aq-landing .row:hover b {
+  color: var(--aq-foam);
+}
+.aq-landing .row b {
+  flex: 0 0 200px;
+}
+.aq-landing .row span {
+  flex: 1 1 240px;
+  color: var(--aq-haze-dim);
+  font-size: 15px;
+}
+
+/* Sea floor and footer -------------------------------------------------------------------------------------------- */
+.aq-landing .floor {
+  position: relative;
+  margin-top: 40px;
+  overflow: clip;
+  text-align: center;
+}
+.aq-landing .floor > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 560px;
+  object-fit: cover;
+  object-position: 64% 100%;
+  mask-image: linear-gradient(transparent, #000 26%);
+}
+.aq-landing .floor .wrap {
+  position: absolute;
+  inset: 5% 0 auto;
+}
+.aq-landing .floor .sub {
+  margin-inline: auto;
+}
+.aq-landing .foot {
+  position: relative;
+  background: var(--aq-abyss);
+  border-top: 2px solid var(--aq-rule-dark);
+  color: var(--aq-haze-dim);
+  font-size: 14px;
+}
+.aq-landing .foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  padding-block: 20px;
+}
+.aq-landing .foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+  font-family: var(--aq-df);
+  font-size: var(--aq-d3);
+  color: var(--aq-white);
+}
+.aq-landing .foot-brand img {
+  image-rendering: pixelated;
+}
+.aq-landing .foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--aq-haze-soft);
+}
+.aq-landing .foot a:hover {
+  color: var(--aq-foam);
+  text-decoration: underline;
+}
+
+/* Tablet: the turtle swims under the island, clear of the words */
+@media (max-width: 72rem) {
+  .aq-landing .doors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aq-landing h1 {
+    font-size: 45px;
+  }
+}
+@media (max-width: 64rem) {
+  .aq-landing .hero-copy {
+    width: min(100% - 68px, 520px);
+  }
+  .aq-landing .hero::before {
+    background:
+      linear-gradient(transparent 62%, #135083),
+      linear-gradient(90deg, color-mix(in srgb, var(--aq-sea-veil) 84%, transparent), color-mix(in srgb, var(--aq-sea-veil) 66%, transparent) 60%, transparent);
+  }
+  .aq-landing .turtle {
+    top: 50%;
+    left: auto;
+    right: 24px;
+    width: min(340px, 100% - 608px);
+  }
+}
+/* When the turtle no longer fits beside the copy, let the buttons determine where it swims. */
+@media (max-width: 52rem) {
+  .aq-landing .hero {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .aq-landing .sea {
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+  .aq-landing .hero .wrap {
+    width: 100%;
+    height: auto;
+  }
+  .aq-landing .hero-copy {
+    position: relative;
+    top: auto;
+    width: min(100%, 520px);
+    margin-top: calc(var(--h) * 0.415);
+  }
+  .aq-landing .turtle {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: clamp(180px, 42vw, 242px);
+    margin: 20px auto 46px;
+  }
+}
+@media (min-width: 90rem) {
+  .aq-landing h1 {
+    font-size: 63px;
+  }
+  .aq-landing h2 {
+    font-size: 36px;
+  }
+}
+
+/* Phone: its own upright picture, the turtle below the buttons, doors as rows */
+@media (max-width: 40rem) {
+  .aq-landing .wrap {
+    padding: 0 16px;
+  }
+  .aq-landing .hero {
+    --h: 880px;
+  }
+  .aq-landing .sea {
+    /* raised, so the title starts well under the waterline */
+    --w: max(100vw, (var(--h) + 84px) * 800 / 1674);
+    top: -84px;
+    left: calc((100vw - var(--w)) * 0.5);
+    aspect-ratio: 800 / 1674;
+  }
+  .aq-landing .swell,
+  .aq-landing .ray {
+    display: none;
+  }
+  .aq-landing .hero-copy {
+    margin-top: 312px;
+    width: 100%;
+  }
+  .aq-landing h1 {
+    font-size: 36px;
+  }
+  .aq-landing .lead {
+    font-size: 17px;
+  }
+  .aq-landing .hero::before {
+    top: 27%;
+    background:
+      linear-gradient(transparent 70%, #135083),
+      linear-gradient(color-mix(in srgb, var(--aq-sea-veil) 82%, transparent), color-mix(in srgb, var(--aq-sea-veil) 50%, transparent) 60%, transparent 85%);
+  }
+  .aq-landing .cta .aq-button {
+    flex: 1 1 100%;
+  }
+  .aq-landing .doors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: -20px;
+  }
+  .aq-landing .door {
+    position: relative;
+    flex-direction: row;
+  }
+  .aq-landing .view {
+    flex: 0 0 34%;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-inline-end: 2px solid var(--aq-rule-water);
+  }
+  .aq-landing .door-text {
+    position: static;
+    flex: 1;
+    padding: 14px 14px 16px;
+  }
+  /* on the window's own corner: next to the title there is no room for it */
+  .aq-landing .depth {
+    top: auto;
+    right: auto;
+    bottom: 8px;
+    left: 8px;
+    padding: 0 6px;
+  }
+  .aq-landing .band {
+    padding-top: 72px;
+  }
+  .aq-landing .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .aq-landing .stage {
+    height: 104px;
+  }
+  .aq-landing .floor > img {
+    min-height: 620px;
+  }
+}
+
+/* Motion ---------------------------------------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .aq-landing .sea {
+    animation: aq-drift 26s ease-in-out infinite alternate;
+  }
+  .aq-landing .swell {
+    animation: aq-swell 5.2s ease-in-out infinite alternate;
+  }
+  .aq-landing .ray {
+    animation: aq-ray 9s ease-in-out infinite alternate;
+  }
+  .aq-landing .ray:nth-of-type(3) {
+    animation-delay: -4s;
+  }
+  .aq-landing .ray:nth-of-type(4) {
+    animation-delay: -7s;
+  }
+  .aq-landing .bubbles i {
+    animation: aq-bubble 16s linear var(--d) infinite;
+  }
+  .aq-landing .turtle {
+    animation: aq-bob 7s ease-in-out infinite alternate;
+  }
+  .aq-landing .view img {
+    transition: scale 0.5s ease-out;
+  }
+  .aq-landing .door:is(:hover, :focus-visible) .view img {
+    scale: 1.07;
+  }
+  .aq-landing .stage img {
+    transition: translate 0.25s ease-out;
+  }
+  .aq-landing .tile:is(:hover, :focus-visible) .stage img {
+    translate: 0 -6px;
+  }
+  .aq-landing .more {
+    transition: translate 0.2s ease-out;
+  }
+  .aq-landing .waves-card:hover .more {
+    translate: 6px 0;
+  }
+  /* Parallax while the page dives: the picture sinks slower than the page, the turtle a little faster */
+  @supports (animation-timeline: scroll()) {
+    .aq-landing .hero picture {
+      display: block;
+      height: 100%;
+      animation: aq-sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 900px;
+    }
+    .aq-landing .bubbles {
+      animation: aq-rise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 900px;
+    }
+  }
+}
+@keyframes aq-drift {
+  from {
+    transform: scale(1.03) translate(-0.7%, 0);
+  }
+  to {
+    transform: scale(1.03) translate(0.7%, -0.5%);
+  }
+}
+@keyframes aq-swell {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes aq-ray {
+  from {
+    opacity: 0.2;
+    transform: translateX(-3%);
+  }
+  to {
+    opacity: 0.7;
+    transform: translateX(5%);
+  }
+}
+@keyframes aq-bob {
+  from {
+    transform: translate(0, -8px) rotate(-1.2deg);
+  }
+  to {
+    transform: translate(-10px, 10px) rotate(1deg);
+  }
+}
+@keyframes aq-bubble {
+  from {
+    transform: translateY(40vh);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-60vh);
+    opacity: 0;
+  }
+}
+@keyframes aq-sink {
+  to {
+    translate: 0 70px;
+  }
+}
+@keyframes aq-rise {
+  to {
+    translate: 0 -60px;
+  }
+}

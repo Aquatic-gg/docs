@@ -1,0 +1,18 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+import cover from '../scripts/dive-cover.js?url&no-inline';
+import { websiteOrigins } from '../data/links.mjs';
+---
+
+{/* The opt-in to page transitions (water.css draws them) stands before every script: when a script asks for the style before
+    the rule has loaded, Chrome gives the transition up. */}
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>
+{/* Before anything is painted: a visitor from the website arrives under water. */}
+<script is:inline src={cover} data-peers={websiteOrigins.join(' ')}></script>
+<Default {...Astro.props}><slot /></Default>

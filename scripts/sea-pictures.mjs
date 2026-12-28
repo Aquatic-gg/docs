@@ -29,11 +29,11 @@ const drifting = [1500, 2000, 2880, 3840, 5120];
 // `cut` is left, top, width and height as shares of the capture.
 const pictures = [
   { name: 'hero', from: 'hero', avif: drifting, webp: [2000] },
-  { name: 'swell', from: 'hero-b', cut: [0, 336 / 1080, 1, 144 / 1080], avif: drifting },
+  { name: 'swell', from: 'hero-b', cut: [0, 336 / 1080, 1, 144 / 1080], avif: drifting, webp: [2000] },
   { name: 'hero-tall', from: 'hero-tall', cut: [0, 0, 1, 1], avif: [960, 1280], quality: (width) => (width === 960 ? 54 : 48), webp: [960] },
   { name: 'turtle', from: 'turtle', avif: [600, 1120], quality: () => 66, webp: [600] },
-  { name: 'reef', from: 'wall', avif: wide },
-  { name: 'reef-tall', from: 'wall', cut: [540 / 1180, 0, 640 / 1180, 1], avif: [1280], quality: () => 54 },
+  { name: 'reef', from: 'wall', avif: wide, webp: [1920] },
+  { name: 'reef-tall', from: 'wall', cut: [540 / 1180, 0, 640 / 1180, 1], avif: [1280], quality: () => 54, webp: [1280] },
   { name: 'floor', from: 'floor', cut: [0, 0, 1, 1060 / 1200], avif: wide, webp: [1920] },
   { name: 'floor-tall', from: 'floor', cut: [488 / 1403, 0, 640 / 1403, 1060 / 1200], avif: [1280], quality: () => 60, webp: [1280] },
   ...[

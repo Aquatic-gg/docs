@@ -28,7 +28,9 @@
 
   const cover = () => {
     if (still.matches || root.dataset.diveCover === 'hold') return;
-    const start = performance.now();
+    // The first frame waits for the stylesheets, and the water that leaves on its own counts from there too.
+    let start = performance.now();
+    requestAnimationFrame(() => { start = performance.now(); });
     root.style.setProperty('--dive-alone', `${alone}ms`);
     set('hold');
     // Two frames: the covered page is on the screen before the water moves.

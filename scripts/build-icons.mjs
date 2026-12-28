@@ -1,7 +1,7 @@
 // Plugin icons: scripts/icons/<slug>.txt (a 20 x 17 pixel drawing) -> public/icons/<slug>.svg (24 x 21, outlined)
 // and the review page public/icons/review.html. `node scripts/build-icons.mjs --check` fails when the committed files are stale.
-// The brand mark gets the same frame, grown over diagonals too: scripts/icons/aquatic.txt -> public/aquatic.svg (16 x 16 drawing, 20 x 20 with the frame),
-// aquatic-small.txt (12 x 12) -> public/favicon.svg (16 x 16).
+// The brand mark is drawn with its own outline and gets no frame: scripts/icons/aquatic.txt -> public/aquatic.svg (26 x 26),
+// aquatic-small.txt -> public/favicon.svg (16 x 16).
 // How to draw an icon: see "Plugin icons" in README.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,8 +15,8 @@ const outDir = path.join(root, 'public/icons');
 const W = 20;
 const H = 17;
 const BRAND = [
-  { slug: 'aquatic', w: 16, h: 16, out: 'aquatic.svg' },
-  { slug: 'aquatic-small', w: 12, h: 12, out: 'favicon.svg' },
+  { slug: 'aquatic', w: 26, h: 26, out: 'aquatic.svg' },
+  { slug: 'aquatic-small', w: 16, h: 16, out: 'favicon.svg' },
 ];
 const OUT = 2; // 1 px black outline + 1 px white outline around the drawing
 const palette = JSON.parse(fs.readFileSync(path.join(sourceDir, 'palette.json'), 'utf8'));
@@ -37,19 +37,17 @@ function readGrid(slug, w = W, h = H) {
 }
 
 // The canvas is the drawing plus 4 (24 x 21 for a plugin icon): the drawing sits at (2, 2); the outline is derived from its silhouette, so every icon follows one rule.
-// `diagonal` (the brand mark): the rings also grow over diagonals, so a 1:1 stepped edge has no skipped corner pixel.
-function paint(lines, diagonal = false) {
+function paint(lines) {
   const cw = lines[0].length + 2 * OUT;
   const ch = lines.length + 2 * OUT;
   const px = Array.from({ length: ch }, () => Array(cw).fill(null));
   lines.forEach((line, y) => [...line].forEach((c, x) => { if (c !== '.') px[y + OUT][x + OUT] = palette[c]; }));
   const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const around = diagonal ? [...sides, [1, 1], [1, -1], [-1, 1], [-1, -1]] : sides;
   const grow = (from, color) => {
     const next = px.map((row) => row.slice());
     for (let y = 0; y < ch; y++)
       for (let x = 0; x < cw; x++)
-        if (px[y][x] === null && around.some(([dx, dy]) => from(px[y + dy]?.[x + dx])))
+        if (px[y][x] === null && sides.some(([dx, dy]) => from(px[y + dy]?.[x + dx])))
           next[y][x] = color;
     return next;
   };
@@ -57,6 +55,11 @@ function paint(lines, diagonal = false) {
   px.forEach((row, y) => row.forEach((_, x) => (px[y][x] = withBlack[y][x])));
   const withWhite = grow((v) => v !== null && v !== undefined, WHITE);
   return { px: withWhite, cw, ch };
+}
+
+// The brand mark as it is drawn.
+function plain(lines) {
+  return { px: lines.map((line) => [...line].map((c) => (c === '.' ? null : palette[c]))), cw: lines[0].length, ch: lines.length };
 }
 
 // One path per colour, one horizontal run per sub-path.
@@ -86,7 +89,7 @@ for (const plugin of plugins) {
 const outputs = new Map();
 for (const plugin of plugins) outputs.set(`icons/${plugin.slug}.svg`, toSvg(paint(readGrid(plugin.slug))));
 outputs.set('icons/review.html', reviewPage(plugins));
-for (const mark of BRAND) outputs.set(mark.out, toSvg(paint(readGrid(mark.slug, mark.w, mark.h), true)));
+for (const mark of BRAND) outputs.set(mark.out, toSvg(plain(readGrid(mark.slug, mark.w, mark.h))));
 
 const check = process.argv.includes('--check');
 let stale = 0;

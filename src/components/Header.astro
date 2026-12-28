@@ -9,7 +9,7 @@ const isLanding = Astro.url.pathname === '/';
   isLanding ? (
     <div class="aq-landing-header">
       <a href="/" class="brand">
-        <img src="/aquatic.svg" alt="" width="40" height="40" />
+        <img src="/aquatic.svg" alt="" width="26" height="26" />
         <span translate="no">
           Aquatic <i>Docs</i>
         </span>
@@ -106,10 +106,6 @@ const isLanding = Astro.url.pathname === '/';
     }
     .aq-landing-header .brand {
       gap: 8px;
-    }
-    .aq-landing-header .brand img {
-      width: 32px;
-      height: 32px;
     }
     .aq-landing-header .site-link {
       padding: 0 10px;

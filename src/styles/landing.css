@@ -141,8 +141,8 @@ html:has(.aq-landing) body {
   position: absolute;
   z-index: 2;
   top: 41%;
-  left: min(56%, 50% + 90px);
-  width: clamp(320px, 36vw, 560px);
+  left: max(680px, min(56%, 50% + 90px));
+  width: min(36vw, 560px, 100% - 704px, var(--h) * 0.69);
   height: auto;
 }
 .aq-landing .bubbles {
@@ -639,10 +639,38 @@ html:has(.aq-landing) body {
       linear-gradient(90deg, color-mix(in srgb, var(--aq-sea-veil) 84%, transparent), color-mix(in srgb, var(--aq-sea-veil) 66%, transparent) 60%, transparent);
   }
   .aq-landing .turtle {
-    top: 68%;
+    top: 50%;
     left: auto;
-    right: -40px;
-    width: 340px;
+    right: 24px;
+    width: min(340px, 100% - 608px);
+  }
+}
+/* When the turtle no longer fits beside the copy, let the buttons determine where it swims. */
+@media (max-width: 52rem) {
+  .aq-landing .hero {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .aq-landing .sea {
+    mask-image: linear-gradient(#000 84%, transparent);
+  }
+  .aq-landing .hero .wrap {
+    width: 100%;
+    height: auto;
+  }
+  .aq-landing .hero-copy {
+    position: relative;
+    top: auto;
+    width: min(100%, 520px);
+    margin-top: calc(var(--h) * 0.415);
+  }
+  .aq-landing .turtle {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: clamp(180px, 42vw, 242px);
+    margin: 20px auto 46px;
   }
 }
 @media (min-width: 90rem) {
@@ -674,8 +702,8 @@ html:has(.aq-landing) body {
     display: none;
   }
   .aq-landing .hero-copy {
-    top: 312px;
-    width: calc(100% - 32px);
+    margin-top: 312px;
+    width: 100%;
   }
   .aq-landing h1 {
     font-size: 36px;
@@ -688,11 +716,6 @@ html:has(.aq-landing) body {
     background:
       linear-gradient(transparent 70%, #135083),
       linear-gradient(color-mix(in srgb, var(--aq-sea-veil) 82%, transparent), color-mix(in srgb, var(--aq-sea-veil) 50%, transparent) 60%, transparent 85%);
-  }
-  .aq-landing .turtle {
-    top: 690px;
-    right: -24px;
-    width: 230px;
   }
   .aq-landing .cta .aq-button {
     flex: 1 1 100%;
